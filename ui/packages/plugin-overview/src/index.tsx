@@ -59,7 +59,12 @@ function OverviewPluginView() {
           <p className="text-[var(--signal-crit)]">{error.message}</p>
         ) : (
           <div className="flex flex-col gap-[var(--density-grid-gap)]">
-            <KpiStrip summary={data.summary} previous={data.previous_summary} compare={q.compare} />
+            <KpiStrip
+              summary={data.summary}
+              previous={data.previous_summary}
+              compare={q.compare}
+              timeseries={data.timeseries}
+            />
             <ChartHost
               vizType="timeseries"
               title="Traffic Trajectory (uPlot)"
@@ -74,7 +79,7 @@ function OverviewPluginView() {
                 rows: data.timeseries,
               }}
             >
-              <TimeSeriesChart points={data.timeseries} />
+              <TimeSeriesChart points={data.timeseries} interval={q.interval} />
             </ChartHost>
           </div>
         )}

@@ -216,6 +216,12 @@ All UI endpoints live under `/v1/*` and use `snake_case` JSON (`SPEC-API.md`).
 - **Use of Color (WCAG 1.4.1):** Multi-series charts combine colorblind-safe `--series-*` tokens with distinct stroke dash patterns (`solid`, `6 3`, `2 2`) or point markers, plus a keyboard-accessible tabular data fallback view on every chart.
 - **Target Size (WCAG 2.5.8):** Interactive controls maintain `>= 24×24px` target area with `>= 4px` spacing even in `compact` density mode.
 
+### 6.4 Data Display & Tufte Instrument Standards (`RM-43`)
+Every time-series, pulse, and summary visualization must adhere to Rotameter's hybrid readout and high data-ink rules:
+- **Hybrid Pinned HUD + Floating Crosshair Popover:** Every interactive chart renders (a) a fixed `tabular-nums` HUD readout strip in the chart header that updates on hover or keyboard focus without occluding plotted lines, and (b) a crisp `1px`-bordered floating crosshair popover (`border: 1px solid var(--border-strong)`, zero drop-shadows) near the cursor showing the bucket timestamp, all visible series values, and percentage delta vs. the period average (or comparison period).
+- **Click-to-Lock & Keyboard Scrubbing:** Clicking an interval locks the crosshair/HUD readout for inspection (`LOCKED` indicator; second click or `Escape` unlocks). Focusable chart frames (`tabIndex={0}`) support `ArrowLeft`/`ArrowRight` (step buckets), `Home`/`End` (jump bounds), `Enter`/`Space` (toggle lock), and `Escape` (unlock/clear), paired with `ChartHost`'s tabular data fallback toggle.
+- **Tufte High Data-Ink Ratio:** Suppress vertical gridlines (`grid.show = false` on X-axis) and Y-axis tick stubs; use subtle dashed horizontal-only gridlines, direct `AVG` / `PEAK` reference lines and monospace annotations on the plot, and compact inline SVG sparklines + period deltas inside KPI summary cards.
+
 ---
 
 ## 7. Milestone Scope Matrix

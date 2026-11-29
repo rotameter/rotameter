@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Fixed
 
 - Preserved the active site selection across `/admin` and `/cluster` routes (persisted in `localStorage`) and kept the current page active when switching sites in the Web UI header.

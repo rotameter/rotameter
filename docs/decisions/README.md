@@ -36,4 +36,4 @@ contract, or trades one quality attribute against another (e.g., RAM footprint v
 | [0008](./0008-oltp-olap-split-arrow-and-multinode-seams.md) | Split OLTP/OLAP storage, adopt feature-gated Arrow exchange, and establish multi-node seams | accepted | RM-22, RM-24, RM-28, RM-29 |
 | [0009](./0009-web-ui-architecture-and-design-system.md) | Adopt Bun-workspace static React UI, CAD flight-instrument token system, feature-gated embedding, and tiered plugin seams | accepted | RM-18, RM-21, RM-22, RM-24, RM-37, RM-38, RM-39, RM-40 |
 
-[`madr-template.md`](../templates/madr-template.md) is the starting point for `0009-...`.
+[`madr-template.md`](../templates/madr-template.md) is the starting point for `0010-...`.

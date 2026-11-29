@@ -28,7 +28,7 @@ It fills the structural gap between ultra-lightweight page counters (which run i
 
 Following Rust/Cargo SemVer practices, pre-GA feature phases advance through `0.1.0` → `0.6.0` before locking long-term stability at `1.0.0` (while keeping HTTP routes on `/v1/*`) and evolving distributed federation in `2.0.0`.
 
-### `0.1.0` — Headless Engine, API, CLI, MCP & TUI (Current Target)
+### `0.1.0` — Headless Engine, API, CLI, MCP & TUI (Shipped)
 - **Engine & Storage:** Bounded async ingest ring-buffer + batched SQLite WAL writer, graceful `SIGTERM` drain, interned dimension dictionary, ordered per-session event log + hourly/daily/path rollups.
 - **Privacy & Accuracy:** Cookieless daily CSPRNG salt with 30-minute midnight UTC grace window (configurable `daily` | `weekly` | `monthly` per site), 30-minute sliding session tracker (visits, bounce rate, visit duration, entry/exit), compiled-in bot matcher, `CF-IPCountry` 0 MB GeoIP + optional `.mmdb`, UTM extraction, URL normalization & cardinality bomb protection, optional `Sec-GPC` handling, `rotameter_ignore` opt-out.
 - **Collection (`/v1/*`):** `GET /v1/collect.js`, `GET /v1/pixel.gif`, `POST /v1/events`, `POST /v1/events/batch`, and first-party **Astro / Cloudflare Workers SSR integration** (`waitUntil()` proxy + server-side hit helper).
@@ -42,11 +42,11 @@ Following Rust/Cargo SemVer practices, pre-GA feature phases advance through `0.
 - No multi-step conversion funnels, user flows, cohorts, or heatmaps (`0.4.0`).
 - No distributed multi-node clustering, Arrow/DuckDB/network DB adapters (`0.2.0`/`0.5.0`/`0.6.0`), or webhooks/WASM plugins (`0.5.0`).
 
-### `0.2.0` — Storage Architecture, Arrow Portability & Embedded OLAP (`ADR-0008`)
+### `0.2.0` — Storage Architecture, Arrow Portability & Embedded OLAP (`ADR-0008`, Shipped)
 - Split `ControlPlaneStore` (OLTP) and `AnalyticsDataPlane` (OLAP) with single-DB default and runtime-agnostic `std::future::Future` traits; add DB-backed `SaltProvider`, `--role=all|ingest|query`, and raw-append capability seams.
 - Feature-gated `rotameter-arrow` canonical exchange schemas + dual-layer portable Parquet/JSON `backup`, `restore`, and cross-DB `migrate`, validated by opt-in `rotameter-store-duckdb` without inflating the default SQLite binary.
 
-### `0.3.0` — Initial Web UI & Self-Hoster Essentials
+### `0.3.0` — Initial Web UI & Self-Hoster Essentials (Shipped)
 - Optional static Web UI (`ui/` Bun workspaces, CAD/flight-instrument `tokens.css`, `@base-ui/react` + TanStack Router/Query/Table/Virtual + `uPlot`, Cargo `ui` feature behind `--ui=on|off` default `off` + `--ui-dir`) covering `0.1.0`–`0.2.0` features (`overview`, `breakdowns`, `realtime`, `admin`, single-node `cluster` health, CSV/Parquet export), `/v1/capabilities`, simple admin login / OIDC (`/v1/auth/*` + CF Access), and optional Streamable HTTP `/mcp` with opt-in `--allow-admin` tools (`docs/SPEC-UI.md`, `ADR-0009`).
 
 ### `0.4.0` — Product Analytics, Advanced Tracking & Web UI v2
@@ -73,6 +73,7 @@ Following Rust/Cargo SemVer practices, pre-GA feature phases advance through `0.
 | [`AGENTS.md`](./AGENTS.md) | Engineering contract, Storypole discipline, Rust/size/memory/UI gates |
 | [`docs/COMPARISON-FEATURES.md`](./docs/COMPARISON-FEATURES.md) | Feature-by-feature matrix vs. GoatCounter, Plausible CE, Umami, Matomo, GA4 |
 | [`docs/COMPARISON-METRICS.md`](./docs/COMPARISON-METRICS.md) | Metric-by-metric matrix and exact Rotameter mathematical definitions |
+| [`docs/COMPARISON-UI.md`](./docs/COMPARISON-UI.md) | Chart data-display UX, Tufte instrument practices, and dashboard/query builder comparisons |
 | [`docs/SPEC-ARCHITECTURE.md`](./docs/SPEC-ARCHITECTURE.md) | Workspace crates, `Storage` traits, ring-buffer pipeline, SQLite WAL schema |
 | [`docs/SPEC-PRIVACY.md`](./docs/SPEC-PRIVACY.md) | Hashing, salt windows, session state machine, bots, GeoIP, cardinality caps |
 | [`docs/SPEC-API.md`](./docs/SPEC-API.md) | `/v1/*` HTTP contract, auth scopes, `collect.js`, `pixel.gif`, Astro/CF Workers SSR |

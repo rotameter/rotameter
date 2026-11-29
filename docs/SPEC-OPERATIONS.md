@@ -18,6 +18,7 @@ Every release produces stripped static binaries (`LTO = "thin"`, `codegen-units 
 | `x86_64-apple-darwin` | macOS Intel | System | Operator CLI / TUI / MCP workstation |
 
 - **Multi-arch container tags:** `linux/amd64` + `linux/arm64` manifest pushed per semver tag.
+- **Embedded Web UI (`0.3.0+`):** Release binaries (`--features ui`) bundle the static `ui/dist/` build while defaulting to `--ui=off` at runtime unless explicitly enabled (`--ui=on` or `--ui-dir`); `x86_64-unknown-linux-gnu-duckdb` is also published for opt-in DuckDB OLAP deployments.
 - **SQLite compilation:** `rusqlite` builds with the `bundled` feature so zero host `libsqlite3` version drift ever occurs across distros.
 
 ---
@@ -66,6 +67,7 @@ Every release (`0.1.0+`) is gated on passing all automated tests and load checks
 | **Static purity** | `cargo tree -p rotameter-core` confirms zero `tokio`, `rusqlite`, `axum`, `ratatui`, or OS runtime crates. |
 | **Zero unsafe / panics** | `#![forbid(unsafe_code)]` compiles; CI grep verifies zero `.unwrap()`/`.expect()` outside tests. |
 | **Collector budget** | `gzip -9 -c assets/collect.js \| wc -c <= 1536` bytes. |
+| **Web UI bundle budget** | `./scripts/check-ui-budget.sh` enforces `<= 250 KB` gzip initial load and `<= 1.5 MB` embedded `ui/dist/` (`0.3.0+`). |
 | **Idle & burst memory** | Idle RSS `< 40 MB`; peak RSS `< 128 MB` during `5,000 events/sec` 60-second burst + concurrent `POST /v1/query`. |
 | **Graceful `SIGTERM` drain** | Enqueue `10,000` events, immediately send `SIGTERM`, assert zero acknowledged (`202`) events are lost once the process exits. |
 | **Midnight salt rollover** | Replay a continuous visitor crossing `23:55 -> 00:05 UTC`; assert `visits == 1`, `visitors == 1`, `event_count == 2` under the 30-min grace window. |

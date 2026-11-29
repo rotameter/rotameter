@@ -10,6 +10,7 @@ Thank you for contributing to **Rotameter** (`MIT OR Apache-2.0`). Read [`AGENTS
 - **Compiler cache:** `sccache` (configured with a shared `target/` directory in `.cargo/config.toml`; override with `CARGO_BUILD_RUSTC_WRAPPER=""` if `sccache` is not installed)
 - **Test runner:** `cargo-nextest` (`cargo nextest run`)
 - **Cross-compilation (`musl`):** `cross` targeting `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`
+- **Web UI (`ui/` workspace):** `Bun` (builds `ui/dist/` embedded when compiling with `--features ui`)
 - **Gaugeblock workflow tools:** `storypole`, `miter`, `chalkline`, `outfeed`, `benchwork`
 
 ---
@@ -34,5 +35,7 @@ Thank you for contributing to **Rotameter** (`MIT OR Apache-2.0`). Read [`AGENTS
    miter audit --path . --threshold 200
    miter deps --path . --unused
    chalkline docs check -d .
+   (cd ui && bun run typecheck && bun run lint && bun test && bun run build)
+   ./scripts/check-ui-budget.sh
    ./scripts/run-release-gates.sh   # full Tier 4 release gate suite
    ```

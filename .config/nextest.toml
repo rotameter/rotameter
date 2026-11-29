@@ -1,0 +1,6 @@
+[test-groups.release-perf]
+max-threads = 1
+
+[[profile.default.overrides]]
+filter = "binary(release_query_sla) | binary(release_cardinality) | binary(release_sigterm_drain)"
+test-group = "release-perf"

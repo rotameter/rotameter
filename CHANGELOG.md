@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Preserved the active site selection across `/admin` and `/cluster` routes (persisted in `localStorage`) and kept the current page active when switching sites in the Web UI header.
 - Rejected empty/whitespace `email` and `sub` claims in Cloudflare Access JWT verification (`extract_cf_access_subject`) so `non_identity` service-token JWTs cannot elevate to an admin session without an explicit `Authorization: Bearer` key.
 
 ### Added

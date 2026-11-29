@@ -12,6 +12,13 @@ import {
   savePreferences,
 } from "../preferences";
 import { mountSelfSiteCollector } from "../selfSite";
+import {
+  extractSiteParam,
+  loadLastSiteId,
+  resolveActiveSiteId,
+  resolveSiteSwitchPath,
+  saveLastSiteId,
+} from "../siteSelection";
 
 describe("URL search param validation & filter serialization", () => {
   it("parses and round-trips canonical filter expressions", () => {
@@ -125,5 +132,107 @@ describe("self_site collector injection", () => {
 
     expect(mountSelfSiteCollector("site_self_123", fakeDoc)).toBeNull();
     expect(appended).toHaveLength(1);
+  });
+});
+
+describe("site selection persistence across non-site routes", () => {
+  it("extracts site slugs from /sites/:siteId/* routes and returns null otherwise", () => {
+    expect(extractSiteParam("/sites/blog/overview")).toBe("blog");
+    expect(extractSiteParam("/sites/my%20site/realtime")).toBe("my site");
+    expect(extractSiteParam("/admin")).toBeNull();
+    expect(extractSiteParam("/cluster")).toBeNull();
+    expect(extractSiteParam("/")).toBeNull();
+  });
+
+  it("preserves remembered site on /admin and /cluster without resetting to index 0", () => {
+    const siteSlugs = ["_self", "blog", "docs"];
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/admin",
+        rememberedSiteId: "docs",
+        siteSlugs,
+      }),
+    ).toBe("docs");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/cluster",
+        rememberedSiteId: "blog",
+        siteSlugs,
+      }),
+    ).toBe("blog");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/sites/blog/overview",
+        rememberedSiteId: "docs",
+        siteSlugs,
+      }),
+    ).toBe("blog");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/admin",
+        rememberedSiteId: "docs",
+        authSiteId: "scoped-site",
+        siteSlugs,
+      }),
+    ).toBe("scoped-site");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/admin",
+        rememberedSiteId: "deleted-site",
+        siteSlugs,
+      }),
+    ).toBe("_self");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/cluster",
+        rememberedSiteId: "docs",
+        siteSlugs: [],
+      }),
+    ).toBe("docs");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/admin",
+        rememberedSiteId: null,
+        siteSlugs: [],
+      }),
+    ).toBe("_self");
+  });
+
+  it("saves and loads the last selected site id safely", () => {
+    const map = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        map.set(k, v);
+      },
+      removeItem: (k: string) => {
+        map.delete(k);
+      },
+      clear: () => map.clear(),
+      key: () => null,
+      length: 0,
+    } as Storage;
+
+    expect(loadLastSiteId(storage)).toBeNull();
+    saveLastSiteId("   ", storage);
+    expect(loadLastSiteId(storage)).toBeNull();
+
+    saveLastSiteId("docs", storage);
+    expect(loadLastSiteId(storage)).toBe("docs");
+  });
+
+  it("keeps the active route when switching sites", () => {
+    expect(resolveSiteSwitchPath("overview")).toBe("overview");
+    expect(resolveSiteSwitchPath("breakdowns")).toBe("breakdowns");
+    expect(resolveSiteSwitchPath("realtime")).toBe("realtime");
+    expect(resolveSiteSwitchPath("admin")).toBeNull();
+    expect(resolveSiteSwitchPath("cluster")).toBeNull();
   });
 });

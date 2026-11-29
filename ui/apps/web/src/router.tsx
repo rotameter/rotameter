@@ -35,6 +35,13 @@ import {
   type DashboardSearchParams,
 } from "./searchParams";
 import { mountSelfSiteCollector } from "./selfSite";
+import {
+  extractSiteParam,
+  loadLastSiteId,
+  resolveActiveSiteId,
+  resolveSiteSwitchPath,
+  saveLastSiteId,
+} from "./siteSelection";
 
 const api = new RotameterApiClient();
 
@@ -46,16 +53,12 @@ function resolveActiveRouteId(pathname: string): string {
   return "overview";
 }
 
-function extractSiteParam(pathname: string): string | null {
-  const match = /^\/sites\/([^/]+)/.exec(pathname);
-  return match?.[1] ? decodeURIComponent(match[1]) : null;
-}
-
 function RootShell() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const location = useRouterState({ select: (s) => s.location });
   const [prefs, setPrefs] = useState<UiPreferences>(() => loadPreferences());
+  const [rememberedSiteId, setRememberedSiteId] = useState<string | null>(() => loadLastSiteId());
   const [telemetryMeta, setTelemetryMeta] = useState<QueryMeta | null>(null);
   const [plugins, setPlugins] = useState<PluginManifest[]>([]);
 
@@ -109,8 +112,21 @@ function RootShell() {
   });
 
   const sites = sitesQuery.data ?? [];
-  const defaultSiteId = auth?.site_id ?? sites[0]?.slug ?? "_self";
-  const siteId = extractSiteParam(location.pathname) ?? defaultSiteId;
+  const urlSiteId = extractSiteParam(location.pathname);
+  const siteSlugs = useMemo(() => sites.map((s) => s.slug), [sites]);
+  const siteId = resolveActiveSiteId({
+    pathname: location.pathname,
+    rememberedSiteId,
+    authSiteId: auth?.site_id,
+    siteSlugs,
+  });
+
+  useEffect(() => {
+    if (urlSiteId) {
+      setRememberedSiteId(urlSiteId);
+      saveLastSiteId(urlSiteId);
+    }
+  }, [urlSiteId]);
   const search = useMemo(
     () => validateDashboardSearch((location.search as Record<string, unknown>) ?? {}),
     [location.search],
@@ -147,9 +163,9 @@ function RootShell() {
 
   useEffect(() => {
     if (caps && auth && caps.node_role !== "ingest" && location.pathname === "/") {
-      navigatePlugin("overview", defaultSiteId, search, true);
+      navigatePlugin("overview", siteId, search, true);
     }
-  }, [caps, auth, location.pathname, defaultSiteId, search, navigatePlugin]);
+  }, [caps, auth, location.pathname, siteId, search, navigatePlugin]);
 
   if (capsQuery.isPending || (caps && authQuery.isPending)) {
     return (
@@ -204,7 +220,14 @@ function RootShell() {
         sites={sites}
         activeRouteId={activeRouteId}
         onNavigatePlugin={(p) => navigatePlugin(p)}
-        onSelectSite={(nextSite) => navigatePlugin("overview", nextSite)}
+        onSelectSite={(nextSite) => {
+          setRememberedSiteId(nextSite);
+          saveLastSiteId(nextSite);
+          const nextPath = resolveSiteSwitchPath(activeRouteId);
+          if (nextPath) {
+            navigatePlugin(nextPath, nextSite);
+          }
+        }}
         prefs={prefs}
         onChangePrefs={setPrefs}
         onLogout={() => {

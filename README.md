@@ -69,6 +69,32 @@ rotameter mcp   # newline-delimited JSON-RPC 2.0 over stdio
 
 ---
 
+## Flight-Instrument Web UI (`--ui=on`)
+
+Release binaries embed the optional static Web UI (`--features ui`, disabled at runtime until `--ui=on` or `--ui-dir <path>` is passed) with zero Node/Bun runtime required when serving.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/screenshots/dashboard-light.png">
+    <img alt="Rotameter Web UI Overview Dashboard" src="./assets/screenshots/dashboard-light.png" width="880">
+  </picture>
+</p>
+
+### Enabling & Highlights
+
+```bash
+# Serve the embedded Web UI on http://127.0.0.1:8000 (or override assets with --ui-dir ui/dist)
+rotameter --db /tmp/demo.db serve --bind 127.0.0.1:8000 --ui=on --admin-password dev-password
+```
+
+- **Themes & density:** `Drafting Vellum` (light) and `Avionics Night` (dark) CAD/flight-instrument palettes meeting WCAG 2.2 AA contrast, with `Compact`, `Standard`, and `Comfortable` spacing densities.
+- **Interactive charts:** Hybrid pinned HUD readout + crisp `1px` crosshair popover (`click` to lock interval inspection, `←`/`→` keyboard scrubbing), inline KPI sparklines, `AVG`/`PEAK` annotations, and accessible tabular fallback.
+- **Lazy-loaded views:** Overview telemetry, virtualized Breakdowns (Pages, Referrers, UTM, Tech/Geo with click-to-filter pills and CSV/Parquet export), 5m/30m Realtime pulse, site/key Admin, and single-node Cluster/role health.
+- **Cookieless tracking + operator auth:** Visitor collection (`collect.js`, `pixel.gif`, `/v1/events`) stays 100% cookieless while `/v1/auth/*` supports local admin login, OIDC + PKCE (`HttpOnly` CSRF-protected session cookies), and Cloudflare Access passthrough.
+
+---
+
 ## Flight-Instrument TUI (`rotameter tui`)
 
 `rotameter tui` renders a real-time `ratatui` flight-instrument dashboard backed by `/v1/query` and `/v1/sites/{site}/realtime` with non-blocking `30s` background polling:

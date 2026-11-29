@@ -13,9 +13,9 @@ Rotameter follows Rust/Cargo SemVer conventions (`0.x` minor milestones keep sin
 | **`0.1.0`** *(shipped)* | **Headless Analytics Engine** | All `RM-1` child tickets (`RM-2`..`RM-17`, `RM-23`, `RM-25`, `RM-26`, `RM-27`) plus pre-release polish before live soak |
 | **`0.1.x`** | **Live VM Soak Fixes** | Non-breaking bugfixes and tuning on `1 vCPU / 1 GB RAM` |
 | **`0.2.0`** *(shipped)* | **Storage Architecture & Arrow Portability** | OLTP/OLAP async trait split, multi-node seams (`SaltProvider` DB persistence, `--role`), `rotameter-arrow` portable Parquet/JSON `backup`/`restore`/`migrate`, opt-in **DuckDB** (`RM-28`) |
-| **`0.3.0`** *(in progress)* | **Initial Web UI & Self-Hoster Essentials** | Optional static Web UI (`--ui=on\|off`), simple admin/OIDC auth (`RM-18`: `RM-37` merged, `RM-38`..`RM-40` remaining), Streamable HTTP `/mcp` (`RM-20` merged) |
-| **`0.4.0`** | **Product Analytics & Web UI v2** | Funnels, user flows/streams, cohorts, compound AST, opt-in privacy-safe click/scroll heatmaps & engaged-time module, Web UI builders (`RM-21`) |
-| **`0.5.0`** | **Multi-Node Scale, Tier 2 DBs & Sinks** | Shared SQL AST (`PostgreSQL`, `MySQL`/`MariaDB` InnoDB), `ClickHouse`, generic ADBC/Flight SQL (`Pinot`, BI/warehouses) (`RM-22`); webhooks, Arrow/Parquet sinks & WASM/plugin seams (`RM-24`) |
+| **`0.3.0`** *(in progress)* | **Initial Web UI & Self-Hoster Essentials** | Optional static Web UI (`--ui=on\|off`), simple admin/OIDC auth (`RM-18`: `RM-37`..`RM-41` verified, `RM-43` chart HUD/Tufte polish & `RM-42` UI/builder comparison matrices remaining), Streamable HTTP `/mcp` (`RM-20` merged) |
+| **`0.4.0`** | **Product Analytics & Web UI v2** | Funnels, user flows/streams, cohorts, compound AST, opt-in privacy-safe click/scroll heatmaps & engaged-time module, Web UI builders (`RM-21`), self-contained SVG Geo choropleth map (`RM-44`) |
+| **`0.5.0`** | **Multi-Node Scale, Tier 2 DBs, Importers & Sinks** | Shared SQL AST (`PostgreSQL`, `MySQL`/`MariaDB` InnoDB), `ClickHouse`, generic ADBC/Flight SQL (`Pinot`, BI/warehouses) (`RM-22`); webhooks, Arrow/Parquet sinks & WASM/plugin seams (`RM-24`); generic dual-mode analytics importer (`RM-45`) + GA4/Plausible/Matomo/GoatCounter/Umami adapters (`RM-46`..`RM-50`) |
 | **`0.6.0`** | **Enterprise Multi-Tenancy, Tags & Tier 3** | Full multi-org RBAC, active-active `SessionStateStore`, Tier 3 adapters on demand (`MongoDB`, CF `D1`/AE, `DataFusion` lakehouse) (`RM-29`), packaged GTM/Zaraz templates (`RM-19`) |
 | **`1.0.0`** | **Stable GA Freeze** | Long-term SemVer lock for `/v1/*`, `Storage` traits, Arrow canonical schema v1, migration lineage, and CLI/MCP |
 | **`2.0.0`** | **Distributed & Multi-Region Horizon** | Stateless edge collectors → partitioned Arrow IPC stream (Kafka/NATS/R2) → stateful worker federation and v2 evolutions |
@@ -43,27 +43,31 @@ Rotameter follows Rust/Cargo SemVer conventions (`0.x` minor milestones keep sin
 
 ---
 
-## `0.3.0` — Initial Web UI & Self-Hoster Essentials (`RM-18`: `RM-37`..`RM-40`, `RM-20`)
+## `0.3.0` — Initial Web UI & Self-Hoster Essentials (`RM-18`: `RM-37`..`RM-43`, `RM-20`)
 
 - Optional static Web dashboard UI (`Bun` workspaces under `ui/`, CAD/flight-instrument `tokens.css`, `@base-ui/react`, TanStack Router/Query/Table/Virtual, `uPlot`) embedded behind Cargo feature `ui` + `--ui=on|off` (default `off`) + `--ui-dir <path>` override (`SPEC-UI.md`, `ADR-0009`).
 - Covers `0.1.0`–`0.2.0` capabilities via lazy-loaded `@rotameter/plugin-*` modules (`overview`, `breakdowns` + CSV/Parquet export, `realtime`, `admin` sites/keys, single-node `cluster` health/role status), `/v1/capabilities` handshake, and simple admin login / OIDC (`/v1/auth/*` + CF Access; full multi-org RBAC deferred to `0.6.0`).
+- Pre-release chart data-display polish (`RM-43`): hybrid pinned HUD readout + floating crosshair tooltip, click-to-lock interval inspection, arrow-key scrubbing, tabular data fallback, Tufte high data-ink refinements (`TimeSeriesChart`, `PulseChart`, `KpiStrip` sparklines/deltas), and codified standards in `docs/SPEC-UI.md` and `AGENTS.md`.
+- Industry comparison matrices (`RM-42`): add `docs/COMPARISON-UI.md` (chart display UX, builders/configurators, Grafana/Metabase/Evidence benchmarks) and expand `COMPARISON-FEATURES.md` / `COMPARISON-METRICS.md` across privacy/self-hosted and product-analytics platforms.
 - Optional Streamable HTTP `/mcp` server endpoint and opt-in `--allow-admin` MCP tools (`RM-20`).
 
 ---
 
-## `0.4.0` — Product Analytics, Advanced Tracking & Web UI v2 (`RM-21`)
+## `0.4.0` — Product Analytics, Advanced Tracking & Web UI v2 (`RM-21`, `RM-44`)
 
 - Multi-step conversion funnels (ordered & unordered), user flows/streams, retention cohorts, revenue/goal & first-touch/last-touch attribution (within the active salt window), Google Search Console sync, and compound boolean filter AST (`AND`/`OR`/`NOT` + regex).
 - Opt-in privacy-safe click/scroll heatmaps and engaged-time heartbeats shipped as a separate collector extension module so base `collect.js` stays `<= 1,536 bytes` gzip.
 - Lazy-loaded Web UI v2 plugins (`@rotameter/plugin-funnels`, `@rotameter/plugin-heatmaps`, `@rotameter/plugin-streams` with freeze-on-interact + `stream_base_url`, and `@rotameter/plugin-builder` consuming `@rotameter/plugin-sdk` visualizations; `SPEC-UI.md`).
+- Self-contained, lazy-loaded SVG world Geo choropleth map view (`RM-44`) using bundled Natural Earth TopoJSON (zero external tile requests), `tokens.css` quantized sequential scale, click-to-filter country sync in `@rotameter/plugin-breakdowns`, and reusable `viz_type` registration in `@rotameter/plugin-sdk`.
 
 ---
 
-## `0.5.0` — Multi-Node Scale, Tier 2 DBs, Plugins & Arrow Sinks (`RM-22`, `RM-24`)
+## `0.5.0` — Multi-Node Scale, Tier 2 DBs, Importers, Plugins & Arrow Sinks (`RM-22`, `RM-24`, `RM-45`..`RM-50`)
 
 - **Shared SQL AST (`rotameter-store-sql` via `sea-query` + `sqlx`):** Multi-node **PostgreSQL** (monthly partitions + `COPY`) and **MySQL / MariaDB (InnoDB)** with per-dialect fast paths; expands `@rotameter/plugin-cluster` with multinode roster and replication lag readouts (`topology === "cluster"`).
 - **Columnar & Warehouse Adapters:** **ClickHouse** (`FORMAT ArrowStream` + `AggregatingMergeTree`) and generic **ADBC / Arrow Flight SQL** (Apache Pinot, Snowflake, BigQuery, Trino, BI tools).
 - **Dual-Granularity Extensibility:** Lightweight hot-path webhooks (`BeforeIngest`/`AfterFlush`, Slack/Discord/`ntfy`, optional WASM), batched Arrow IPC/Parquet sinks (S3/R2/Iceberg), out-of-process Arrow Flight/ADBC storage plugins, and Tier 2 third-party runtime UI plugin loader + iframe sandbox (`SPEC-UI.md`).
+- **Generic Analytics Importer (`rotameter-import`, `RM-45`):** `AnalyticsImporter` trait emitting `ImportRecord::RawEvent` or `ImportRecord::AggregatedRollup` with idempotent `import_batch_id` provenance (`--dry-run`, resume, rollback) via `rotameter import --provider <name>` and the `0.5.0` plugin seam, shipping offline file/export adapters for Plausible (`RM-46`), GoatCounter (`RM-47`), Umami (`RM-48`), Matomo (`RM-49`), and GA4 CSV/BigQuery (`RM-50`).
 
 ---
 

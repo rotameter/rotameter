@@ -1,76 +1,48 @@
 # Metric-by-Metric Comparison & Definitions
 
-Every metric tracked or planned across **Rotameter (`0.1.0` / `0.4.0`)** compared against **GoatCounter**, **Plausible CE**, **Umami**, **Matomo**, and **GA4**, followed by exact mathematical definitions implemented in `0.1.0+`.
+Every metric tracked or planned across **Rotameter (`0.1.0` / `0.4.0`)** compared against privacy-first web analytics tools and product/enterprise analytics suites, followed by exact mathematical definitions implemented in `0.1.0+`.
 
-*See [`COMPARISON-FEATURES.md`](./COMPARISON-FEATURES.md) for runtime, privacy, and interface comparisons, and [`ROADMAP.md`](./ROADMAP.md) for milestone timelines.*
+*See [`COMPARISON-FEATURES.md`](./COMPARISON-FEATURES.md) for runtime, privacy, and interface comparisons, [`COMPARISON-UI.md`](./COMPARISON-UI.md) for chart display UX and builder comparisons, and [`ROADMAP.md`](./ROADMAP.md) for milestone timelines.*
 
 ---
 
 ## 1. Metric Coverage Matrix
 
-### Core Traffic & Sessions
+### 1A. Privacy & Self-Hosted Web Analytics
 
-| Metric | Rotameter | GoatCounter | Plausible CE | Umami | Matomo | GA4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Pageviews** | `0.1.0` | Yes | Yes | Yes | Yes | Yes ("Views") |
-| **Unique Visitors** | `0.1.0` (daily salt default; `weekly`/`monthly` option) | Yes (8h session hash) | Yes (daily salt) | Yes (monthly/salt) | Yes (cookie / fingerprint) | Yes ("Active/Total Users" via cookie) |
-| **Visits / Sessions** | `0.1.0` (30m sliding inactivity) | No (only 8h unique count) | Yes (30m sliding) | Yes | Yes (30m timeout) | Yes (30m timeout) |
-| **Views per Visit** | `0.1.0` | No | Yes | Yes | Yes ("Actions/Visit") | Yes ("Views/Session") |
-| **Bounce Rate** | `0.1.0` (1-event visit ratio) | No | Yes (single-page visit) | Yes | Yes | Inverted ("Engaged Sessions") |
-| **Avg. Visit Duration** | `0.1.0` | No | Yes | Yes | Yes | Avg. Engagement Time |
-| **Engaged Time / Active Time** | `0.4.0` (opt-in heartbeat module, `RM-21`) | No | No | No | Heartbeat timer | Yes (native `user_engagement`) |
-| **Live / Realtime Visitors** | `0.1.0` (active in last 5 min) | No (recent view log) | Yes (5 min window) | Yes (5 min window) | Yes (real-time widget) | Yes (30 min window) |
-| **Bot / Crawler Hits Excluded** | `0.1.0` (counted separately in health/diag option) | Excluded | Excluded | Excluded | Excluded | Excluded |
+| Metric | Rotameter | Plausible CE | Umami | GoatCounter | Matomo | Fathom | Pirsch | Simple Analytics | Swetrix | Rybbit | Cloudflare WA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Pageviews** | `0.1.0` | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| **Unique Visitors** | `0.1.0` (`daily`/`weekly`/`monthly` salt) | Yes (daily) | Yes (salt) | Yes (8h hash) | Yes | Yes (daily) | Yes (daily) | Yes | Yes | Yes | Yes (edge) |
+| **Visits / Sessions (30m)** | `0.1.0` | Yes | Yes | No | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| **Views/Visit, Bounce & Avg Duration** | `0.1.0` | Yes | Yes | No | Yes | Yes | Yes | Time on page | Yes | Yes | No |
+| **Engaged / Active Time** | `0.4.0` (`RM-21`) | No | No | No | Heartbeat | No | No | Scroll/time | No | Yes | No |
+| **Live / Realtime Visitors** | `0.1.0` (5m window) | 5m | 5m | Recent log | Realtime | Live | Live | Live | Live | Live | No |
+| **Top / Entry / Exit / 404 Pages** | `0.1.0` | Yes | Yes | Top + custom | Yes | Top + 404 | Yes | Top pages | Yes | Yes | Top pages |
+| **Scroll Depth & Click Heatmaps** | `0.4.0` (`RM-21`) | Optional | Custom | No | Plugin | No | No | Scroll | No | No | No |
+| **Referrers, Channels & UTMs** | `0.1.0` | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Referrers |
+| **Multi-day Attribution & GSC** | `0.4.0` (`RM-21`) | GSC only | Session | No | Multi-day + paid GSC | Session | Session | Session | Session | Session | No |
+| **Geo (Country / Region / City)** | `0.1.0` | Yes | Yes | Country/Region | Yes | Country | Yes | Country | Yes | Yes | Country |
+| **Browser / OS / Device / Viewport / Lang** | `0.1.0` | No Lang | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Browser/OS/Device |
+| **Custom Events & KV Props** | `0.1.0` | Yes | Yes | Path prefix | Yes | Events | Yes | Events + metadata | Yes | Yes | No |
+| **Auto Outbound / Downloads** | `0.1.0` (`collect.js`) | Extension | Manual | Manual | Built-in | Manual | Manual | Extension | Extension | Built-in | No |
+| **Funnels, Flows, Cohorts & Revenue** | `0.4.0` (`RM-21`) | Funnels + Revenue | Funnels / Journeys / Retention / Rev | No | Paid plugins | Events | Funnels | Funnels | Funnels / Flows | Funnels / Journeys | No |
 
-### Content & Navigation
+### 1B. Product Analytics & Enterprise Suites
 
-| Metric | Rotameter | GoatCounter | Plausible CE | Umami | Matomo | GA4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Top Pages (normalized path)** | `0.1.0` | Yes | Yes | Yes | Yes | Yes |
-| **Entry Pages** | `0.1.0` | No | Yes | Entry URL | Yes | Landing Page |
-| **Exit Pages** | `0.1.0` | No | Yes | Exit URL | Yes | Exit Reports |
-| **404 Error Paths** | `0.1.0` | Custom convention | `404` event goal | Custom event | Page title / custom | Custom event |
-| **Page Scroll Depth & Click Heatmaps** | `0.4.0` (opt-in privacy-safe module, `RM-21`) | No | Optional script / custom | Custom event | Plugin / custom | Enhanced (`90%` default) |
-| **User Flows / Path Transitions** | `0.4.0` (`RM-21`) | No | No | Journeys | Transitions | Path Exploration |
-| **Time on Specific Page** | `0.1.0` (approx via next event) / `0.4.0` (heartbeat) | No | Entry/step delta | No | Yes | Avg. engagement/page |
-
-### Acquisition & Attribution
-
-| Metric | Rotameter | GoatCounter | Plausible CE | Umami | Matomo | GA4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Referrer Host & Normalized Source** | `0.1.0` | Yes | Yes | Yes | Yes | Yes |
-| **Referrer Full URL / Path** | `0.1.0` (capped cardinality) | Yes | Yes | Referrer domain | Yes | Page Referrer |
-| **Channel Grouping (Direct/Search/Social)** | `0.1.0` (rule table) | Basic | Yes | Basic | Yes | Default Channel Groups |
-| **UTM (`source/medium/campaign/content/term`)** | `0.1.0` | Campaign query param | Yes | Yes | Yes | Yes |
-| **First-Touch vs. Last-Touch Multi-Day Attribution** | `0.4.0` (within salt window, `RM-21`) | No | Session-level only | Session-level only | Multi-day cookie | Data-driven / Cross-session |
-| **Google Search Console Keywords/Clicks** | `0.4.0` (`RM-21`) | No | Integration | No | Paid plugin | Native integration |
-
-### Audience & Technology
-
-| Metric | Rotameter | GoatCounter | Plausible CE | Umami | Matomo | GA4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Country** | `0.1.0` (`CF-IPCountry` or `.mmdb`) | Yes | Yes | Yes | Yes | Yes |
-| **Region / Subdivision** | `0.1.0` (`CF-Region-Code` or `.mmdb`) | Yes (if DB supports) | Yes | Yes | Yes | Yes |
-| **City** | `0.1.0` (`.mmdb` / optional header) | Optional | Yes | Yes | Yes | Yes |
-| **Browser & Major Version** | `0.1.0` | Yes | Yes | Yes | Yes | Yes |
-| **Operating System & Version** | `0.1.0` | Yes | Yes | Yes | Yes | Yes |
-| **Device Class (`desktop/mobile/tablet`)** | `0.1.0` | Screen width / UA | Yes | Yes | Yes | Yes |
-| **Viewport / Screen Size Bucket** | `0.1.0` (`collect.js` bucket) | Yes (exact/bucket) | Screen size | Screen resolution | Resolution | Screen resolution |
-| **Browser Language** | `0.1.0` (`Accept-Language` primary tag) | Yes | No | Yes | Yes | Yes |
-
-### Custom Events, Funnels & Performance
-
-| Metric | Rotameter | GoatCounter | Plausible CE | Umami | Matomo | GA4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Custom Named Events** | `0.1.0` | Custom path prefix | Yes | Yes | Yes | Yes |
-| **Custom Key-Value Event Properties** | `0.1.0` | No | Yes | Yes | Custom Dimensions | Event Parameters |
-| **Outbound Link Clicks** | `0.1.0` (`collect.js` auto) | Manual | Script extension | Manual | Built-in | Enhanced measurement |
-| **File Downloads** | `0.1.0` (`collect.js` auto) | Manual | Script extension | Manual | Built-in | Enhanced measurement |
-| **Conversion Rate (% of visitors / visits)** | `0.1.0` (per event) / `0.4.0` (goals, `RM-21`) | No | Yes | Goal conversion | Yes | Key Event Rate |
-| **Multi-Step Funnels & Drop-off** | `0.4.0` (`RM-21`) | No | Yes | Yes | Paid plugin | Funnel Exploration |
-| **Retention Cohorts (D1/D7/D30)** | `0.4.0` (`RM-21`) | No | No | Yes | Paid plugin | Cohort Exploration |
-| **Revenue / Ecommerce Attribution** | `0.4.0` (`RM-21`) | No | Revenue goals | Revenue reporting | Ecommerce | Ecommerce |
-| **Core Web Vitals (LCP/INP/CLS/TTFB)** | Out of scope (use `/status` or RUM) | No | No | No | No | No (separate CrUX) |
+| Metric | Rotameter | PostHog | OpenPanel | Mixpanel | Amplitude | GA4 | Adobe Analytics |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Pageviews, Visitors & Sessions** | `0.1.0` (cookieless) | Yes (cookie/ID) | Yes | Yes | Yes | Yes | Yes |
+| **Bounce Rate & Avg Duration** | `0.1.0` | Yes | Yes | Custom | Custom | Engaged Sessions | Bounce Rate |
+| **Engaged / Active Time** | `0.4.0` (`RM-21`) | Heartbeat | No | Custom | Custom | Native `user_engagement` | Time Spent |
+| **Entry / Exit / 404 Pages** | `0.1.0` | Insights | Basic | Flows | Flows | Landing / Exit | Entries / Exits |
+| **Scroll Depth & Click Heatmaps** | `0.4.0` (`RM-21`) | Heatmaps | No | Custom | Custom | `90%` scroll | Activity Map |
+| **Multi-day Attribution & GSC** | `0.4.0` (within salt window) | Attribution | UTMs | Attribution | Attribution | Data-driven + GSC | Marketing Channels |
+| **Geo / Tech / Viewport / Lang** | `0.1.0` | Yes | Yes | Yes | Yes | Yes | Yes |
+| **Custom Events & KV Props** | `0.1.0` | Yes | Yes | Yes | Yes | Event Params | eVars / props |
+| **Funnels, Flows & Cohorts** | `0.4.0` (`RM-21`) | Full suite | Funnels & flows | Full suite | Full suite | Explorations | Fallout & Flow |
+| **Revenue / Ecommerce** | `0.4.0` (`RM-21`) | Revenue analytics | Revenue | Revenue | Revenue | Ecommerce | Orders / Revenue |
+| **Core Web Vitals (RUM)** | Out of scope (use `/status` or RUM) | Web Vitals | No | No | No | Separate CrUX | Plugin |
 
 ---
 

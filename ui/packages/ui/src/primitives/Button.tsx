@@ -4,21 +4,21 @@ import { cx } from "../utils";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
-export interface ButtonProps
-  extends Omit<ComponentPropsWithoutRef<typeof BaseButton>, "className"> {
+export interface ButtonProps extends Omit<
+  ComponentPropsWithoutRef<typeof BaseButton>,
+  "className"
+> {
   variant?: ButtonVariant;
   className?: string;
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "bg-(--accent-primary) text-(--accent-fg) border-(--accent-primary) hover:opacity-90",
+  primary: "bg-(--accent-primary) text-(--accent-fg) border-(--accent-primary) hover:opacity-90",
   secondary:
     "bg-(--bg-surface) text-(--fg-primary) border-(--border-strong) hover:bg-(--bg-elevated)",
   ghost:
     "bg-transparent text-(--fg-secondary) border-transparent hover:bg-(--bg-elevated) hover:text-(--fg-primary)",
-  danger:
-    "bg-(--signal-crit) text-(--accent-fg) border-(--signal-crit) hover:opacity-90",
+  danger: "bg-(--signal-crit) text-(--accent-fg) border-(--signal-crit) hover:opacity-90",
 };
 
 export function Button({

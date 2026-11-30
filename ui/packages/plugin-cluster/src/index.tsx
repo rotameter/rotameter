@@ -84,7 +84,9 @@ function ClusterPluginView() {
               </div>
               <div className="bg-(--bg-surface) p-(--density-panel-pad)">
                 <div className="text-(length:--text-xs) text-(--fg-muted)">QUEUE FILL</div>
-                <div className={`rm-tabular text-(length:--text-md) font-semibold mt-1 ${TONE_TEXT[tone]}`}>
+                <div
+                  className={`rm-tabular text-(length:--text-md) font-semibold mt-1 ${TONE_TEXT[tone]}`}
+                >
                   {data.queue_depth} / {data.queue_capacity} ({fillPct.toFixed(1)}%)
                 </div>
               </div>
@@ -108,20 +110,14 @@ function ClusterPluginView() {
                 aria-valuenow={Math.round(fillPct)}
                 className="h-2 w-full bg-(--bg-sunken) border border-(--border-hairline) overflow-hidden"
               >
-                <div
-                  className={`h-full ${TONE_BG[tone]}`}
-                  style={{ width: `${fillPct}%` }}
-                />
+                <div className={`h-full ${TONE_BG[tone]}`} style={{ width: `${fillPct}%` }} />
               </div>
             </div>
           </div>
         )}
       </InstrumentFrame>
 
-      <InstrumentFrame
-        title="Capabilities & Topology"
-        subtitle={`Topology: ${caps.topology}`}
-      >
+      <InstrumentFrame title="Capabilities & Topology" subtitle={`Topology: ${caps.topology}`}>
         <div className="flex flex-col gap-3">
           {caps.topology === "cluster" ? (
             <div className="border border-(--border-hairline) bg-(--bg-elevated) px-2.5 py-1.5 text-(length:--text-xs) text-(--fg-secondary)">

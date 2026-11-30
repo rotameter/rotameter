@@ -17,7 +17,11 @@ export interface TabsProps {
 
 export function Tabs({ value, onValueChange, items, className }: TabsProps) {
   return (
-    <BaseTabs.Root value={value} onValueChange={onValueChange} className={cx("flex flex-col", className)}>
+    <BaseTabs.Root
+      value={value}
+      onValueChange={onValueChange}
+      className={cx("flex flex-col", className)}
+    >
       <BaseTabs.List className="flex flex-wrap gap-1 border-b border-(--border-hairline) bg-(--bg-elevated) px-2 py-1">
         {items.map((item) => (
           <BaseTabs.Tab

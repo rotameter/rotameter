@@ -27,7 +27,13 @@ export function Dialog({ open, onOpenChange, title, description, children }: Dia
                 </BaseDialog.Description>
               ) : null}
             </div>
-            <BaseDialog.Close render={<Button variant="ghost" aria-label="Close dialog">✕</Button>} />
+            <BaseDialog.Close
+              render={
+                <Button variant="ghost" aria-label="Close dialog">
+                  ✕
+                </Button>
+              }
+            />
           </div>
           {children}
         </BaseDialog.Popup>

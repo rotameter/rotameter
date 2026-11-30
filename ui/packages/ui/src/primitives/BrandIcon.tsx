@@ -29,10 +29,7 @@ export function BrandIcon({ name, label, className }: BrandIconProps) {
       aria-hidden={label ? undefined : true}
       aria-label={label}
       role={label ? "img" : undefined}
-      className={cx(
-        "w-(--density-icon-size) h-(--density-icon-size) shrink-0",
-        className,
-      )}
+      className={cx("w-(--density-icon-size) h-(--density-icon-size) shrink-0", className)}
     >
       <use href={`/icons-sprite.svg#${name}`} />
     </svg>

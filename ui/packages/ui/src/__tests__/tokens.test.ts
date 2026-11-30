@@ -70,7 +70,9 @@ describe("WCAG 2.2 AA & AAA design tokens", () => {
         }
       }
 
-      expect(contrastRatio(tokens["--accent-fg"]!, tokens["--accent-primary"]!)).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(tokens["--accent-fg"]!, tokens["--accent-primary"]!),
+      ).toBeGreaterThanOrEqual(4.5);
 
       for (const sigKey of ["--signal-ok", "--signal-warn", "--signal-crit"] as const) {
         expect(contrastRatio(tokens[sigKey]!, surface)).toBeGreaterThanOrEqual(4.5);
@@ -101,7 +103,11 @@ describe("WCAG 2.2 AA & AAA design tokens", () => {
       expect(density["--density-kpi"]).toBeUndefined();
     }
 
-    for (const token of ["--density-grid-gap", "--density-control-h", "--density-table-row-h"] as const) {
+    for (const token of [
+      "--density-grid-gap",
+      "--density-control-h",
+      "--density-table-row-h",
+    ] as const) {
       const cVal = Number.parseFloat(compact[token] ?? "0");
       const sVal = Number.parseFloat(standard[token] ?? "0");
       const bVal = Number.parseFloat(comfortable[token] ?? "0");

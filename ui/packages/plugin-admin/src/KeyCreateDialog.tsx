@@ -133,7 +133,10 @@ export function KeyCreateDialog({ open, onOpenChange, sites }: KeyCreateDialogPr
                   ariaLabel="Bound site"
                   value={site}
                   onValueChange={setSite}
-                  options={sites.map((s) => ({ value: s.site_id, label: `${s.slug} (${s.site_id})` }))}
+                  options={sites.map((s) => ({
+                    value: s.site_id,
+                    label: `${s.slug} (${s.site_id})`,
+                  }))}
                 />
               ) : (
                 <p className="text-(length:--text-xs) text-(--signal-warn)">

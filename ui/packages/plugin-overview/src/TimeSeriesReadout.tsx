@@ -109,9 +109,7 @@ export function TimeSeriesHud({
                 >
                   <SeriesDashGlyph cssVar={cfg.cssVar} dash={cfg.dash} />
                   <span>{cfg.label}:</span>
-                  <strong className="text-(--fg-primary) font-semibold">
-                    {formatCount(val)}
-                  </strong>
+                  <strong className="text-(--fg-primary) font-semibold">{formatCount(val)}</strong>
                   {delta ? (
                     <span className={TONE_CLASS[delta.tone]}>({delta.label} vs avg)</span>
                   ) : null}
@@ -134,21 +132,15 @@ export function TimeSeriesHud({
                 </span>
                 <span>
                   AVG{" "}
-                  <strong className="text-(--fg-primary)">
-                    {formatCount(primaryStats.avg)}
-                  </strong>
+                  <strong className="text-(--fg-primary)">{formatCount(primaryStats.avg)}</strong>
                 </span>
                 <span>
                   PEAK{" "}
-                  <strong className="text-(--fg-primary)">
-                    {formatCount(primaryStats.max)}
-                  </strong>
+                  <strong className="text-(--fg-primary)">{formatCount(primaryStats.max)}</strong>
                 </span>
                 <span>
                   MIN{" "}
-                  <strong className="text-(--fg-primary)">
-                    {formatCount(primaryStats.min)}
-                  </strong>
+                  <strong className="text-(--fg-primary)">{formatCount(primaryStats.min)}</strong>
                 </span>
               </>
             ) : (
@@ -217,9 +209,7 @@ export function TimeSeriesPopover({
                 <span>{cfg.label}</span>
               </span>
               <span className="flex items-baseline gap-1.5">
-                <strong className="text-(--fg-primary) font-semibold">
-                  {formatCount(val)}
-                </strong>
+                <strong className="text-(--fg-primary) font-semibold">{formatCount(val)}</strong>
                 {delta ? <span className={TONE_CLASS[delta.tone]}>{delta.label}</span> : null}
               </span>
             </div>

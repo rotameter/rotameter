@@ -1,13 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import {
-  isPluginEnabled,
-  RotameterApiClient,
-  type CapabilitiesResponse,
-} from "../index";
+import { isPluginEnabled, RotameterApiClient, type CapabilitiesResponse } from "../index";
 
 describe("RotameterApiClient", () => {
   it("injects X-CSRF-Token on mutating calls and forwards AbortSignal", async () => {
-    const seen: Array<{ url: string; method: string; csrf: string | null; hasSignal: boolean }> = [];
+    const seen: Array<{ url: string; method: string; csrf: string | null; hasSignal: boolean }> =
+      [];
     const client = new RotameterApiClient({
       query_base_url: "https://analytics.example.com/",
       getCsrfToken: () => "csrf_tok_123",
@@ -95,10 +92,18 @@ describe("PluginRegistry scope & role gating", () => {
 
   it("gates query plugins on ingest nodes and admin plugins for read scopes", () => {
     expect(
-      isPluginEnabled({ required_scopes: ["read:aggregates"], requires_query: true }, ingestCaps, "admin"),
+      isPluginEnabled(
+        { required_scopes: ["read:aggregates"], requires_query: true },
+        ingestCaps,
+        "admin",
+      ),
     ).toBe(false);
     expect(
-      isPluginEnabled({ required_scopes: ["read:aggregates"], requires_query: true }, allCaps, "read"),
+      isPluginEnabled(
+        { required_scopes: ["read:aggregates"], requires_query: true },
+        allCaps,
+        "read",
+      ),
     ).toBe(true);
     expect(
       isPluginEnabled({ required_scopes: ["admin:sites", "admin:keys"] }, allCaps, "read"),

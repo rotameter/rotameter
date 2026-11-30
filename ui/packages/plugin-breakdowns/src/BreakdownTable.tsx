@@ -39,10 +39,7 @@ export function BreakdownTable({
   const rowHeight = useDensityRowHeight();
   const [sorting, setSorting] = useState<SortingState>([{ id: "visitors", desc: true }]);
 
-  const maxVisitors = useMemo(
-    () => rows.reduce((acc, r) => Math.max(acc, r.visitors), 0),
-    [rows],
-  );
+  const maxVisitors = useMemo(() => rows.reduce((acc, r) => Math.max(acc, r.visitors), 0), [rows]);
 
   const columns = useMemo(
     () => [
@@ -141,10 +138,7 @@ export function BreakdownTable({
             </tr>
           ))}
         </thead>
-        <tbody
-          className="relative grid"
-          style={{ height: `${virtualizer.getTotalSize()}px` }}
-        >
+        <tbody className="relative grid" style={{ height: `${virtualizer.getTotalSize()}px` }}>
           {virtualizer.getVirtualItems().map((vRow) => {
             const row = sortedRows[vRow.index];
             if (!row) return null;
@@ -166,15 +160,16 @@ export function BreakdownTable({
                 }}
                 style={{ transform: `translateY(${vRow.start}px)` }}
                 className={`absolute top-0 left-0 w-full h-(--density-table-row-h) grid grid-cols-[minmax(180px,1fr)_88px_92px_76px_76px_96px] items-center border-b border-(--border-hairline) cursor-pointer transition-colors ${
-                  isSelected
-                    ? "bg-(--bg-elevated) font-semibold"
-                    : "hover:bg-(--bg-elevated)"
+                  isSelected ? "bg-(--bg-elevated) font-semibold" : "hover:bg-(--bg-elevated)"
                 }`}
               >
                 {row.getVisibleCells().map((cell, colIdx) => {
                   if (colIdx === 0) {
                     return (
-                      <td key={cell.id} className="relative px-2.5 h-full flex items-center overflow-hidden">
+                      <td
+                        key={cell.id}
+                        className="relative px-2.5 h-full flex items-center overflow-hidden"
+                      >
                         <span
                           aria-hidden
                           className="absolute inset-y-0.5 left-0 bg-(--series-1)/15 pointer-events-none"

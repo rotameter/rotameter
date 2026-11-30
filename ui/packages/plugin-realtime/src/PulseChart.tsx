@@ -114,9 +114,7 @@ export function PulseChart({ pulse }: PulseChartProps) {
         ) : (
           <>
             <span className="text-(--fg-secondary)">
-              <strong className="text-(--fg-primary)">
-                {totalEvents.toLocaleString("en-US")}
-              </strong>{" "}
+              <strong className="text-(--fg-primary)">{totalEvents.toLocaleString("en-US")}</strong>{" "}
               events (30m) · AVG{" "}
               <strong className="text-(--fg-primary)">{avgEvents.toFixed(1)}</strong>/m · PEAK{" "}
               <strong className="text-(--fg-primary)">{maxEvents}</strong>/m

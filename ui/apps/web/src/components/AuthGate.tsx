@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { ApiClientError, type AuthMeResponse, type CapabilitiesResponse, type RotameterApiClient } from "@rotameter/plugin-sdk";
+import {
+  ApiClientError,
+  type AuthMeResponse,
+  type CapabilitiesResponse,
+  type RotameterApiClient,
+} from "@rotameter/plugin-sdk";
 import { BrandIcon, Button, Input, InstrumentFrame } from "@rotameter/ui";
 
 export interface AuthGateProps {

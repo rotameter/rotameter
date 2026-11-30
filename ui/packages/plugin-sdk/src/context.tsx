@@ -1,11 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { RotameterApiClient } from "./api";
-import type {
-  AuthMeResponse,
-  CapabilitiesResponse,
-  DashboardQueryState,
-  QueryMeta,
-} from "./types";
+import type { AuthMeResponse, CapabilitiesResponse, DashboardQueryState, QueryMeta } from "./types";
 
 export interface UpdateQueryOptions {
   mode?: "push" | "replace";

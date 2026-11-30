@@ -11,11 +11,7 @@ import {
 } from "@rotameter/plugin-sdk";
 import { BrandIcon, Button, InstrumentFrame, Select, Tabs } from "@rotameter/ui";
 import { BreakdownTable, type BreakdownRowItem } from "./BreakdownTable";
-import {
-  BREAKDOWN_GROUPS,
-  toggleDimensionFilter,
-  type BreakdownGroupId,
-} from "./dimensions";
+import { BREAKDOWN_GROUPS, toggleDimensionFilter, type BreakdownGroupId } from "./dimensions";
 
 function triggerDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -198,10 +194,7 @@ function BreakdownsPluginView() {
                 key={`${f.dimension}-${idx}`}
                 variant="secondary"
                 onClick={() =>
-                  updateQuery(
-                    { filters: q.filters.filter((_, i) => i !== idx) },
-                    { mode: "push" },
-                  )
+                  updateQuery({ filters: q.filters.filter((_, i) => i !== idx) }, { mode: "push" })
                 }
               >
                 <span className="rm-tabular">

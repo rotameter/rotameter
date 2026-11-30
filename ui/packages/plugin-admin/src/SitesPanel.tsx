@@ -17,7 +17,11 @@ export function SitesPanel() {
   const [confirmSlug, setConfirmSlug] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const { data: sites, isPending, error } = useQuery({
+  const {
+    data: sites,
+    isPending,
+    error,
+  } = useQuery({
     queryKey: ["admin-sites"],
     queryFn: ({ signal }) => api.listSites(signal),
     staleTime: 30_000,
@@ -69,7 +73,10 @@ export function SitesPanel() {
         </p>
       ) : (
         <div className="overflow-x-auto border border-(--border-hairline)">
-          <table className="w-full border-collapse text-(length:--text-sm)" aria-label="Tracked sites">
+          <table
+            className="w-full border-collapse text-(length:--text-sm)"
+            aria-label="Tracked sites"
+          >
             <thead>
               <tr className="bg-(--bg-elevated) border-b border-(--border-hairline) text-(length:--text-xs) uppercase tracking-wider text-(--fg-secondary)">
                 <th className="p-(--density-cell-pad) text-left font-medium">Slug / Name</th>
@@ -82,7 +89,10 @@ export function SitesPanel() {
             </thead>
             <tbody>
               {sites.map((site) => (
-                <tr key={site.site_id} className="border-b border-(--border-hairline) last:border-b-0">
+                <tr
+                  key={site.site_id}
+                  className="border-b border-(--border-hairline) last:border-b-0"
+                >
                   <td className="p-(--density-cell-pad)">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-(--fg-primary)">{site.slug}</span>
@@ -96,11 +106,16 @@ export function SitesPanel() {
                       {site.display_name} · {site.site_id}
                     </div>
                     <div className="rm-density-expanded rm-tabular text-(length:--text-xs) text-(--fg-muted)">
-                      {site.allowed_origins.length} origin(s) · {site.allowed_query_keys.length} query key(s)
+                      {site.allowed_origins.length} origin(s) · {site.allowed_query_keys.length}{" "}
+                      query key(s)
                     </div>
                   </td>
-                  <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">{site.timezone}</td>
-                  <td className="p-(--density-cell-pad) text-(--fg-secondary)">{site.salt_rotation}</td>
+                  <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">
+                    {site.timezone}
+                  </td>
+                  <td className="p-(--density-cell-pad) text-(--fg-secondary)">
+                    {site.salt_rotation}
+                  </td>
                   <td className="p-(--density-cell-pad) text-(--fg-secondary)">
                     {site.respect_gpc ? "Respect" : "Off"}
                   </td>
@@ -169,7 +184,9 @@ export function SitesPanel() {
               variant="primary"
               onClick={() => {
                 if (typeof navigator !== "undefined" && navigator.clipboard) {
-                  void navigator.clipboard.writeText(snippetText).then(() => setCopiedSnippet(true));
+                  void navigator.clipboard
+                    .writeText(snippetText)
+                    .then(() => setCopiedSnippet(true));
                 }
               }}
             >
@@ -205,7 +222,11 @@ export function SitesPanel() {
             </Button>
             <Button
               variant="danger"
-              disabled={!deletingSite || confirmSlug.trim() !== deletingSite.slug || deleteMutation.isPending}
+              disabled={
+                !deletingSite ||
+                confirmSlug.trim() !== deletingSite.slug ||
+                deleteMutation.isPending
+              }
               onClick={() => {
                 if (deletingSite) deleteMutation.mutate(deletingSite.site_id);
               }}

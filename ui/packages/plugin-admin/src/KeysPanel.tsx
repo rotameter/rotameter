@@ -96,18 +96,29 @@ export function KeysPanel() {
             <tbody>
               {visibleKeys.map((k) => {
                 const revoked = k.revoked_at !== null;
-                const siteLabel = k.site_id ? (siteSlugById.get(k.site_id) ?? k.site_id) : "org-wide";
+                const siteLabel = k.site_id
+                  ? (siteSlugById.get(k.site_id) ?? k.site_id)
+                  : "org-wide";
                 return (
-                  <tr key={k.key_id} className="border-b border-(--border-hairline) last:border-b-0">
+                  <tr
+                    key={k.key_id}
+                    className="border-b border-(--border-hairline) last:border-b-0"
+                  >
                     <td className="p-(--density-cell-pad) font-medium text-(--fg-primary)">
                       <div>{k.label}</div>
                       <div className="rm-density-expanded rm-tabular text-(length:--text-xs) font-normal text-(--fg-muted)">
                         Created {k.created_at}
                       </div>
                     </td>
-                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">{k.scope}</td>
-                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">{siteLabel}</td>
-                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-muted)">{k.key_prefix}…</td>
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">
+                      {k.scope}
+                    </td>
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">
+                      {siteLabel}
+                    </td>
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-muted)">
+                      {k.key_prefix}…
+                    </td>
                     <td className="p-(--density-cell-pad) rm-tabular text-(--fg-muted)">
                       {k.last_used_at ?? "—"}
                     </td>

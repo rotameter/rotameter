@@ -1,10 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  useApiClient,
-  type SaltRotation,
-  type SiteResponse,
-} from "@rotameter/plugin-sdk";
+import { useApiClient, type SaltRotation, type SiteResponse } from "@rotameter/plugin-sdk";
 import { Button, Dialog, Input, Select } from "@rotameter/ui";
 import { buildSitePayload, emptySiteForm, siteToForm, type SiteFormState } from "./forms";
 
@@ -69,7 +65,11 @@ export function SiteFormDialog({ open, onOpenChange, site }: SiteFormDialogProps
       open={open}
       onOpenChange={onOpenChange}
       title={site ? `Edit Site · ${site.slug}` : "Register Site"}
-      description={site ? `Site UID: ${site.site_id}` : "Create a new tracked site and configure privacy policy."}
+      description={
+        site
+          ? `Site UID: ${site.site_id}`
+          : "Create a new tracked site and configure privacy policy."
+      }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-(length:--text-xs) text-(--fg-secondary)">

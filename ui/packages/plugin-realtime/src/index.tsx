@@ -117,9 +117,7 @@ function RealtimePluginView() {
                             className="absolute inset-y-0.5 left-0 bg-(--series-1)/15 pointer-events-none"
                             style={{ width: `${widthPct}%` }}
                           />
-                          <span className="relative truncate text-(--fg-primary)">
-                            {page.path}
-                          </span>
+                          <span className="relative truncate text-(--fg-primary)">{page.path}</span>
                           <span className="relative rm-tabular text-(--fg-secondary) font-medium">
                             {page.active_visitors.toLocaleString("en-US")}
                           </span>

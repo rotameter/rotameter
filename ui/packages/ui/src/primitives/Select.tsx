@@ -56,7 +56,9 @@ export function Select<T extends string>({
                 className="flex items-center justify-between px-2.5 min-h-6 py-1 text-(length:--text-sm) text-(--fg-primary) rounded-xs cursor-pointer data-highlighted:bg-(--bg-elevated) data-selected:font-semibold"
               >
                 <BaseSelect.ItemText>{opt.label}</BaseSelect.ItemText>
-                <BaseSelect.ItemIndicator className="text-(--accent-primary)">✓</BaseSelect.ItemIndicator>
+                <BaseSelect.ItemIndicator className="text-(--accent-primary)">
+                  ✓
+                </BaseSelect.ItemIndicator>
               </BaseSelect.Item>
             ))}
           </BaseSelect.Popup>

@@ -10,13 +10,7 @@ import {
   type RangePreset,
   type SiteResponse,
 } from "@rotameter/plugin-sdk";
-import {
-  BrandIcon,
-  Button,
-  Input,
-  Select,
-  type BrandIconName,
-} from "@rotameter/ui";
+import { BrandIcon, Button, Input, Select, type BrandIconName } from "@rotameter/ui";
 import { serializeFiltersParam, parseFiltersParam } from "../searchParams";
 import type { DensityPreference, ThemePreference, UiPreferences } from "../preferences";
 

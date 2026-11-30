@@ -23,7 +23,10 @@ describe("@rotameter/plugin-admin forms & manifest", () => {
       error: "Site slug is required.",
     });
 
-    const badRetention = buildSitePayload({ ...empty, slug: "demo.dev", raw_retention_days: "0" }, "create");
+    const badRetention = buildSitePayload(
+      { ...empty, slug: "demo.dev", raw_retention_days: "0" },
+      "create",
+    );
     expect(badRetention.ok).toBe(false);
 
     const created = buildSitePayload(

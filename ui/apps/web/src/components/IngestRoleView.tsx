@@ -30,7 +30,8 @@ export function IngestRoleView({ api, capabilities }: IngestRoleViewProps) {
         >
           <p className="text-(length:--text-sm) text-(--fg-secondary) mb-4">
             This node runs with <code>--role=ingest</code>. Query and admin UI routes are gated off;
-            point your dashboard at a <code>query</code> or <code>all</code> node to inspect metrics.
+            point your dashboard at a <code>query</code> or <code>all</code> node to inspect
+            metrics.
           </p>
           <div className="rm-hairline-grid grid-cols-2 sm:grid-cols-4">
             <div className="bg-(--bg-surface) p-3">

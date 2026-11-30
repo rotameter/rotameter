@@ -43,7 +43,10 @@ export function ChartHost({ vizType, title, data, fallback, children }: ChartHos
       </div>
       {showTable ? (
         <div className="overflow-x-auto border border-(--border-hairline)">
-          <table className="w-full border-collapse text-(length:--text-sm)" aria-label={fallback.caption ?? title}>
+          <table
+            className="w-full border-collapse text-(length:--text-sm)"
+            aria-label={fallback.caption ?? title}
+          >
             <thead>
               <tr className="bg-(--bg-elevated) border-b border-(--border-hairline)">
                 {fallback.columns.map((col) => (

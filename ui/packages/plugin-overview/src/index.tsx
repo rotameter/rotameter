@@ -47,18 +47,18 @@ function OverviewPluginView() {
   }, [data?.meta, setMeta]);
 
   return (
-    <div className="flex flex-col gap-[var(--density-grid-gap)]">
+    <div className="flex flex-col gap-(--density-grid-gap)">
       <InstrumentFrame
         title="Overview Telemetry"
         subtitle={`${q.siteId} · ${q.range.toUpperCase()} · ${q.interval}`}
         reticles
       >
         {isPending ? (
-          <p className="text-[var(--fg-muted)]">Loading site telemetry…</p>
+          <p className="text-(--fg-muted)">Loading site telemetry…</p>
         ) : error ? (
-          <p className="text-[var(--signal-crit)]">{error.message}</p>
+          <p className="text-(--signal-crit)">{error.message}</p>
         ) : (
-          <div className="flex flex-col gap-[var(--density-grid-gap)]">
+          <div className="flex flex-col gap-(--density-grid-gap)">
             <KpiStrip
               summary={data.summary}
               previous={data.previous_summary}

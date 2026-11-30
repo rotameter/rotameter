@@ -1,7 +1,99 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, extname, join, relative } from "node:path";
+import ts from "typescript";
 
 const UI_ROOT = new URL("..", import.meta.url).pathname;
+const uiRequire = createRequire(join(UI_ROOT, "packages/ui/package.json"));
+const tailwindPkgDir = dirname(uiRequire.resolve("tailwindcss/package.json"));
+const { __unstable__loadDesignSystem } = await import(uiRequire.resolve("tailwindcss"));
+const tailwindDesignSystem = await __unstable__loadDesignSystem(
+  `${readFileSync(join(tailwindPkgDir, "index.css"), "utf8")}\n${readFileSync(
+    join(UI_ROOT, "packages/ui/src/tokens.css"),
+    "utf8",
+  )}`,
+);
+const candidateOccurrences = [];
+const uniqueTokens = new Set();
+
+function isPotentialTailwindToken(tok) {
+  return Boolean(
+    tok &&
+      !tok.includes("http") &&
+      !tok.startsWith("/") &&
+      !tok.startsWith("--") &&
+      !tok.includes("${"),
+  );
+}
+
+function collectTailwindTokenOccurrences(file, sourceText, relFile) {
+  const sf = ts.createSourceFile(
+    file,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+
+  function visit(node) {
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    ) {
+      if (node.parent && (ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent))) {
+        return;
+      }
+      const start = node.getStart(sf);
+      const end = node.getEnd();
+      const raw = sourceText.slice(start, end);
+      const suffixLen = ts.isTemplateHead(node) || ts.isTemplateMiddle(node) ? 2 : 1;
+      const inner = raw.slice(1, raw.length - suffixLen);
+      if (inner && !inner.includes("\\")) {
+        const offset = start + 1;
+        for (const match of inner.matchAll(/\S+/g)) {
+          const tok = match[0];
+          if (!isPotentialTailwindToken(tok)) continue;
+          const { line } = sf.getLineAndCharacterOfPosition(offset + match.index);
+          uniqueTokens.add(tok);
+          candidateOccurrences.push({ relFile, line: line + 1, tok });
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sf);
+}
+
+function findNonCanonicalTailwindViolations() {
+  if (uniqueTokens.size === 0) return [];
+  const allTokens = [...uniqueTokens];
+  const compiled = tailwindDesignSystem.candidatesToCss(allTokens);
+  const validTokens = allTokens.filter((_, idx) => Boolean(compiled[idx]));
+  if (validTokens.length === 0) return [];
+  const canonicals = tailwindDesignSystem.canonicalizeCandidates(validTokens, { rem: 16 });
+  const nonCanonicalMap = new Map();
+  for (let i = 0; i < validTokens.length; i += 1) {
+    const tok = validTokens[i];
+    const canon = canonicals[i];
+    if (canon && canon !== tok) {
+      nonCanonicalMap.set(tok, canon);
+    }
+  }
+  const found = [];
+  for (const occ of candidateOccurrences) {
+    const canon = nonCanonicalMap.get(occ.tok);
+    if (canon) {
+      found.push(
+        `${occ.relFile}:${occ.line}: [tailwind-canonical-class] Use "${canon}" instead of "${occ.tok}"`,
+      );
+    }
+  }
+  return found;
+}
 
 const CODE_RULES = [
   {
@@ -21,8 +113,8 @@ const CODE_RULES = [
   },
   {
     name: "no-ambiguous-text-var",
-    pattern: /text-\[var\(--(?:text|density)-/,
-    message: "Use text-[length:var(--...)] so Tailwind v4 emits font-size instead of color",
+    pattern: /text-(?:\[var\(--|\(--)(?:text|density)-/,
+    message: "Use text-(length:--...) so Tailwind v4 emits font-size instead of color",
   },
 ];
 
@@ -81,7 +173,8 @@ for (const root of scanRoots) {
   for (const file of walkSourceFiles(root)) {
     scannedFiles += 1;
     const relFile = relative(UI_ROOT, file);
-    const lines = readFileSync(file, "utf8").split("\n");
+    const sourceText = readFileSync(file, "utf8");
+    const lines = sourceText.split("\n");
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i] ?? "";
       for (const rule of rules) {
@@ -90,8 +183,11 @@ for (const root of scanRoots) {
         }
       }
     }
+    collectTailwindTokenOccurrences(file, sourceText, relFile);
   }
 }
+
+violations.push(...findNonCanonicalTailwindViolations());
 
 for (const group of ["apps", "packages"]) {
   const base = join(UI_ROOT, group);

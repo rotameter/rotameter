@@ -30,7 +30,7 @@ export function BrandIcon({ name, label, className }: BrandIconProps) {
       aria-label={label}
       role={label ? "img" : undefined}
       className={cx(
-        "w-[var(--density-icon-size)] h-[var(--density-icon-size)] shrink-0",
+        "w-(--density-icon-size) h-(--density-icon-size) shrink-0",
         className,
       )}
     >

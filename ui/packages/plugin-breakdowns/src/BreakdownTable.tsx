@@ -97,7 +97,7 @@ export function BreakdownTable({
 
   if (rows.length === 0) {
     return (
-      <div className="border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-3 py-6 text-center text-[var(--fg-muted)] text-[length:var(--text-sm)]">
+      <div className="border border-(--border-hairline) bg-(--bg-sunken) px-3 py-6 text-center text-(--fg-muted) text-(length:--text-sm)">
         No breakdown rows in this range.
       </div>
     );
@@ -106,10 +106,10 @@ export function BreakdownTable({
   return (
     <div
       ref={scrollRef}
-      className="max-h-[420px] overflow-auto border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+      className="max-h-105 overflow-auto border border-(--border-hairline) bg-(--bg-surface)"
     >
-      <table className="w-full border-collapse grid text-[length:var(--text-sm)]">
-        <thead className="sticky top-0 z-10 grid bg-[var(--bg-elevated)] border-b border-[var(--border-hairline)]">
+      <table className="w-full border-collapse grid text-(length:--text-sm)">
+        <thead className="sticky top-0 z-10 grid bg-(--bg-elevated) border-b border-(--border-hairline)">
           {table.getHeaderGroups().map((hg) => (
             <tr
               key={hg.id}
@@ -121,14 +121,14 @@ export function BreakdownTable({
                 return (
                   <th
                     key={header.id}
-                    className={`px-2.5 py-1.5 font-medium text-[length:var(--text-xs)] uppercase tracking-[0.05em] text-[var(--fg-secondary)] select-none ${
+                    className={`px-2.5 py-1.5 font-medium text-(length:--text-xs) uppercase tracking-wider text-(--fg-secondary) select-none ${
                       isRight ? "text-right" : "text-left"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={header.column.getToggleSortingHandler()}
-                      className={`inline-flex items-center gap-1 w-full cursor-pointer hover:text-[var(--fg-primary)] ${
+                      className={`inline-flex items-center gap-1 w-full cursor-pointer hover:text-(--fg-primary) ${
                         isRight ? "justify-end" : "justify-start"
                       }`}
                     >
@@ -165,10 +165,10 @@ export function BreakdownTable({
                   }
                 }}
                 style={{ transform: `translateY(${vRow.start}px)` }}
-                className={`absolute top-0 left-0 w-full h-[var(--density-table-row-h)] grid grid-cols-[minmax(180px,1fr)_88px_92px_76px_76px_96px] items-center border-b border-[var(--border-hairline)] cursor-pointer transition-colors ${
+                className={`absolute top-0 left-0 w-full h-(--density-table-row-h) grid grid-cols-[minmax(180px,1fr)_88px_92px_76px_76px_96px] items-center border-b border-(--border-hairline) cursor-pointer transition-colors ${
                   isSelected
-                    ? "bg-[var(--bg-elevated)] font-semibold"
-                    : "hover:bg-[var(--bg-elevated)]"
+                    ? "bg-(--bg-elevated) font-semibold"
+                    : "hover:bg-(--bg-elevated)"
                 }`}
               >
                 {row.getVisibleCells().map((cell, colIdx) => {
@@ -177,10 +177,10 @@ export function BreakdownTable({
                       <td key={cell.id} className="relative px-2.5 h-full flex items-center overflow-hidden">
                         <span
                           aria-hidden
-                          className="absolute inset-y-0.5 left-0 bg-[var(--series-1)]/15 pointer-events-none"
+                          className="absolute inset-y-0.5 left-0 bg-(--series-1)/15 pointer-events-none"
                           style={{ width: `${Math.round(ratio * 100)}%` }}
                         />
-                        <span className="relative truncate text-[var(--fg-primary)]">
+                        <span className="relative truncate text-(--fg-primary)">
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </span>
                       </td>
@@ -189,7 +189,7 @@ export function BreakdownTable({
                   return (
                     <td
                       key={cell.id}
-                      className="px-2.5 text-right rm-tabular text-[var(--fg-secondary)]"
+                      className="px-2.5 text-right rm-tabular text-(--fg-secondary)"
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>

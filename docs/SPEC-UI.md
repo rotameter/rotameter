@@ -107,6 +107,7 @@ All UI endpoints live under `/v1/*` and use `snake_case` JSON (`SPEC-API.md`).
 - Crisp `1px` hairline structural grids (`gap: 1px; background: var(--border-hairline)`).
 - Zero blurred SaaS drop-shadows; sharp radii (`0px` split panes, `2px` panels/controls, `4px` popovers).
 - Tabular monospace telemetry (`font-variant-numeric: tabular-nums`) and optional pure-CSS `6px` corner reticle ticks on primary instrument frames.
+- **Tailwind CSS v4 canonical token classes:** Use v4 shorthand (`bg-(--bg-surface)`, `border-(--border-hairline)`, `p-(--density-panel-pad)`, `rounded-xs`) and explicit `text-(length:--text-sm)` for font-size tokens (never `text-(--text-*)`, which compiles to `color:`), enforced by `bun run guard` (`ui/scripts/check-guardrails.mjs`).
 
 ### 6.2 Exact CSS Custom Properties (`tokens.css`)
 ```css

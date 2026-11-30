@@ -12,7 +12,7 @@ export function Popover({ trigger, children }: PopoverProps) {
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner sideOffset={6} className="z-50">
-          <BasePopover.Popup className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 rounded-[var(--radius-sm)] text-[length:var(--text-sm)] text-[var(--fg-primary)]">
+          <BasePopover.Popup className="border border-(--border-strong) bg-(--bg-surface) p-3 rounded-sm text-(length:--text-sm) text-(--fg-primary)">
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

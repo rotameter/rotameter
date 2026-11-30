@@ -81,8 +81,8 @@ export function AppShell({
     : `${caps.topology.toUpperCase()}-NODE · ${meta ? `${meta.query_ms.toFixed(1)}ms` : caps.node_role}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--fg-primary)]">
-      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div className="min-h-screen flex flex-col bg-(--bg-canvas) text-(--fg-primary)">
+      <header className="border-b border-(--border-hairline) bg-(--bg-surface) px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="ghost"
@@ -91,8 +91,8 @@ export function AppShell({
           >
             ☰
           </Button>
-          <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] text-[length:var(--text-sm)]">
-            <BrandIcon name="rm-logo" className="w-5 h-5 text-[var(--accent-primary)]" />
+          <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] text-(length:--text-sm)">
+            <BrandIcon name="rm-logo" className="w-5 h-5 text-(--accent-primary)" />
             <span>ROTAMETER</span>
           </span>
           {auth.scope === "admin" && sites.length > 0 ? (
@@ -103,12 +103,12 @@ export function AppShell({
               options={sites.map((s) => ({ value: s.slug, label: s.slug }))}
             />
           ) : (
-            <span className="rm-tabular border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 py-1 text-[length:var(--text-xs)] rounded-[var(--radius-xs)]">
+            <span className="rm-tabular border border-(--border-hairline) bg-(--bg-elevated) px-2 py-1 text-(length:--text-xs) rounded-xs">
               {q.siteId}
             </span>
           )}
           <div className="flex items-center gap-1.5">
-            <BrandIcon name="rm-range" className="text-[var(--fg-muted)]" />
+            <BrandIcon name="rm-range" className="text-(--fg-muted)" />
             <Select
               ariaLabel="Time range"
               value={q.range}
@@ -130,7 +130,7 @@ export function AppShell({
             Compare
           </Button>
           <div className="flex items-center gap-1.5">
-            <BrandIcon name="rm-filter" className="text-[var(--fg-muted)]" />
+            <BrandIcon name="rm-filter" className="text-(--fg-muted)" />
             <Input
               aria-label="Filter expression"
               placeholder="country:US,path:/blog/*"
@@ -152,7 +152,7 @@ export function AppShell({
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="rm-tabular border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 py-1 text-[length:var(--text-xs)] text-[var(--fg-secondary)] rounded-[var(--radius-xs)]"
+            className="rm-tabular border border-(--border-hairline) bg-(--bg-elevated) px-2 py-1 text-(length:--text-xs) text-(--fg-secondary) rounded-xs"
             title="Node topology & query latency"
           >
             {telemetryLabel}
@@ -187,7 +187,7 @@ export function AppShell({
         {!prefs.sidebarCollapsed ? (
           <nav
             aria-label="Dashboard sections"
-            className="w-48 shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] p-[var(--density-grid-gap)] flex flex-col gap-1"
+            className="w-48 shrink-0 border-r border-(--border-hairline) bg-(--bg-surface) p-(--density-grid-gap) flex flex-col gap-1"
           >
             {navItems.map((item) => {
               const active = activeRouteId === item.id;
@@ -206,7 +206,7 @@ export function AppShell({
             })}
           </nav>
         ) : null}
-        <main className="flex-1 p-[var(--density-grid-gap)] overflow-auto">{children}</main>
+        <main className="flex-1 p-(--density-grid-gap) overflow-auto">{children}</main>
       </div>
     </div>
   );

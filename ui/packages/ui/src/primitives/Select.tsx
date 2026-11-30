@@ -35,28 +35,28 @@ export function Select<T extends string>({
       <BaseSelect.Trigger
         aria-label={ariaLabel}
         className={cx(
-          "inline-flex items-center justify-between gap-2 border border-[var(--border-strong)]",
-          "bg-[var(--bg-surface)] text-[var(--fg-primary)] px-2.5 min-h-[max(24px,var(--density-control-h))]",
-          "rounded-[var(--radius-xs)] text-[length:var(--text-sm)] cursor-pointer hover:bg-[var(--bg-elevated)]",
+          "inline-flex items-center justify-between gap-2 border border-(--border-strong)",
+          "bg-(--bg-surface) text-(--fg-primary) px-2.5 min-h-[max(24px,var(--density-control-h))]",
+          "rounded-xs text-(length:--text-sm) cursor-pointer hover:bg-(--bg-elevated)",
           className,
         )}
       >
         <BaseSelect.Value>{current}</BaseSelect.Value>
-        <BaseSelect.Icon aria-hidden className="text-[var(--fg-muted)] text-[length:var(--text-xs)]">
+        <BaseSelect.Icon aria-hidden className="text-(--fg-muted) text-(length:--text-xs)">
           ▾
         </BaseSelect.Icon>
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={4} className="z-50">
-          <BaseSelect.Popup className="min-w-[140px] border border-[var(--border-strong)] bg-[var(--bg-surface)] rounded-[var(--radius-sm)] p-1">
+          <BaseSelect.Popup className="min-w-35 border border-(--border-strong) bg-(--bg-surface) rounded-sm p-1">
             {options.map((opt) => (
               <BaseSelect.Item
                 key={opt.value}
                 value={opt.value}
-                className="flex items-center justify-between px-2.5 min-h-[24px] py-1 text-[length:var(--text-sm)] text-[var(--fg-primary)] rounded-[var(--radius-xs)] cursor-pointer data-[highlighted]:bg-[var(--bg-elevated)] data-[selected]:font-semibold"
+                className="flex items-center justify-between px-2.5 min-h-6 py-1 text-(length:--text-sm) text-(--fg-primary) rounded-xs cursor-pointer data-highlighted:bg-(--bg-elevated) data-selected:font-semibold"
               >
                 <BaseSelect.ItemText>{opt.label}</BaseSelect.ItemText>
-                <BaseSelect.ItemIndicator className="text-[var(--accent-primary)]">✓</BaseSelect.ItemIndicator>
+                <BaseSelect.ItemIndicator className="text-(--accent-primary)">✓</BaseSelect.ItemIndicator>
               </BaseSelect.Item>
             ))}
           </BaseSelect.Popup>

@@ -287,7 +287,7 @@ export function TimeSeriesChart({ points, interval }: TimeSeriesChartProps) {
 
   if (points.length === 0) {
     return (
-      <div className="border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-3 py-6 text-center text-[var(--fg-muted)] text-[length:var(--text-sm)]">
+      <div className="border border-(--border-hairline) bg-(--bg-sunken) px-3 py-6 text-center text-(--fg-muted) text-(length:--text-sm)">
         No timeseries buckets in this window.
       </div>
     );
@@ -327,7 +327,7 @@ export function TimeSeriesChart({ points, interval }: TimeSeriesChartProps) {
                 />
               </svg>
               <span>{cfg.label}</span>
-              <span className="text-[length:var(--text-xs)] text-[var(--fg-muted)]">
+              <span className="text-(length:--text-xs) text-(--fg-muted)">
                 ({cfg.patternLabel})
               </span>
             </Button>
@@ -357,7 +357,7 @@ export function TimeSeriesChart({ points, interval }: TimeSeriesChartProps) {
             setCursorCoords(null);
           }
         }}
-        className="relative w-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-crosshair"
+        className="relative w-full overflow-hidden border border-(--border-hairline) bg-(--bg-surface) p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) cursor-crosshair"
       >
         <div ref={containerRef} className="w-full" />
         {activePoint && cursorCoords ? (

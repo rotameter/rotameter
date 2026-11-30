@@ -61,8 +61,8 @@ export function KeysPanel() {
           >
             {showRevoked ? "Showing Revoked" : "Show Revoked"}
           </Button>
-          <span className="inline-flex items-center gap-1.5 text-[length:var(--text-xs)] text-[var(--fg-muted)]">
-            <BrandIcon name="rm-key" className="text-[var(--fg-muted)]" />
+          <span className="inline-flex items-center gap-1.5 text-(length:--text-xs) text-(--fg-muted)">
+            <BrandIcon name="rm-key" className="text-(--fg-muted)" />
             <span>{visibleKeys.length} key(s)</span>
           </span>
         </div>
@@ -72,25 +72,25 @@ export function KeysPanel() {
       </div>
 
       {keysQuery.isPending ? (
-        <p className="text-[var(--fg-muted)]">Loading API keys…</p>
+        <p className="text-(--fg-muted)">Loading API keys…</p>
       ) : keysQuery.error ? (
-        <p className="text-[var(--signal-crit)]">{keysQuery.error.message}</p>
+        <p className="text-(--signal-crit)">{keysQuery.error.message}</p>
       ) : visibleKeys.length === 0 ? (
-        <p className="border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-3 py-4 text-center text-[var(--fg-muted)]">
+        <p className="border border-(--border-hairline) bg-(--bg-sunken) px-3 py-4 text-center text-(--fg-muted)">
           No active API keys matching filter.
         </p>
       ) : (
-        <div className="overflow-x-auto border border-[var(--border-hairline)]">
-          <table className="w-full border-collapse text-[length:var(--text-sm)]" aria-label="API keys">
+        <div className="overflow-x-auto border border-(--border-hairline)">
+          <table className="w-full border-collapse text-(length:--text-sm)" aria-label="API keys">
             <thead>
-              <tr className="bg-[var(--bg-elevated)] border-b border-[var(--border-hairline)] text-[length:var(--text-xs)] uppercase tracking-[0.05em] text-[var(--fg-secondary)]">
-                <th className="p-[var(--density-cell-pad)] text-left font-medium">Label</th>
-                <th className="p-[var(--density-cell-pad)] text-left font-medium">Scope</th>
-                <th className="p-[var(--density-cell-pad)] text-left font-medium">Site</th>
-                <th className="p-[var(--density-cell-pad)] text-left font-medium">Prefix</th>
-                <th className="p-[var(--density-cell-pad)] text-left font-medium">Last Used</th>
-                <th className="p-[var(--density-cell-pad)] text-left font-medium">Status</th>
-                <th className="p-[var(--density-cell-pad)] text-right font-medium">Action</th>
+              <tr className="bg-(--bg-elevated) border-b border-(--border-hairline) text-(length:--text-xs) uppercase tracking-wider text-(--fg-secondary)">
+                <th className="p-(--density-cell-pad) text-left font-medium">Label</th>
+                <th className="p-(--density-cell-pad) text-left font-medium">Scope</th>
+                <th className="p-(--density-cell-pad) text-left font-medium">Site</th>
+                <th className="p-(--density-cell-pad) text-left font-medium">Prefix</th>
+                <th className="p-(--density-cell-pad) text-left font-medium">Last Used</th>
+                <th className="p-(--density-cell-pad) text-left font-medium">Status</th>
+                <th className="p-(--density-cell-pad) text-right font-medium">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -98,29 +98,29 @@ export function KeysPanel() {
                 const revoked = k.revoked_at !== null;
                 const siteLabel = k.site_id ? (siteSlugById.get(k.site_id) ?? k.site_id) : "org-wide";
                 return (
-                  <tr key={k.key_id} className="border-b border-[var(--border-hairline)] last:border-b-0">
-                    <td className="p-[var(--density-cell-pad)] font-medium text-[var(--fg-primary)]">
+                  <tr key={k.key_id} className="border-b border-(--border-hairline) last:border-b-0">
+                    <td className="p-(--density-cell-pad) font-medium text-(--fg-primary)">
                       <div>{k.label}</div>
-                      <div className="rm-density-expanded rm-tabular text-[length:var(--text-xs)] font-normal text-[var(--fg-muted)]">
+                      <div className="rm-density-expanded rm-tabular text-(length:--text-xs) font-normal text-(--fg-muted)">
                         Created {k.created_at}
                       </div>
                     </td>
-                    <td className="p-[var(--density-cell-pad)] rm-tabular text-[var(--fg-secondary)]">{k.scope}</td>
-                    <td className="p-[var(--density-cell-pad)] rm-tabular text-[var(--fg-secondary)]">{siteLabel}</td>
-                    <td className="p-[var(--density-cell-pad)] rm-tabular text-[var(--fg-muted)]">{k.key_prefix}…</td>
-                    <td className="p-[var(--density-cell-pad)] rm-tabular text-[var(--fg-muted)]">
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">{k.scope}</td>
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-secondary)">{siteLabel}</td>
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-muted)">{k.key_prefix}…</td>
+                    <td className="p-(--density-cell-pad) rm-tabular text-(--fg-muted)">
                       {k.last_used_at ?? "—"}
                     </td>
                     <td
-                      className={`p-[var(--density-cell-pad)] text-[length:var(--text-xs)] font-semibold ${
-                        revoked ? "text-[var(--signal-crit)]" : "text-[var(--signal-ok)]"
+                      className={`p-(--density-cell-pad) text-(length:--text-xs) font-semibold ${
+                        revoked ? "text-(--signal-crit)" : "text-(--signal-ok)"
                       }`}
                     >
                       {revoked ? "REVOKED" : "ACTIVE"}
                     </td>
-                    <td className="p-[var(--density-cell-pad)] text-right">
+                    <td className="p-(--density-cell-pad) text-right">
                       {revoked ? (
-                        <span className="text-[length:var(--text-xs)] text-[var(--fg-muted)]">—</span>
+                        <span className="text-(length:--text-xs) text-(--fg-muted)">—</span>
                       ) : (
                         <Button
                           variant="danger"
@@ -157,7 +157,7 @@ export function KeysPanel() {
       >
         <div className="flex flex-col gap-3">
           {revokeError ? (
-            <p role="alert" className="text-[length:var(--text-sm)] text-[var(--signal-crit)]">
+            <p role="alert" className="text-(length:--text-sm) text-(--signal-crit)">
               {revokeError}
             </p>
           ) : null}

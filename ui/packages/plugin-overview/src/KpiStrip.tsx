@@ -75,9 +75,9 @@ const KPI_CARDS: ReadonlyArray<MetricCardDef> = [
 ];
 
 const TONE_CLASS: Record<"ok" | "crit" | "muted", string> = {
-  ok: "text-[var(--signal-ok)]",
-  crit: "text-[var(--signal-crit)]",
-  muted: "text-[var(--fg-muted)]",
+  ok: "text-(--signal-ok)",
+  crit: "text-(--signal-crit)",
+  muted: "text-(--fg-muted)",
 };
 
 const SPARK_W = 64;
@@ -101,10 +101,10 @@ export function KpiStrip({ summary, previous, compare, timeseries }: KpiStripPro
         return (
           <div
             key={card.key}
-            className="bg-[var(--bg-surface)] p-[var(--density-panel-pad)] flex flex-col justify-between gap-1"
+            className="bg-(--bg-surface) p-(--density-panel-pad) flex flex-col justify-between gap-1"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[length:var(--text-xs)] uppercase tracking-[0.06em] text-[var(--fg-muted)]">
+              <span className="text-(length:--text-xs) uppercase tracking-[0.06em] text-(--fg-muted)">
                 {card.label}
               </span>
               {sparkPath && card.sparkline ? (
@@ -135,18 +135,18 @@ export function KpiStrip({ summary, previous, compare, timeseries }: KpiStripPro
               ) : null}
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="rm-tabular text-[length:var(--text-kpi)] leading-tight font-semibold text-[var(--fg-primary)]">
+              <span className="rm-tabular text-(length:--text-kpi) leading-tight font-semibold text-(--fg-primary)">
                 {card.format(value)}
               </span>
               {delta ? (
                 <span
-                  className={`rm-tabular text-[length:var(--text-xs)] font-medium ${TONE_CLASS[delta.tone]}`}
+                  className={`rm-tabular text-(length:--text-xs) font-medium ${TONE_CLASS[delta.tone]}`}
                 >
                   {delta.label}
                 </span>
               ) : null}
             </div>
-            <div className="rm-density-expanded rm-tabular text-[length:var(--text-xs)] text-[var(--fg-muted)]">
+            <div className="rm-density-expanded rm-tabular text-(length:--text-xs) text-(--fg-muted)">
               {compare && prevVal !== undefined ? `Prev: ${card.format(prevVal)}` : card.hint}
             </div>
           </div>

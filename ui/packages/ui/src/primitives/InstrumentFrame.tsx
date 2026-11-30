@@ -21,25 +21,25 @@ export function InstrumentFrame({
   return (
     <section
       className={cx(
-        "border border-[var(--border-hairline)] bg-[var(--bg-surface)] rounded-[var(--radius-xs)]",
+        "border border-(--border-hairline) bg-(--bg-surface) rounded-xs",
         reticles && "rm-reticles",
         className,
       )}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-[var(--density-cell-pad)]">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border-hairline) bg-(--bg-elevated) p-(--density-cell-pad)">
         <div className="flex items-baseline gap-2 min-w-0">
-          <h2 className="text-[length:var(--text-sm)] font-semibold uppercase tracking-[0.06em] text-[var(--fg-primary)] truncate">
+          <h2 className="text-(length:--text-sm) font-semibold uppercase tracking-[0.06em] text-(--fg-primary) truncate">
             {title}
           </h2>
           {subtitle ? (
-            <span className="rm-tabular rm-density-detail text-[length:var(--text-xs)] text-[var(--fg-muted)] truncate">
+            <span className="rm-tabular rm-density-detail text-(length:--text-xs) text-(--fg-muted) truncate">
               {subtitle}
             </span>
           ) : null}
         </div>
         {actions ? <div className="flex items-center gap-1.5">{actions}</div> : null}
       </header>
-      <div className="p-[var(--density-panel-pad)]">{children}</div>
+      <div className="p-(--density-panel-pad)">{children}</div>
     </section>
   );
 }

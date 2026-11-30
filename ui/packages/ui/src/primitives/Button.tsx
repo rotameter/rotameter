@@ -12,13 +12,13 @@ export interface ButtonProps
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--accent-primary)] text-[var(--accent-fg)] border-[var(--accent-primary)] hover:opacity-90",
+    "bg-(--accent-primary) text-(--accent-fg) border-(--accent-primary) hover:opacity-90",
   secondary:
-    "bg-[var(--bg-surface)] text-[var(--fg-primary)] border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]",
+    "bg-(--bg-surface) text-(--fg-primary) border-(--border-strong) hover:bg-(--bg-elevated)",
   ghost:
-    "bg-transparent text-[var(--fg-secondary)] border-transparent hover:bg-[var(--bg-elevated)] hover:text-[var(--fg-primary)]",
+    "bg-transparent text-(--fg-secondary) border-transparent hover:bg-(--bg-elevated) hover:text-(--fg-primary)",
   danger:
-    "bg-[var(--signal-crit)] text-[var(--accent-fg)] border-[var(--signal-crit)] hover:opacity-90",
+    "bg-(--signal-crit) text-(--accent-fg) border-(--signal-crit) hover:opacity-90",
 };
 
 export function Button({
@@ -32,8 +32,8 @@ export function Button({
       type={type}
       className={cx(
         "inline-flex items-center justify-center gap-1.5 border px-2.5 font-medium transition-colors",
-        "min-h-[max(24px,var(--density-control-h))] min-w-[24px] rounded-[var(--radius-xs)]",
-        "text-[length:var(--text-sm)] leading-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+        "min-h-[max(24px,var(--density-control-h))] min-w-6 rounded-xs",
+        "text-(length:--text-sm) leading-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
         VARIANT_CLASSES[variant],
         className,
       )}

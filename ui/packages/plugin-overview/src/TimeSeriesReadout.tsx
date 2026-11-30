@@ -38,9 +38,9 @@ export const SERIES_CONFIGS: ReadonlyArray<SeriesConfig> = [
 ];
 
 const TONE_CLASS: Record<"ok" | "crit" | "muted", string> = {
-  ok: "text-[var(--signal-ok)]",
-  crit: "text-[var(--signal-crit)]",
-  muted: "text-[var(--fg-muted)]",
+  ok: "text-(--signal-ok)",
+  crit: "text-(--signal-crit)",
+  muted: "text-(--fg-muted)",
 };
 
 function SeriesDashGlyph({ cssVar, dash }: { cssVar: string; dash: number[] }) {
@@ -84,17 +84,17 @@ export function TimeSeriesHud({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-2 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[length:var(--text-xs)] rm-tabular"
+      className="flex flex-wrap items-center justify-between gap-2 border border-(--border-hairline) bg-(--bg-elevated) px-2.5 py-1.5 text-(length:--text-xs) rm-tabular"
       aria-live="polite"
     >
       {activePoint ? (
         <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-semibold text-[var(--fg-primary)]">
+            <span className="font-semibold text-(--fg-primary)">
               {formatBucketLabel(activePoint.bucket, interval)}
             </span>
             {locked ? (
-              <span className="border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[var(--accent-primary)] font-semibold tracking-[0.04em]">
+              <span className="border border-(--border-strong) bg-(--bg-surface) px-1.5 py-0.5 text-(--accent-primary) font-semibold tracking-[0.04em]">
                 LOCKED
               </span>
             ) : null}
@@ -105,11 +105,11 @@ export function TimeSeriesHud({
               return (
                 <span
                   key={cfg.key}
-                  className="inline-flex items-center gap-1.5 text-[var(--fg-secondary)]"
+                  className="inline-flex items-center gap-1.5 text-(--fg-secondary)"
                 >
                   <SeriesDashGlyph cssVar={cfg.cssVar} dash={cfg.dash} />
                   <span>{cfg.label}:</span>
-                  <strong className="text-[var(--fg-primary)] font-semibold">
+                  <strong className="text-(--fg-primary) font-semibold">
                     {formatCount(val)}
                   </strong>
                   {delta ? (
@@ -119,13 +119,13 @@ export function TimeSeriesHud({
               );
             })}
           </div>
-          <span className="text-[var(--fg-muted)]">
+          <span className="text-(--fg-muted)">
             {locked ? "Click or Esc to unlock" : "Click to lock · ←/→ scrub"}
           </span>
         </>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--fg-secondary)]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-(--fg-secondary)">
             {primaryCfg && primaryStats ? (
               <>
                 <span className="inline-flex items-center gap-1.5">
@@ -134,28 +134,28 @@ export function TimeSeriesHud({
                 </span>
                 <span>
                   AVG{" "}
-                  <strong className="text-[var(--fg-primary)]">
+                  <strong className="text-(--fg-primary)">
                     {formatCount(primaryStats.avg)}
                   </strong>
                 </span>
                 <span>
                   PEAK{" "}
-                  <strong className="text-[var(--fg-primary)]">
+                  <strong className="text-(--fg-primary)">
                     {formatCount(primaryStats.max)}
                   </strong>
                 </span>
                 <span>
                   MIN{" "}
-                  <strong className="text-[var(--fg-primary)]">
+                  <strong className="text-(--fg-primary)">
                     {formatCount(primaryStats.min)}
                   </strong>
                 </span>
               </>
             ) : (
-              <span className="text-[var(--fg-muted)]">All series hidden</span>
+              <span className="text-(--fg-muted)">All series hidden</span>
             )}
           </div>
-          <span className="text-[var(--fg-muted)]">Hover or ←/→ to inspect · Click to lock</span>
+          <span className="text-(--fg-muted)">Hover or ←/→ to inspect · Click to lock</span>
         </>
       )}
     </div>
@@ -196,14 +196,14 @@ export function TimeSeriesPopover({
   return (
     <div
       role="status"
-      className="pointer-events-none absolute z-10 w-[228px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 text-[length:var(--text-xs)] rm-tabular"
+      className="pointer-events-none absolute z-10 w-57 border border-(--border-strong) bg-(--bg-surface) px-2.5 py-2 text-(length:--text-xs) rm-tabular"
       style={{ left: `${left}px`, top: `${top}px` }}
     >
-      <div className="mb-1 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-1">
-        <span className="font-semibold text-[var(--fg-primary)]">
+      <div className="mb-1 flex items-center justify-between gap-2 border-b border-(--border-hairline) pb-1">
+        <span className="font-semibold text-(--fg-primary)">
           {formatBucketLabel(point.bucket, interval)}
         </span>
-        {locked ? <span className="text-[var(--accent-primary)] font-semibold">LOCKED</span> : null}
+        {locked ? <span className="text-(--accent-primary) font-semibold">LOCKED</span> : null}
       </div>
       <div className="flex flex-col gap-1">
         {visibleConfigs.map((cfg) => {
@@ -212,12 +212,12 @@ export function TimeSeriesPopover({
           const delta = stats ? computeVsAvgDelta(val, stats.avg) : null;
           return (
             <div key={cfg.key} className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[var(--fg-secondary)]">
+              <span className="inline-flex items-center gap-1.5 text-(--fg-secondary)">
                 <SeriesDashGlyph cssVar={cfg.cssVar} dash={cfg.dash} />
                 <span>{cfg.label}</span>
               </span>
               <span className="flex items-baseline gap-1.5">
-                <strong className="text-[var(--fg-primary)] font-semibold">
+                <strong className="text-(--fg-primary) font-semibold">
                   {formatCount(val)}
                 </strong>
                 {delta ? <span className={TONE_CLASS[delta.tone]}>{delta.label}</span> : null}

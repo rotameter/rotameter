@@ -30,7 +30,7 @@ export function ChartHost({ vizType, title, data, fallback, children }: ChartHos
   return (
     <div className="flex flex-col gap-2" data-viz-type={vizType}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[length:var(--text-xs)] uppercase tracking-[0.06em] text-[var(--fg-muted)]">
+        <span className="text-(length:--text-xs) uppercase tracking-[0.06em] text-(--fg-muted)">
           {title}
         </span>
         <Button
@@ -42,14 +42,14 @@ export function ChartHost({ vizType, title, data, fallback, children }: ChartHos
         </Button>
       </div>
       {showTable ? (
-        <div className="overflow-x-auto border border-[var(--border-hairline)]">
-          <table className="w-full border-collapse text-[length:var(--text-sm)]" aria-label={fallback.caption ?? title}>
+        <div className="overflow-x-auto border border-(--border-hairline)">
+          <table className="w-full border-collapse text-(length:--text-sm)" aria-label={fallback.caption ?? title}>
             <thead>
-              <tr className="bg-[var(--bg-elevated)] border-b border-[var(--border-hairline)]">
+              <tr className="bg-(--bg-elevated) border-b border-(--border-hairline)">
                 {fallback.columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-2.5 py-1.5 font-medium text-[var(--fg-secondary)] ${
+                    className={`px-2.5 py-1.5 font-medium text-(--fg-secondary) ${
                       col.align === "right" ? "text-right" : "text-left"
                     }`}
                   >
@@ -63,14 +63,14 @@ export function ChartHost({ vizType, title, data, fallback, children }: ChartHos
                 <tr>
                   <td
                     colSpan={fallback.columns.length}
-                    className="px-2.5 py-3 text-center text-[var(--fg-muted)]"
+                    className="px-2.5 py-3 text-center text-(--fg-muted)"
                   >
                     No tabular rows available.
                   </td>
                 </tr>
               ) : (
                 fallback.rows.map((row, idx) => (
-                  <tr key={idx} className="border-b border-[var(--border-hairline)] last:border-b-0">
+                  <tr key={idx} className="border-b border-(--border-hairline) last:border-b-0">
                     {fallback.columns.map((col) => (
                       <td
                         key={col.key}

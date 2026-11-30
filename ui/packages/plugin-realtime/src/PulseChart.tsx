@@ -7,9 +7,9 @@ export interface PulseChartProps {
 }
 
 const TONE_CLASS: Record<"ok" | "crit" | "muted", string> = {
-  ok: "text-[var(--signal-ok)]",
-  crit: "text-[var(--signal-crit)]",
-  muted: "text-[var(--fg-muted)]",
+  ok: "text-(--signal-ok)",
+  crit: "text-(--signal-crit)",
+  muted: "text-(--fg-muted)",
 };
 
 export function PulseChart({ pulse }: PulseChartProps) {
@@ -24,7 +24,7 @@ export function PulseChart({ pulse }: PulseChartProps) {
 
   if (bars.length === 0) {
     return (
-      <div className="border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-3 py-6 text-center text-[var(--fg-muted)] text-[length:var(--text-sm)]">
+      <div className="border border-(--border-hairline) bg-(--bg-sunken) px-3 py-6 text-center text-(--fg-muted) text-(length:--text-sm)">
         No events in trailing 30-minute pulse window.
       </div>
     );
@@ -83,21 +83,21 @@ export function PulseChart({ pulse }: PulseChartProps) {
   return (
     <div className="flex flex-col gap-2">
       <div
-        className="flex flex-wrap items-center justify-between gap-2 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[length:var(--text-xs)] rm-tabular"
+        className="flex flex-wrap items-center justify-between gap-2 border border-(--border-hairline) bg-(--bg-elevated) px-2.5 py-1.5 text-(length:--text-xs) rm-tabular"
         aria-live="polite"
       >
         {activeBar ? (
           <>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-semibold text-[var(--fg-primary)]">{activeBar.label} UTC</span>
+              <span className="font-semibold text-(--fg-primary)">{activeBar.label} UTC</span>
               {isLocked ? (
-                <span className="border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[var(--accent-primary)] font-semibold tracking-[0.04em]">
+                <span className="border border-(--border-strong) bg-(--bg-surface) px-1.5 py-0.5 text-(--accent-primary) font-semibold tracking-[0.04em]">
                   LOCKED
                 </span>
               ) : null}
-              <span className="text-[var(--fg-secondary)]">
+              <span className="text-(--fg-secondary)">
                 Events:{" "}
-                <strong className="text-[var(--fg-primary)] font-semibold">
+                <strong className="text-(--fg-primary) font-semibold">
                   {activeBar.events.toLocaleString("en-US")}
                 </strong>
               </span>
@@ -107,21 +107,21 @@ export function PulseChart({ pulse }: PulseChartProps) {
                 </span>
               ) : null}
             </div>
-            <span className="text-[var(--fg-muted)]">
+            <span className="text-(--fg-muted)">
               {isLocked ? "Click or Esc to unlock" : "Click bar to lock · ←/→ scrub"}
             </span>
           </>
         ) : (
           <>
-            <span className="text-[var(--fg-secondary)]">
-              <strong className="text-[var(--fg-primary)]">
+            <span className="text-(--fg-secondary)">
+              <strong className="text-(--fg-primary)">
                 {totalEvents.toLocaleString("en-US")}
               </strong>{" "}
               events (30m) · AVG{" "}
-              <strong className="text-[var(--fg-primary)]">{avgEvents.toFixed(1)}</strong>/m · PEAK{" "}
-              <strong className="text-[var(--fg-primary)]">{maxEvents}</strong>/m
+              <strong className="text-(--fg-primary)">{avgEvents.toFixed(1)}</strong>/m · PEAK{" "}
+              <strong className="text-(--fg-primary)">{maxEvents}</strong>/m
             </span>
-            <span className="text-[var(--fg-muted)]">Hover or ←/→ to inspect · Click to lock</span>
+            <span className="text-(--fg-muted)">Hover or ←/→ to inspect · Click to lock</span>
           </>
         )}
       </div>
@@ -134,7 +134,7 @@ export function PulseChart({ pulse }: PulseChartProps) {
         onMouseLeave={() => {
           if (!isLocked) setHoverIdx(null);
         }}
-        className="relative border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        className="relative border border-(--border-hairline) bg-(--bg-surface) p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}
@@ -217,22 +217,22 @@ export function PulseChart({ pulse }: PulseChartProps) {
         {activeBar ? (
           <div
             role="status"
-            className="pointer-events-none absolute top-2 z-10 min-w-[164px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[length:var(--text-xs)] rm-tabular"
+            className="pointer-events-none absolute top-2 z-10 min-w-41 border border-(--border-strong) bg-(--bg-surface) px-2.5 py-1.5 text-(length:--text-xs) rm-tabular"
             style={{
               left: alignRight ? undefined : alignLeft ? "8px" : `${pctX.toFixed(1)}%`,
               right: alignRight ? "8px" : undefined,
               transform: !alignLeft && !alignRight ? "translateX(-50%)" : undefined,
             }}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-1 mb-1">
-              <span className="font-semibold text-[var(--fg-primary)]">{activeBar.label} UTC</span>
+            <div className="flex items-center justify-between gap-2 border-b border-(--border-hairline) pb-1 mb-1">
+              <span className="font-semibold text-(--fg-primary)">{activeBar.label} UTC</span>
               {isLocked ? (
-                <span className="text-[var(--accent-primary)] font-semibold">LOCKED</span>
+                <span className="text-(--accent-primary) font-semibold">LOCKED</span>
               ) : null}
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[var(--fg-secondary)]">
-                <strong className="text-[var(--fg-primary)] font-semibold">
+              <span className="text-(--fg-secondary)">
+                <strong className="text-(--fg-primary) font-semibold">
                   {activeBar.events.toLocaleString("en-US")}
                 </strong>{" "}
                 events

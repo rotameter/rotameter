@@ -169,7 +169,7 @@ function RootShell() {
 
   if (capsQuery.isPending || (caps && authQuery.isPending)) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--fg-muted)]">
+      <main className="min-h-screen flex items-center justify-center bg-(--bg-canvas) text-(--fg-muted)">
         Initializing Rotameter capabilities…
       </main>
     );
@@ -177,7 +177,7 @@ function RootShell() {
 
   if (!caps) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--signal-crit)]">
+      <main className="min-h-screen flex items-center justify-center bg-(--bg-canvas) text-(--signal-crit)">
         Failed to reach `/v1/capabilities`.
       </main>
     );

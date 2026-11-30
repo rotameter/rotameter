@@ -27,7 +27,7 @@ function RealtimePluginView() {
   const maxActive = data?.active_pages.reduce((acc, p) => Math.max(acc, p.active_visitors), 0) ?? 0;
 
   return (
-    <div className="flex flex-col gap-[var(--density-grid-gap)]">
+    <div className="flex flex-col gap-(--density-grid-gap)">
       <InstrumentFrame
         title="Realtime Pulse"
         subtitle={`${q.siteId} · trailing 5m active / 30m stream`}
@@ -43,27 +43,27 @@ function RealtimePluginView() {
         }
       >
         {isPending ? (
-          <p className="text-[var(--fg-muted)]">Polling realtime telemetry…</p>
+          <p className="text-(--fg-muted)">Polling realtime telemetry…</p>
         ) : error ? (
-          <p className="text-[var(--signal-crit)]">{error.message}</p>
+          <p className="text-(--signal-crit)">{error.message}</p>
         ) : (
-          <div className="flex flex-col gap-[var(--density-grid-gap)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-[var(--density-panel-pad)]">
+          <div className="flex flex-col gap-(--density-grid-gap)">
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-(--border-hairline) bg-(--bg-elevated) p-(--density-panel-pad)">
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden
-                  className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--signal-ok)]"
+                  className="inline-block w-2.5 h-2.5 rounded-full bg-(--signal-ok)"
                 />
                 <div>
-                  <div className="text-[length:var(--text-xs)] uppercase tracking-[0.06em] text-[var(--fg-muted)]">
+                  <div className="text-(length:--text-xs) uppercase tracking-[0.06em] text-(--fg-muted)">
                     Active Visitors (5m)
                   </div>
-                  <div className="rm-tabular text-[length:var(--text-kpi)] leading-tight font-semibold text-[var(--fg-primary)]">
+                  <div className="rm-tabular text-(length:--text-kpi) leading-tight font-semibold text-(--fg-primary)">
                     {data.active_visitors.toLocaleString("en-US")}
                   </div>
                 </div>
               </div>
-              <div className="rm-density-detail rm-tabular text-[length:var(--text-xs)] text-[var(--fg-muted)]">
+              <div className="rm-density-detail rm-tabular text-(length:--text-xs) text-(--fg-muted)">
                 {paused ? "PAUSED" : "POLLING 10s"} · Updated{" "}
                 {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : "--"}
               </div>
@@ -84,17 +84,17 @@ function RealtimePluginView() {
               <PulseChart pulse={data.pulse} />
             </ChartHost>
 
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1.5 flex items-center justify-between text-[length:var(--text-xs)] uppercase tracking-[0.05em] text-[var(--fg-secondary)]">
+            <div className="border border-(--border-hairline) bg-(--bg-surface)">
+              <div className="border-b border-(--border-hairline) bg-(--bg-elevated) px-2.5 py-1.5 flex items-center justify-between text-(length:--text-xs) uppercase tracking-wider text-(--fg-secondary)">
                 <span>Active Pages (Click to Filter Breakdowns)</span>
                 <span className="rm-tabular">Visitors</span>
               </div>
               {data.active_pages.length === 0 ? (
-                <p className="px-2.5 py-4 text-center text-[length:var(--text-sm)] text-[var(--fg-muted)]">
+                <p className="px-2.5 py-4 text-center text-(length:--text-sm) text-(--fg-muted)">
                   No active pages in trailing 5 minutes.
                 </p>
               ) : (
-                <ul className="divide-y divide-[var(--border-hairline)]">
+                <ul className="divide-y divide-(--border-hairline)">
                   {data.active_pages.map((page) => {
                     const widthPct =
                       maxActive > 0 ? Math.round((page.active_visitors / maxActive) * 100) : 0;
@@ -110,17 +110,17 @@ function RealtimePluginView() {
                               { mode: "push" },
                             )
                           }
-                          className="relative w-full h-[var(--density-table-row-h)] px-2.5 flex items-center justify-between text-left hover:bg-[var(--bg-elevated)] cursor-pointer"
+                          className="relative w-full h-(--density-table-row-h) px-2.5 flex items-center justify-between text-left hover:bg-(--bg-elevated) cursor-pointer"
                         >
                           <span
                             aria-hidden
-                            className="absolute inset-y-0.5 left-0 bg-[var(--series-1)]/15 pointer-events-none"
+                            className="absolute inset-y-0.5 left-0 bg-(--series-1)/15 pointer-events-none"
                             style={{ width: `${widthPct}%` }}
                           />
-                          <span className="relative truncate text-[var(--fg-primary)]">
+                          <span className="relative truncate text-(--fg-primary)">
                             {page.path}
                           </span>
-                          <span className="relative rm-tabular text-[var(--fg-secondary)] font-medium">
+                          <span className="relative rm-tabular text-(--fg-secondary) font-medium">
                             {page.active_visitors.toLocaleString("en-US")}
                           </span>
                         </button>

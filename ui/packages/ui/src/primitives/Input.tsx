@@ -11,9 +11,9 @@ export function Input({ className, ...props }: InputProps) {
   return (
     <BaseInput
       className={cx(
-        "w-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--fg-primary)]",
-        "placeholder:text-[var(--fg-muted)] px-2.5 min-h-[max(24px,var(--density-control-h))]",
-        "rounded-[var(--radius-xs)] text-[length:var(--text-sm)]",
+        "w-full border border-(--border-strong) bg-(--bg-surface) text-(--fg-primary)",
+        "placeholder:text-(--fg-muted) px-2.5 min-h-[max(24px,var(--density-control-h))]",
+        "rounded-xs text-(length:--text-sm)",
         className,
       )}
       {...props}

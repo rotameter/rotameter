@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-29
+
 ### Added
 
 - Added an automated `publish-crates` job to `.github/workflows/release.yml` (building `crates/rotameter-ui/dist/`, verifying tag-to-workspace version alignment, authenticating via `CARGO_REGISTRY_TOKEN` or crates.io OIDC Trusted Publishing, and publishing all workspace crates in topological order) plus `ui` feature matrix validation in `.github/workflows/ci.yml` (`RM-52`).

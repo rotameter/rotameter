@@ -295,6 +295,26 @@ jobs:
         uses: rust-lang/crates-io-auth-action@v1
 
       - name: Publish workspace crates to crates.io
+        shell: bash
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
-        run: cargo publish --workspace --allow-dirty
+        run: |
+          ws_ver="${GITHUB_REF_NAME#v}"
+          exclude_args=()
+          crates="$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join(p["name"] for p in d["packages"]))')"
+          total=0
+          skipped=0
+          for pkg in $crates; do
+            total=$((total + 1))
+            code="$(curl -s -o /dev/null -w "%{http_code}" -A "rotameter-release-ci" "https://crates.io/api/v1/crates/${pkg}/${ws_ver}")"
+            if [ "$code" = "200" ]; then
+              echo "Skipping ${pkg} v${ws_ver} (already published on crates.io)"
+              exclude_args+=(--exclude "$pkg")
+              skipped=$((skipped + 1))
+            fi
+          done
+          if [ "$skipped" -eq "$total" ]; then
+            echo "All ${total} workspace crates are already published at v${ws_ver}."
+            exit 0
+          fi
+          cargo publish --workspace --allow-dirty "${exclude_args[@]}"

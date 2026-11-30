@@ -45,13 +45,14 @@ jobs:
       - name: Run workspace doc tests
         run: cargo test --doc --workspace --exclude rotameter-store-duckdb
 
-      - name: Verify default rotameter-cli stays free of arrow/parquet/duckdb
-        run: '! cargo tree -p rotameter-cli | grep -E "arrow|parquet|duckdb"'
+      - name: Verify default rotameter-cli stays free of arrow/parquet/duckdb/ui
+        run: '! cargo tree -p rotameter-cli | grep -E "arrow|parquet|duckdb|rotameter-ui"'
 
       - name: Check rotameter-cli feature matrix
         run: |
           cargo check -p rotameter-cli --no-default-features
           cargo check -p rotameter-cli --no-default-features --features server,sqlite
+          cargo check -p rotameter-cli --no-default-features --features server,sqlite,ui
           cargo check -p rotameter-cli --no-default-features --features mcp,tui
           cargo check -p rotameter-cli --no-default-features --features sqlite,arrow
 

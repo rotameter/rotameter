@@ -241,3 +241,61 @@ jobs:
           else
             npm publish --provenance --access public
           fi
+
+  publish-crates:
+    name: Publish workspace crates to crates.io
+    needs: [build-binaries, build-duckdb-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust 1.100 toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100"
+
+      - name: Install native C++ build tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ pkg-config
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Verify clean git tree and tag matches workspace version
+        shell: bash
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "ERROR: git working tree is dirty prior to UI build" >&2
+            exit 1
+          fi
+          tag_ver="${GITHUB_REF_NAME#v}"
+          ws_ver="$(sed -n '/^\[workspace\.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p;}' Cargo.toml | head -n1)"
+          if [ "$tag_ver" != "$ws_ver" ]; then
+            echo "ERROR: tag version ($tag_ver) != Cargo.toml workspace version ($ws_ver)" >&2
+            exit 1
+          fi
+
+      - name: Build Web UI bundle for rotameter-ui
+        working-directory: ui
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Verify rotameter-ui dist bundle exists
+        run: test -f crates/rotameter-ui/dist/index.html
+
+      - name: Authenticate with crates.io (OIDC Trusted Publishing)
+        id: crates-auth
+        if: ${{ secrets.CARGO_REGISTRY_TOKEN == '' }}
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish workspace crates to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || steps.crates-auth.outputs.token }}
+        run: cargo publish --workspace --allow-dirty

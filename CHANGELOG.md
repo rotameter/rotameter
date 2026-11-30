@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added an automated `publish-crates` job to `.github/workflows/release.yml` (building `crates/rotameter-ui/dist/`, verifying tag-to-workspace version alignment, authenticating via `CARGO_REGISTRY_TOKEN` or crates.io OIDC Trusted Publishing, and publishing all workspace crates in topological order) plus `ui` feature matrix validation in `.github/workflows/ci.yml` (`RM-52`).
 - Extracted embedded static Web UI assets (`ui/dist/`) into the dedicated `rotameter-ui` workspace crate (`crates/rotameter-ui`) behind `rotameter-server`'s optional `ui` feature so `cargo install rotameter-cli --features ui` from crates.io ships prebuilt UI assets without requiring Bun locally (`RM-51`).
 
 ## [0.3.0] - 2026-11-29

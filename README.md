@@ -7,7 +7,7 @@
 
   <h1>Rotameter</h1>
   <p><strong>A single-binary, privacy-first, headless web analytics engine in Rust.</strong></p>
-  <p><code>MIT OR Apache-2.0</code> · Rust edition <code>2024</code> (MSRV <code>1.100</code>) · Latest release: <code>v0.3.0</code></p>
+  <p><code>MIT OR Apache-2.0</code> · Rust edition <code>2024</code> (MSRV <code>1.100</code>) · Latest release: <code>v0.3.1</code></p>
 </div>
 
 Rotameter is engineered for unattended durability on a **`1 vCPU / 1 GB RAM`** VM with zero cookies, zero persisted raw IPs, zero ClickHouse/PostgreSQL dependencies, and a clean-sheet `/v1/*` contract backed by bundled SQLite WAL + daily rollups.
@@ -42,7 +42,7 @@ Measured on release builds via [`scripts/run-release-gates.sh`](./scripts/run-re
 
 ## Quickstart
 
-Build the unified `rotameter` binary and audition locally with synthetic traffic (`rotameter seed`):
+Build the unified `rotameter` binary from source (or install directly from crates.io via `cargo install rotameter-cli --features ui`, which bundles prebuilt static UI assets via `rotameter-ui` without requiring Bun locally) and audition locally with synthetic traffic (`rotameter seed`):
 
 ```bash
 cargo build --release --bin rotameter
@@ -71,7 +71,7 @@ rotameter mcp   # newline-delimited JSON-RPC 2.0 over stdio
 
 ## Flight-Instrument Web UI (`--ui=on`)
 
-Release binaries embed the optional static Web UI (`--features ui`, disabled at runtime until `--ui=on` or `--ui-dir <path>` is passed) with zero Node/Bun runtime required when serving.
+Release binaries and `cargo install rotameter-cli --features ui` embed the optional static Web UI via `rotameter-ui` (disabled at runtime until `--ui=on` or `--ui-dir <path>` is passed) with zero Node/Bun runtime required when serving.
 
 <p align="center">
   <picture>

@@ -18,7 +18,8 @@ Every release produces stripped static binaries (`LTO = "thin"`, `codegen-units 
 | `x86_64-apple-darwin` | macOS Intel | System | Operator CLI / TUI / MCP workstation |
 
 - **Multi-arch container tags:** `linux/amd64` + `linux/arm64` manifest pushed per semver tag.
-- **Embedded Web UI (`0.3.0+`):** Release binaries (`--features ui`) bundle the static `ui/dist/` build while defaulting to `--ui=off` at runtime unless explicitly enabled (`--ui=on` or `--ui-dir`); `x86_64-unknown-linux-gnu-duckdb` is also published for opt-in DuckDB OLAP deployments.
+- **Automated crates.io publishing (`0.3.1+`):** Every `v*` release tag publishes all workspace crates (including prebuilt `rotameter-ui`) to crates.io via OIDC Trusted Publishing.
+- **Embedded Web UI (`0.3.0+`):** Release binaries (`--features ui`) and `cargo install rotameter-cli --features ui` bundle the static `rotameter-ui` asset build while defaulting to `--ui=off` at runtime unless explicitly enabled (`--ui=on` or `--ui-dir`); `x86_64-unknown-linux-gnu-duckdb` is also published for opt-in DuckDB OLAP deployments.
 - **SQLite compilation:** `rusqlite` builds with the `bundled` feature so zero host `libsqlite3` version drift ever occurs across distros.
 
 ---

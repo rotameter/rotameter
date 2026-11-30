@@ -6,6 +6,7 @@ integrations/astro-cloudflare/dist/
 node_modules/
 ui/apps/web/public/
 ui/dist/
+crates/rotameter-ui/dist/
 
 # outfeed crates.io namespace reservation staging
 reserve-staging/

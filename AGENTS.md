@@ -48,6 +48,7 @@ lateral edges between leaf apps or upward leaks into `rotameter-core`:
 | `rotameter-client` | `crates/rotameter-client` | Typed HTTP client, `config.toml` profiles, `CF-Access-Client-Id`/`Secret` headers. |
 | `rotameter-mcp` | `crates/rotameter-mcp` | `stdio` JSON-RPC 2.0 MCP server (7 read-only tools by default; opt-in `--allow-admin` in `0.3.0`). |
 | `rotameter-tui` | `crates/rotameter-tui` | Interactive `ratatui` flight-instrument terminal UI with ASCII block chart and drill-down. |
+| `rotameter-ui` | `crates/rotameter-ui` | Prebuilt static Web UI asset bundle (`dist/`) embedded optionally behind `rotameter-server`'s `ui` feature. |
 | `rotameter-cli` | `crates/rotameter-cli` | Unified feature-gated `rotameter` binary (`server`, `sqlite`, `mcp`, `tui`, opt-in `arrow`, `duckdb`, `ui`). |
 
 `miter deps --path . --unused` proves declared crate dependencies remain strictly used.

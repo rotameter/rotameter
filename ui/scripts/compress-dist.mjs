@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const DIST_DIR = new URL("../dist", import.meta.url).pathname;
+const CRATE_DIST_DIR = new URL("../../crates/rotameter-ui/dist", import.meta.url).pathname;
 const MAX_EMBEDDED_BYTES = 1_572_864;
 const MAX_INITIAL_GZIP_BYTES = 256_000;
 const COMPRESS_EXTS = new Set([".html", ".js", ".mjs", ".css", ".svg", ".json", ".webmanifest"]);
@@ -52,3 +53,7 @@ if (totalEmbedded > MAX_EMBEDDED_BYTES) {
     `total embedded ui/dist ${totalEmbedded}B exceeds ${MAX_EMBEDDED_BYTES}B budget`,
   );
 }
+
+rmSync(CRATE_DIST_DIR, { recursive: true, force: true });
+mkdirSync(new URL("../../crates/rotameter-ui", import.meta.url).pathname, { recursive: true });
+cpSync(DIST_DIR, CRATE_DIST_DIR, { recursive: true });

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Build script embedding pre-built `ui/dist/` static assets when `--features ui` is active.
+//! Build script embedding pre-built static Web UI assets for `rotameter-ui`.
 
 use std::env;
 use std::fmt::Write as _;
@@ -10,34 +10,41 @@ const MAX_EMBEDDED_BYTES: usize = 1_572_864;
 const PLACEHOLDER_HTML: &str = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Rotameter</title></head><body><main id=\"app\">Rotameter Web UI bundle is not built yet.</main></body></html>";
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("cargo:rerun-if-env-changed=CARGO_FEATURE_UI");
-    if env::var_os("CARGO_FEATURE_UI").is_none() {
-        return Ok(());
-    }
-
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap_or_default());
-    let dist_dir = manifest_dir.join("../../ui/dist");
-    println!("cargo:rerun-if-changed={}", dist_dir.display());
+    let local_dist = manifest_dir.join("dist");
+    let workspace_dist = manifest_dir.join("../../ui/dist");
+    println!("cargo:rerun-if-changed={}", local_dist.display());
+    println!("cargo:rerun-if-changed={}", workspace_dist.display());
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap_or_default());
     let out_file = out_dir.join("embedded_ui.rs");
 
+    let dist_dir = if local_dist.is_dir() && local_dist.join("index.html").is_file() {
+        Some(local_dist)
+    } else if workspace_dist.is_dir() && workspace_dist.join("index.html").is_file() {
+        Some(workspace_dist)
+    } else {
+        None
+    };
+
     let mut files = Vec::new();
-    if dist_dir.is_dir() && dist_dir.join("index.html").is_file() {
-        collect_files(&dist_dir, &dist_dir, &mut files);
+    if let Some(dir) = dist_dir {
+        collect_files(&dir, &dir, &mut files);
         files.sort_by(|a, b| a.0.cmp(&b.0));
     }
 
     if files.is_empty() {
         let content = format!(
-            "pub(crate) static EMBEDDED_ASSETS: &[(&str, &[u8])] = &[\n    (\"index.html\", br#\"{PLACEHOLDER_HTML}\"#),\n];\n"
+            "pub(crate) const IS_PLACEHOLDER: bool = true;\npub(crate) static EMBEDDED_ASSETS: &[(&str, &[u8])] = &[\n    (\"index.html\", br#\"{PLACEHOLDER_HTML}\"#),\n];\n"
         );
         fs::write(&out_file, content)?;
         return Ok(());
     }
 
     let mut total_bytes: usize = 0;
-    let mut code = String::from("pub(crate) static EMBEDDED_ASSETS: &[(&str, &[u8])] = &[\n");
+    let mut code = String::from(
+        "pub(crate) const IS_PLACEHOLDER: bool = false;\npub(crate) static EMBEDDED_ASSETS: &[(&str, &[u8])] = &[\n",
+    );
     for (rel, abs) in files {
         let len = fs::metadata(&abs).map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX));
         total_bytes = total_bytes.saturating_add(len);

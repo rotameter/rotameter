@@ -14,6 +14,7 @@ allowed_crates = [
     "rotameter-client",
     "rotameter-mcp",
     "rotameter-tui",
+    "rotameter-ui",
     "rotameter-cli",
 ]
 claim_ttl_minutes = 60
@@ -26,6 +27,7 @@ verification_commands = [
     ["rotameter-client", "cargo nextest run -p rotameter-client"],
     ["rotameter-mcp", "cargo nextest run -p rotameter-mcp"],
     ["rotameter-tui", "cargo nextest run -p rotameter-tui"],
+    ["rotameter-ui", "cargo nextest run -p rotameter-ui"],
     ["rotameter-cli", "cargo nextest run -p rotameter-cli"],
     ["default", "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo nextest run --workspace"],
 ]

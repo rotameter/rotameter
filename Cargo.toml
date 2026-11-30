@@ -9,6 +9,7 @@ members = [
     "crates/rotameter-client",
     "crates/rotameter-mcp",
     "crates/rotameter-tui",
+    "crates/rotameter-ui",
     "crates/rotameter-cli",
 ]
 exclude = [
@@ -61,6 +62,7 @@ rotameter-server = { path = "crates/rotameter-server", version = "0.3.0" }
 rotameter-client = { path = "crates/rotameter-client", version = "0.3.0" }
 rotameter-mcp = { path = "crates/rotameter-mcp", version = "0.3.0" }
 rotameter-tui = { path = "crates/rotameter-tui", version = "0.3.0" }
+rotameter-ui = { path = "crates/rotameter-ui", version = "0.3.0" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

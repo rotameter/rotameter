@@ -14,11 +14,6 @@ use crate::config::ServerError;
 use crate::error::ApiError;
 use crate::state::AppState;
 
-#[cfg(feature = "ui")]
-mod embedded {
-    include!(concat!(env!("OUT_DIR"), "/embedded_ui.rs"));
-}
-
 pub(crate) fn validate_ui_config(ui: &UiConfig) -> Result<(), ServerError> {
     if ui.mode != UiMode::On {
         return Ok(());
@@ -146,16 +141,8 @@ async fn load_asset(
     }
     #[cfg(feature = "ui")]
     {
-        if accept_gzip {
-            let gz_key = format!("{rel}.gz");
-            if let Some((_, bytes)) = embedded::EMBEDDED_ASSETS.iter().find(|(p, _)| *p == gz_key) {
-                return Some((rel.to_string(), (*bytes).to_vec(), true));
-            }
-        }
-        embedded::EMBEDDED_ASSETS
-            .iter()
-            .find(|(p, _)| *p == rel)
-            .map(|(_, bytes)| (rel.to_string(), (*bytes).to_vec(), false))
+        rotameter_ui::get_asset(rel, accept_gzip)
+            .map(|(bytes, is_gzip)| (rel.to_string(), bytes.to_vec(), is_gzip))
     }
     #[cfg(not(feature = "ui"))]
     {

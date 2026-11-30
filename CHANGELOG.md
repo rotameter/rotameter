@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Extracted embedded static Web UI assets (`ui/dist/`) into the dedicated `rotameter-ui` workspace crate (`crates/rotameter-ui`) behind `rotameter-server`'s optional `ui` feature so `cargo install rotameter-cli --features ui` from crates.io ships prebuilt UI assets without requiring Bun locally (`RM-51`).
+
 ## [0.3.0] - 2026-11-29
 
 ### Fixed

@@ -179,6 +179,7 @@ fn query_remote_pageviews(client: &BlockingRotameterClient, site: &str) -> u64 {
         metrics: vec![rotameter_client::types::Metric::Pageviews],
         group_by: Vec::new(),
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 10,

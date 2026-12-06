@@ -140,7 +140,8 @@ Single composable query endpoint powering dashboards, CLI, MCP, and TUI.
 ```
 - `range`: `{ "preset": "24h" | "7d" | "30d" | "12m" | "all" }` or `{ "from": "...", "to": "..." }`.
 - `granularity`: `"hour" | "day" | "month" | null`.
-- `filters[].op` (`0.1.0`): `"eq" | "neq" | "in" | "contains" | "prefix"`.
+- `filters[].op`: `"eq" | "neq" | "in" | "contains" | "prefix"` (`0.1.0`) plus `"regex"` (`0.4.0`, bounded `<= 256 B` pattern / `64 KB` compiled DFA).
+- `filter_expr` (`0.4.0`): Optional recursive boolean AST (`{ "and": [...] }`, `{ "or": [...] }`, `{ "not": ... }`, or leaf `{ "dimension", "op", "value" }`, max depth `8`, max nodes `64`), combined with `filters` via `AND`.
 - `format`: `"json"` (default) or `"csv"` (`text/csv`).
 
 **Response (`200 OK`):**

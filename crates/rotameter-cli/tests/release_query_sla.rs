@@ -84,6 +84,7 @@ fn seed_and_benchmark(
         ],
         group_by: vec![Dimension::Path],
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 20,

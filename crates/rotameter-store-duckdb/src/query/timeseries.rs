@@ -8,7 +8,7 @@ use duckdb::{Connection, params_from_iter, types::Value};
 use rotameter_core::error::CoreError;
 use rotameter_core::id::SiteId;
 use rotameter_core::privacy::{MS_PER_HOUR, utc_yyyymmdd};
-use rotameter_core::query::{Granularity, QueryFilter};
+use rotameter_core::query::{FilterExpr, Granularity};
 use rotameter_core::storage::TimeseriesPoint;
 use rotameter_core::types::Site;
 
@@ -49,14 +49,14 @@ pub(crate) fn query_timeseries(
     to_ms: i64,
     granularity: Granularity,
     tz: Tz,
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
 ) -> Result<Vec<TimeseriesPoint>, CoreError> {
     let mut params = vec![
         Value::Blob(site.site_id.as_bytes().to_vec()),
         Value::BigInt(from_ms),
         Value::BigInt(to_ms),
     ];
-    let plan = build_filter_plan(filters, &[], &mut params)?;
+    let plan = build_filter_plan(filter, &[], &mut params)?;
     let where_tail = plan.where_sql();
 
     let mut buckets: BTreeMap<i64, BucketAcc> = BTreeMap::new();
@@ -68,7 +68,7 @@ pub(crate) fn query_timeseries(
             .collect());
     }
 
-    if filters.is_empty() {
+    if filter.is_none() {
         let (raw_floor, has_live) = raw_session_hour_floor(conn, site.site_id, to_ms)?;
         if from_ms < raw_floor {
             fold_historical_buckets(

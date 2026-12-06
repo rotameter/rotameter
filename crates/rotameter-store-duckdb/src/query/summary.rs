@@ -4,7 +4,7 @@
 use duckdb::{Connection, types::Value};
 use rotameter_core::error::CoreError;
 use rotameter_core::id::SiteId;
-use rotameter_core::query::QueryFilter;
+use rotameter_core::query::FilterExpr;
 use rotameter_core::storage::KpiSummary;
 use rotameter_core::types::Site;
 
@@ -65,9 +65,9 @@ pub(crate) fn query_summary(
     site: &Site,
     from_ms: i64,
     to_ms: i64,
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
 ) -> Result<KpiSummary, CoreError> {
-    if filters.is_empty() {
+    if filter.is_none() {
         return query_unfiltered_summary(conn, site.site_id, from_ms, to_ms);
     }
     let mut params = vec![
@@ -75,7 +75,7 @@ pub(crate) fn query_summary(
         Value::BigInt(from_ms),
         Value::BigInt(to_ms),
     ];
-    let plan = build_filter_plan(filters, &[], &mut params)?;
+    let plan = build_filter_plan(filter, &[], &mut params)?;
     let where_tail = plan.where_sql();
 
     if plan.needs_events {

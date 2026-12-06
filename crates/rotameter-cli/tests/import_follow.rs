@@ -101,6 +101,7 @@ fn count_pageviews(db: &Path, slug: &str, now: i64) -> u64 {
                 metrics: vec![Metric::Pageviews],
                 group_by: Vec::new(),
                 filters: Vec::new(),
+                filter_expr: None,
                 compare_previous: false,
                 sort: None,
                 limit: 10,

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use chrono_tz::Tz;
 use rotameter_core::error::CoreError;
-use rotameter_core::query::{Granularity, QueryFilter};
+use rotameter_core::query::{FilterExpr, Granularity};
 use rotameter_core::storage::TimeseriesPoint;
 use rotameter_core::types::Site;
 use rusqlite::{Connection, params_from_iter, types::Value};
@@ -48,14 +48,14 @@ pub(crate) fn query_timeseries(
     to_ms: i64,
     granularity: Granularity,
     tz: Tz,
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
 ) -> Result<Vec<TimeseriesPoint>, CoreError> {
     let mut params = vec![
         Value::Blob(site.site_id.as_bytes().to_vec()),
         Value::Integer(from_ms),
         Value::Integer(to_ms),
     ];
-    let plan = build_filter_plan(filters, &[], &mut params)?;
+    let plan = build_filter_plan(filter, &[], &mut params)?;
     let joins = plan.join_sql();
     let where_tail = plan.where_sql();
 
@@ -76,7 +76,7 @@ pub(crate) fn query_timeseries(
             .collect());
     }
 
-    if filters.is_empty() {
+    if filter.is_none() {
         if let Some(fast) = try_daily_timeseries(conn, site, from_ms, to_ms, granularity, tz)? {
             return Ok(fast);
         }

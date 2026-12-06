@@ -75,6 +75,8 @@ async fn end_to_end_ingest_flush_query_csv_and_realtime() {
         (Some(1), Some("US"))
     );
 
+    assert_filter_expr_queries(&app, &rd_tok).await;
+
     let (st, csv) = request(
         &app,
         Method::POST,
@@ -105,4 +107,47 @@ async fn end_to_end_ingest_flush_query_csv_and_realtime() {
         (StatusCode::OK, Some(1))
     );
     state.ingest.shutdown(Duration::from_secs(2)).await;
+}
+
+async fn assert_filter_expr_queries(app: &axum::Router, rd_tok: &str) {
+    let (st_ast, qb_ast) = request(
+        app,
+        Method::POST,
+        "/v1/query",
+        Some(rd_tok),
+        &[],
+        Some(&json!({
+            "site_id": "colinwolff.dev",
+            "range": { "preset": "24h" },
+            "metrics": ["visitors"],
+            "filter_expr": {
+                "and": [
+                    { "or": [
+                        { "dimension": "country", "op": "eq", "value": "US" },
+                        { "dimension": "country", "op": "eq", "value": "CA" }
+                    ]},
+                    { "dimension": "path", "op": "regex", "value": "^/projects/rota" }
+                ]
+            }
+        })),
+    )
+    .await;
+    assert_eq!(st_ast, StatusCode::OK);
+    assert_eq!(as_json(&qb_ast)["summary"]["visitors"].as_u64(), Some(1));
+
+    let (st_bad_re, _) = request(
+        app,
+        Method::POST,
+        "/v1/query",
+        Some(rd_tok),
+        &[],
+        Some(&json!({
+            "site_id": "colinwolff.dev",
+            "range": { "preset": "24h" },
+            "metrics": ["visitors"],
+            "filter_expr": { "dimension": "path", "op": "regex", "value": "[unclosed" }
+        })),
+    )
+    .await;
+    assert_eq!(st_bad_re, StatusCode::BAD_REQUEST);
 }

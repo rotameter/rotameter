@@ -1,15 +1,17 @@
 #![forbid(unsafe_code)]
-//! Parameterized `SQL` join planner and predicate builder for `QueryFilter`.
+//! Parameterized `SQL` join planner and recursive AST predicate builder for [`FilterExpr`].
 
 use rotameter_core::error::CoreError;
-use rotameter_core::query::{Dimension, FilterOp, FilterValue, QueryFilter};
+use rotameter_core::query::{
+    Dimension, FilterExpr, FilterOp, FilterValue, QueryFilter, compile_bounded_regex,
+};
 use rusqlite::types::Value;
 
 use crate::query::dim_map::dim_binding;
 
 pub(crate) struct SqlFilterPlan {
     joins: Vec<(&'static str, &'static str)>,
-    clauses: Vec<String>,
+    clause: Option<String>,
     pub(crate) needs_events: bool,
 }
 
@@ -41,50 +43,82 @@ impl SqlFilterPlan {
     }
 
     pub(crate) fn where_sql(&self) -> String {
-        let mut out = String::new();
-        for clause in &self.clauses {
-            out.push_str(" AND ");
-            out.push_str(clause);
+        match &self.clause {
+            Some(c) => format!(" AND {c}"),
+            None => String::new(),
         }
-        out
     }
 }
 
 pub(crate) fn build_filter_plan(
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
     group_by: &[Dimension],
     params: &mut Vec<Value>,
 ) -> Result<SqlFilterPlan, CoreError> {
     let mut plan = SqlFilterPlan {
         joins: Vec::new(),
-        clauses: Vec::new(),
+        clause: None,
         needs_events: false,
     };
     for &dim in group_by {
         plan.ensure_dimension(dim);
     }
-    for filter in filters {
-        let expr = plan.ensure_dimension(filter.dimension);
-        let clause = build_predicate(expr, filter.op, &filter.value, params)?;
-        plan.clauses.push(clause);
+    if let Some(expr) = filter {
+        expr.validate()?;
+        plan.clause = Some(compile_expr(&mut plan, expr, params)?);
     }
     Ok(plan)
 }
 
-fn build_predicate(
-    expr: &str,
-    op: FilterOp,
-    value: &FilterValue,
+fn compile_expr(
+    plan: &mut SqlFilterPlan,
+    expr: &FilterExpr,
     params: &mut Vec<Value>,
 ) -> Result<String, CoreError> {
-    match (op, value) {
+    match expr {
+        FilterExpr::And { and } => compile_group(plan, "AND", and, params),
+        FilterExpr::Or { or } => compile_group(plan, "OR", or, params),
+        FilterExpr::Not { not } => {
+            let inner = compile_expr(plan, not, params)?;
+            Ok(format!("(NOT {inner})"))
+        }
+        FilterExpr::Leaf(leaf) => compile_leaf(plan, leaf, params),
+    }
+}
+
+fn compile_group(
+    plan: &mut SqlFilterPlan,
+    op: &str,
+    items: &[FilterExpr],
+    params: &mut Vec<Value>,
+) -> Result<String, CoreError> {
+    if items.is_empty() {
+        return Err(CoreError::InvalidQuery(format!(
+            "`{}` filter group cannot be empty",
+            op.to_ascii_lowercase()
+        )));
+    }
+    let mut parts = Vec::with_capacity(items.len());
+    for item in items {
+        parts.push(compile_expr(plan, item, params)?);
+    }
+    Ok(format!("({})", parts.join(&format!(" {op} "))))
+}
+
+fn compile_leaf(
+    plan: &mut SqlFilterPlan,
+    filter: &QueryFilter,
+    params: &mut Vec<Value>,
+) -> Result<String, CoreError> {
+    let expr = plan.ensure_dimension(filter.dimension);
+    match (filter.op, &filter.value) {
         (FilterOp::Eq, FilterValue::Scalar(s)) => {
             params.push(Value::Text(s.clone()));
-            Ok(format!("{expr} = ?{}", params.len()))
+            Ok(format!("({expr} = ?{})", params.len()))
         }
         (FilterOp::Neq, FilterValue::Scalar(s)) => {
             params.push(Value::Text(s.clone()));
-            Ok(format!("{expr} != ?{}", params.len()))
+            Ok(format!("({expr} != ?{})", params.len()))
         }
         (FilterOp::In, FilterValue::List(items)) if !items.is_empty() => {
             let mut placeholders = Vec::with_capacity(items.len());
@@ -92,15 +126,20 @@ fn build_predicate(
                 params.push(Value::Text(item.clone()));
                 placeholders.push(format!("?{}", params.len()));
             }
-            Ok(format!("{expr} IN ({})", placeholders.join(", ")))
+            Ok(format!("({expr} IN ({}))", placeholders.join(", ")))
         }
         (FilterOp::Contains, FilterValue::Scalar(s)) => {
             params.push(Value::Text(format!("%{}%", escape_like(s))));
-            Ok(format!("{expr} LIKE ?{} ESCAPE '\\'", params.len()))
+            Ok(format!("({expr} LIKE ?{} ESCAPE '\\')", params.len()))
         }
         (FilterOp::Prefix, FilterValue::Scalar(s)) => {
             params.push(Value::Text(format!("{}%", escape_like(s))));
-            Ok(format!("{expr} LIKE ?{} ESCAPE '\\'", params.len()))
+            Ok(format!("({expr} LIKE ?{} ESCAPE '\\')", params.len()))
+        }
+        (FilterOp::Regex, FilterValue::Scalar(s)) => {
+            compile_bounded_regex(s)?;
+            params.push(Value::Text(s.clone()));
+            Ok(format!("({expr} REGEXP ?{})", params.len()))
         }
         _ => Err(CoreError::InvalidQuery(
             "filter operator does not match operand value".to_string(),

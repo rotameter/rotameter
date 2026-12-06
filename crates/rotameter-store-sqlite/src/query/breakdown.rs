@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use rotameter_core::cardinality::OVERFLOW_BUCKET;
 use rotameter_core::error::CoreError;
-use rotameter_core::query::{Dimension, Metric, QueryFilter, QuerySort, SortDir};
+use rotameter_core::query::{Dimension, FilterExpr, Metric, QuerySort, SortDir};
 use rotameter_core::storage::BreakdownRow;
 use rotameter_core::types::{SaltRotation, Site};
 use rusqlite::{Connection, params_from_iter, types::Value};
@@ -31,7 +31,7 @@ pub(crate) fn query_breakdown(
     from_ms: i64,
     to_ms: i64,
     group_by: &[Dimension],
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
     primary_metric: Metric,
     sort: Option<&QuerySort>,
     limit: u32,
@@ -44,7 +44,7 @@ pub(crate) fn query_breakdown(
             truncated_by_cardinality_cap: false,
         });
     }
-    if filters.is_empty()
+    if filter.is_none()
         && site.salt_rotation == SaltRotation::Daily
         && group_by == [Dimension::Path]
         && let Some(fast) = try_daily_path_breakdown(
@@ -66,7 +66,7 @@ pub(crate) fn query_breakdown(
         Value::Integer(from_ms),
         Value::Integer(to_ms),
     ];
-    let mut plan = build_filter_plan(filters, group_by, &mut params)?;
+    let mut plan = build_filter_plan(filter, group_by, &mut params)?;
     let dim_cols: Vec<(&'static str, &'static str, String)> = group_by
         .iter()
         .enumerate()

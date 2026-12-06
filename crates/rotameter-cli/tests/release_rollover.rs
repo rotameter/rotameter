@@ -152,6 +152,7 @@ fn midnight_salt_rollover_preserves_continuous_session() {
                 metrics: vec![Metric::Visitors, Metric::Visits, Metric::Pageviews],
                 group_by: Vec::new(),
                 filters: Vec::new(),
+                filter_expr: None,
                 compare_previous: false,
                 sort: None,
                 limit: 10,

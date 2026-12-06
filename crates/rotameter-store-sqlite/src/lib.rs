@@ -10,6 +10,7 @@ mod intern;
 pub mod migrations;
 pub mod query;
 mod realtime;
+mod regex_fn;
 mod retention;
 mod row_decode;
 pub mod store;

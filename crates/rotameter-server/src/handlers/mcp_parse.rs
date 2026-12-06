@@ -35,6 +35,7 @@ pub(crate) fn build_spec(
         metrics,
         group_by: Vec::new(),
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,

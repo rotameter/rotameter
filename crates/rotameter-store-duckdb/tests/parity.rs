@@ -5,8 +5,8 @@ use rotameter_core::error::CoreError;
 use rotameter_core::id::{SiteId, SiteRef};
 use rotameter_core::privacy::{MS_PER_HOUR, utc_yyyymmdd};
 use rotameter_core::query::{
-    Dimension, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat, QuerySpec,
-    TimeRange,
+    Dimension, FilterExpr, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat,
+    QuerySpec, TimeRange,
 };
 use rotameter_core::storage::{IngestEvent, RollupDelta, SessionUpsert, WriteBatch};
 use rotameter_core::types::{
@@ -159,6 +159,7 @@ fn duckdb_matches_sqlite_query_realtime_and_purge_parity() {
         metrics: vec![Metric::Visitors, Metric::Pageviews, Metric::Visits],
         group_by: vec![Dimension::Country, Dimension::Device],
         filters: vec![],
+        filter_expr: None,
         compare_previous: true,
         sort: None,
         limit: 50,
@@ -186,6 +187,41 @@ fn duckdb_matches_sqlite_query_realtime_and_purge_parity() {
     assert_eq!(s_path.summary, d_path.summary);
     assert_eq!(s_path.timeseries, d_path.timeseries);
     assert_eq!(s_path.rows, d_path.rows);
+
+    let spec_ast = QuerySpec {
+        filters: vec![],
+        filter_expr: Some(FilterExpr::And {
+            and: vec![
+                FilterExpr::Or {
+                    or: vec![
+                        FilterExpr::Leaf(QueryFilter {
+                            dimension: Dimension::Country,
+                            op: FilterOp::Eq,
+                            value: FilterValue::Scalar("US".to_string()),
+                        }),
+                        FilterExpr::Leaf(QueryFilter {
+                            dimension: Dimension::Country,
+                            op: FilterOp::Eq,
+                            value: FilterValue::Scalar("DE".to_string()),
+                        }),
+                    ],
+                },
+                FilterExpr::Not {
+                    not: Box::new(FilterExpr::Leaf(QueryFilter {
+                        dimension: Dimension::Path,
+                        op: FilterOp::Regex,
+                        value: FilterValue::Scalar("^/pricing$".to_string()),
+                    })),
+                },
+            ],
+        }),
+        ..spec_path
+    };
+    let s_ast = sql.query_sync(&site, &spec_ast, now_ms).unwrap();
+    let d_ast = duck.query_sync(&site, &spec_ast, now_ms).unwrap();
+    assert_eq!(s_ast.summary, d_ast.summary);
+    assert_eq!(s_ast.timeseries, d_ast.timeseries);
+    assert_eq!(s_ast.rows, d_ast.rows);
 
     assert_eq!(
         sql.realtime_sync(&site, now_ms).unwrap().active_visitors,

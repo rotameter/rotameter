@@ -139,6 +139,7 @@ fn verify_restore_and_offline_backup(
             metrics: vec![Metric::Visitors, Metric::Pageviews, Metric::Visits],
             group_by: vec![],
             filters: vec![],
+            filter_expr: None,
             compare_previous: false,
             sort: None,
             limit: 50,

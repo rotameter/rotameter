@@ -4,8 +4,8 @@
 use chrono::DateTime;
 use rotameter_core::id::{SiteId, SiteRef};
 use rotameter_core::query::{
-    Dimension, Granularity, Metric, QueryFilter, QueryFormat, QuerySort, QuerySpec, RangePreset,
-    TimeRange,
+    Dimension, FilterExpr, Granularity, Metric, QueryFilter, QueryFormat, QuerySort, QuerySpec,
+    RangePreset, TimeRange,
 };
 use rotameter_core::storage::{
     BreakdownRow, KpiSummary, QueryMeta, QueryResult, RealtimePage, RealtimeSnapshot,
@@ -34,6 +34,8 @@ pub(crate) struct WireQueryRequest {
     pub(crate) group_by: Vec<Dimension>,
     #[serde(default)]
     pub(crate) filters: Vec<QueryFilter>,
+    #[serde(default)]
+    pub(crate) filter_expr: Option<FilterExpr>,
     #[serde(default)]
     pub(crate) compare_previous: bool,
     pub(crate) sort: Option<QuerySort>,
@@ -70,6 +72,7 @@ impl WireQueryRequest {
             metrics: self.metrics,
             group_by: self.group_by,
             filters: self.filters,
+            filter_expr: self.filter_expr,
             compare_previous: self.compare_previous,
             sort: self.sort,
             limit: self.limit,

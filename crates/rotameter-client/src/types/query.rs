@@ -3,8 +3,8 @@
 
 use rotameter_core::id::{SiteId, SiteRef};
 use rotameter_core::query::{
-    Dimension, Granularity, Metric, QueryFilter, QueryFormat, QuerySort, QuerySpec, RangePreset,
-    TimeRange,
+    Dimension, FilterExpr, Granularity, Metric, QueryFilter, QueryFormat, QuerySort, QuerySpec,
+    RangePreset, TimeRange,
 };
 use rotameter_core::storage::{BreakdownRow, KpiSummary, QueryMeta};
 use serde::{Deserialize, Serialize};
@@ -61,6 +61,9 @@ pub struct QueryRequest {
     /// Composable filter predicates.
     #[serde(default)]
     pub filters: Vec<QueryFilter>,
+    /// Optional recursive boolean filter AST (`AND`/`OR`/`NOT`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_expr: Option<FilterExpr>,
     /// Whether to also return KPIs for the immediately preceding comparison window.
     #[serde(default)]
     pub compare_previous: bool,
@@ -92,6 +95,7 @@ impl QueryRequest {
             metrics,
             group_by: Vec::new(),
             filters: Vec::new(),
+            filter_expr: None,
             compare_previous: false,
             sort: None,
             limit: default_limit(),
@@ -110,6 +114,7 @@ impl From<QuerySpec> for QueryRequest {
             metrics: spec.metrics,
             group_by: spec.group_by,
             filters: spec.filters,
+            filter_expr: spec.filter_expr,
             compare_previous: spec.compare_previous,
             sort: spec.sort,
             limit: spec.limit,

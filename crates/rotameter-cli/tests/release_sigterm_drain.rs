@@ -110,6 +110,7 @@ fn sigterm_drains_ten_thousand_queued_events_with_zero_loss() {
                 metrics: vec![CoreMetric::Pageviews, CoreMetric::Visitors],
                 group_by: Vec::new(),
                 filters: Vec::new(),
+                filter_expr: None,
                 compare_previous: false,
                 sort: None,
                 limit: 50,

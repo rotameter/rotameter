@@ -52,26 +52,23 @@ impl SqliteStore {
         let started = Instant::now();
         let tz = parse_timezone(&site.timezone)?;
 
+        let effective = spec.effective_filter();
+        let filter = effective.as_ref();
+
         self.with_reader(|conn| {
             let (from_ms, to_ms) = resolve_window(conn, site.site_id, &spec.range, tz, now_ms)?;
-            let summary = query_summary(conn, site, from_ms, to_ms, &spec.filters)?;
+            let summary = query_summary(conn, site, from_ms, to_ms, filter)?;
 
             let previous_summary = if spec.compare_previous {
                 let (prev_from, prev_to) = previous_window(from_ms, to_ms);
-                Some(query_summary(
-                    conn,
-                    site,
-                    prev_from,
-                    prev_to,
-                    &spec.filters,
-                )?)
+                Some(query_summary(conn, site, prev_from, prev_to, filter)?)
             } else {
                 None
             };
 
             let timeseries = match spec.granularity {
                 Some(granularity) => {
-                    query_timeseries(conn, site, from_ms, to_ms, granularity, tz, &spec.filters)?
+                    query_timeseries(conn, site, from_ms, to_ms, granularity, tz, filter)?
                 }
                 None => Vec::new(),
             };
@@ -83,7 +80,7 @@ impl SqliteStore {
                 from_ms,
                 to_ms,
                 &spec.group_by,
-                &spec.filters,
+                filter,
                 primary_metric,
                 spec.sort.as_ref(),
                 spec.limit,

@@ -1,7 +1,9 @@
 #![forbid(unsafe_code)]
 //! Read-only analytics tool dispatchers backing MCP `tools/call`.
 
-use rotameter_client::types::{Granularity, Metric, QueryRequest, RangePreset, WireTimeRange};
+use rotameter_client::types::{
+    FilterExpr, Granularity, Metric, QueryRequest, RangePreset, WireTimeRange,
+};
 use serde_json::{Value, json};
 
 use crate::admin_tools::call_admin_tool;
@@ -64,6 +66,7 @@ fn run_summary(backend: &dyn AnalyticsBackend, args: &Value) -> Result<Value, St
 
     let mut req = QueryRequest::new(site_id, range, all_metrics());
     req.filters = filters;
+    req.filter_expr = parse_opt(args.get("filter_expr"), "filter_expr")?;
     req.compare_previous = compare;
     req.limit = 1;
 
@@ -96,6 +99,7 @@ fn run_timeseries(backend: &dyn AnalyticsBackend, args: &Value) -> Result<Value,
     let mut req = QueryRequest::new(site_id, range, metrics);
     req.granularity = Some(granularity);
     req.filters = parse_filters(args.get("filters"))?;
+    req.filter_expr = parse_opt(args.get("filter_expr"), "filter_expr")?;
     req.limit = 1;
 
     let res = backend.query(&req).map_err(|err| err.to_string())?;
@@ -118,6 +122,7 @@ fn run_breakdown(backend: &dyn AnalyticsBackend, args: &Value) -> Result<Value, 
     let mut req = QueryRequest::new(site_id, range, all_metrics());
     req.group_by = vec![dim];
     req.filters = parse_filters(args.get("filters"))?;
+    req.filter_expr = parse_opt(args.get("filter_expr"), "filter_expr")?;
     req.limit = limit;
 
     let res = backend.query(&req).map_err(|err| err.to_string())?;
@@ -148,12 +153,14 @@ fn run_compare_periods(backend: &dyn AnalyticsBackend, args: &Value) -> Result<V
         None => None,
     };
     let filters = parse_filters(args.get("filters"))?;
+    let filter_expr: Option<FilterExpr> = parse_opt(args.get("filter_expr"), "filter_expr")?;
     let limit = parse_limit(args.get("limit"), 20)?;
 
     let build = |range| {
         let mut r = QueryRequest::new(site_id.clone(), range, all_metrics());
         r.group_by = dim.into_iter().collect();
         r.filters.clone_from(&filters);
+        r.filter_expr.clone_from(&filter_expr);
         r.limit = limit;
         r
     };

@@ -134,6 +134,7 @@ fn retention_pruner_preserves_rollups_and_purge_before_deletes_all() {
         metrics: vec![Metric::Pageviews, Metric::Visits],
         group_by: Vec::new(),
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,

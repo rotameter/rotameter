@@ -45,6 +45,7 @@ fn query_30d(
         metrics: vec![Metric::Visitors, Metric::Pageviews, Metric::Visits],
         group_by: dims,
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 20,

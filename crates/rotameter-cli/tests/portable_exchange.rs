@@ -109,6 +109,7 @@ fn seed_source_db(path: &Path, ts: i64) -> Result<(Site, QuerySpec), String> {
         metrics: vec![Metric::Visitors, Metric::Pageviews],
         group_by: vec![],
         filters: vec![],
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,

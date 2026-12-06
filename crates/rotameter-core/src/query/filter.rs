@@ -19,6 +19,8 @@ pub enum FilterOp {
     Contains,
     /// Prefix match.
     Prefix,
+    /// Bounded regular expression match.
+    Regex,
 }
 
 /// Scalar or list operand attached to a [`QueryFilter`].

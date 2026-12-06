@@ -75,6 +75,7 @@ async fn run_summary(state: &AppState, auth: AuthContext, args: &Value) -> Resul
         .unwrap_or(true);
     let mut spec = build_spec(site.site_id, range, all_metrics());
     spec.filters = filters;
+    spec.filter_expr = parse_opt(args.get("filter_expr"), "filter_expr")?;
     spec.compare_previous = compare;
     spec.limit = 1;
     spec.validate().map_err(|e| e.to_string())?;
@@ -112,6 +113,7 @@ async fn run_timeseries(
     let mut spec = build_spec(site.site_id, range, metrics);
     spec.granularity = Some(granularity);
     spec.filters = parse_opt(args.get("filters"), "filters")?.unwrap_or_default();
+    spec.filter_expr = parse_opt(args.get("filter_expr"), "filter_expr")?;
     spec.limit = 1;
     spec.validate().map_err(|e| e.to_string())?;
     let res = state
@@ -135,6 +137,7 @@ async fn run_breakdown(state: &AppState, auth: AuthContext, args: &Value) -> Res
     let mut spec = build_spec(site.site_id, range, all_metrics());
     spec.group_by = vec![dim];
     spec.filters = parse_opt(args.get("filters"), "filters")?.unwrap_or_default();
+    spec.filter_expr = parse_opt(args.get("filter_expr"), "filter_expr")?;
     spec.limit = limit;
     spec.validate().map_err(|e| e.to_string())?;
     let res = state
@@ -173,11 +176,14 @@ async fn run_compare_periods(
     let prev_range = wire_to_core_range(prev_wire)?;
     let dim: Option<Dimension> = parse_opt(args.get("dimension"), "dimension")?;
     let filters: Vec<QueryFilter> = parse_opt(args.get("filters"), "filters")?.unwrap_or_default();
+    let filter_expr: Option<rotameter_core::query::FilterExpr> =
+        parse_opt(args.get("filter_expr"), "filter_expr")?;
     let limit = parse_limit(args.get("limit"), 20)?;
     let build = |range| -> Result<QuerySpec, String> {
         let mut s = build_spec(site.site_id, range, all_metrics());
         s.group_by = dim.into_iter().collect();
         s.filters.clone_from(&filters);
+        s.filter_expr.clone_from(&filter_expr);
         s.limit = limit;
         s.validate().map_err(|e| e.to_string())?;
         Ok(s)

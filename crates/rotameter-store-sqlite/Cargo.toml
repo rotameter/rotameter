@@ -11,6 +11,7 @@ description = "Bundled SQLite WAL storage backend for Rotameter"
 [dependencies]
 chrono.workspace = true
 chrono-tz.workspace = true
+regex.workspace = true
 rotameter-core.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true

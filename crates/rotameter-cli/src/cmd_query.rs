@@ -140,6 +140,7 @@ fn parse_filter(raw: &str) -> Result<QueryFilter, CliError> {
         ("!=", FilterOp::Neq),
         ("^=", FilterOp::Prefix),
         ("~=", FilterOp::Contains),
+        ("=~", FilterOp::Regex),
         ("=", FilterOp::Eq),
     ] {
         if let Some((dim_raw, val)) = raw.split_once(sep) {
@@ -168,6 +169,6 @@ fn parse_filter(raw: &str) -> Result<QueryFilter, CliError> {
         });
     }
     Err(CliError::usage(format!(
-        "invalid `--filter` `{raw}`; expected dim=val, !=, ^=, ~=, or `dim in a,b`"
+        "invalid `--filter` `{raw}`; expected dim=val, !=, ^=, ~=, =~, or `dim in a,b`"
     )))
 }

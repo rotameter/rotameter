@@ -86,6 +86,7 @@ fn arrow_direct_and_staged_migrate_preserve_multi_day_data() {
         metrics: vec![Metric::Visitors, Metric::Pageviews, Metric::Visits],
         group_by: vec![],
         filters: vec![],
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,

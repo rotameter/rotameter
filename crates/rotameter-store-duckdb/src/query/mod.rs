@@ -2,6 +2,7 @@
 //! `DuckDbStore` query execution and [`AnalyticsQueryStore`] implementation.
 
 mod breakdown;
+mod dim_map;
 mod filters;
 mod rollup_summary;
 pub(crate) mod summary;
@@ -36,19 +37,18 @@ impl DuckDbStore {
         let started = Instant::now();
         let tz = window::parse_timezone(&site.timezone)?;
 
+        let effective = spec.effective_filter();
+        let filter = effective.as_ref();
+
         self.with_conn(|conn| {
             let (from_ms, to_ms) =
                 window::resolve_window(conn, site.site_id, &spec.range, tz, now_ms)?;
-            let kpi = summary::query_summary(conn, site, from_ms, to_ms, &spec.filters)?;
+            let kpi = summary::query_summary(conn, site, from_ms, to_ms, filter)?;
 
             let previous_summary = if spec.compare_previous {
                 let (prev_from, prev_to) = window::previous_window(from_ms, to_ms);
                 Some(summary::query_summary(
-                    conn,
-                    site,
-                    prev_from,
-                    prev_to,
-                    &spec.filters,
+                    conn, site, prev_from, prev_to, filter,
                 )?)
             } else {
                 None
@@ -62,7 +62,7 @@ impl DuckDbStore {
                     to_ms,
                     granularity,
                     tz,
-                    &spec.filters,
+                    filter,
                 )?,
                 None => Vec::new(),
             };
@@ -74,7 +74,7 @@ impl DuckDbStore {
                 from_ms,
                 to_ms,
                 &spec.group_by,
-                &spec.filters,
+                filter,
                 primary_metric,
                 spec.sort.as_ref(),
                 spec.limit,

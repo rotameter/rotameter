@@ -141,6 +141,7 @@ fn summary_previous_window_and_iana_timezone_day_bucketing() {
         metrics: vec![Metric::Visitors, Metric::Pageviews, Metric::Visits],
         group_by: vec![Dimension::Path],
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: true,
         sort: None,
         limit: 50,

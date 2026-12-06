@@ -7,11 +7,12 @@ use std::collections::BTreeMap;
 use duckdb::{Connection, params_from_iter, types::Value};
 use rotameter_core::cardinality::OVERFLOW_BUCKET;
 use rotameter_core::error::CoreError;
-use rotameter_core::query::{Dimension, Metric, QueryFilter, QuerySort, SortDir};
+use rotameter_core::query::{Dimension, FilterExpr, Metric, QuerySort, SortDir};
 use rotameter_core::storage::BreakdownRow;
 use rotameter_core::types::Site;
 
-use crate::query::filters::{build_filter_plan, dim_binding};
+use crate::query::dim_map::dim_binding;
+use crate::query::filters::build_filter_plan;
 use crate::query::summary::{build_kpi_summary, non_neg_u64, u64_to_f64};
 use crate::store::map_duck_err;
 
@@ -28,7 +29,7 @@ pub(crate) fn query_breakdown(
     from_ms: i64,
     to_ms: i64,
     group_by: &[Dimension],
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
     primary_metric: Metric,
     sort: Option<&QuerySort>,
     limit: u32,
@@ -47,7 +48,7 @@ pub(crate) fn query_breakdown(
         Value::BigInt(from_ms),
         Value::BigInt(to_ms),
     ];
-    let plan = build_filter_plan(filters, group_by, &mut params)?;
+    let plan = build_filter_plan(filter, group_by, &mut params)?;
     let dim_cols: Vec<(&'static str, &'static str, String)> = group_by
         .iter()
         .enumerate()

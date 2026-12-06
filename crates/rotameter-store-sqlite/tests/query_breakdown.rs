@@ -109,6 +109,7 @@ fn breakdown_pagination_sorting_and_cardinality_flag() {
         metrics: vec![Metric::Visits],
         group_by: vec![Dimension::Path, Dimension::Country],
         filters: Vec::new(),
+        filter_expr: None,
         compare_previous: false,
         sort: Some(QuerySort {
             by: Metric::AvgVisitDurationMs,

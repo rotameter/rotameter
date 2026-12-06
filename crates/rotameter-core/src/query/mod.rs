@@ -3,6 +3,7 @@
 
 pub mod fields;
 pub mod filter;
+pub mod filter_ast;
 
 use serde::{Deserialize, Serialize};
 
@@ -11,6 +12,10 @@ use crate::id::SiteRef;
 
 pub use fields::{Dimension, Metric};
 pub use filter::{FilterOp, FilterValue, QueryFilter, QueryFormat, QuerySort, SortDir};
+pub use filter_ast::{
+    FilterExpr, MAX_FILTER_AST_DEPTH, MAX_FILTER_AST_NODES, MAX_REGEX_PATTERN_BYTES,
+    compile_bounded_regex, validate_leaf_filter,
+};
 
 /// Hard upper bound on query rows returned by a single `v1.0` breakdown request.
 pub const MAX_QUERY_LIMIT: u32 = 1_000;
@@ -82,6 +87,9 @@ pub struct QuerySpec {
     /// Composable filter predicates.
     #[serde(default)]
     pub filters: Vec<QueryFilter>,
+    /// Optional recursive boolean filter AST (`AND`/`OR`/`NOT`), combined with `filters` via `AND`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_expr: Option<FilterExpr>,
     /// Whether to compute KPI deltas against the immediately preceding window.
     #[serde(default)]
     pub compare_previous: bool,
@@ -128,21 +136,28 @@ impl QuerySpec {
             )));
         }
         for filter in &self.filters {
-            match (filter.op, &filter.value) {
-                (FilterOp::In, FilterValue::List(items)) if !items.is_empty() => {}
-                (FilterOp::In, _) => {
-                    return Err(CoreError::InvalidQuery(
-                        "`in` filter requires a non-empty list value".to_string(),
-                    ));
-                }
-                (_, FilterValue::Scalar(_)) => {}
-                (_, FilterValue::List(_)) => {
-                    return Err(CoreError::InvalidQuery(
-                        "scalar filter operator cannot accept a list value".to_string(),
-                    ));
-                }
-            }
+            validate_leaf_filter(filter)?;
+        }
+        if let Some(expr) = &self.filter_expr {
+            expr.validate()?;
         }
         Ok(())
+    }
+
+    /// Combines flat `filters` and optional `filter_expr` into a single [`FilterExpr`].
+    pub fn effective_filter(&self) -> Option<FilterExpr> {
+        if self.filters.is_empty() {
+            return self.filter_expr.clone();
+        }
+        let mut nodes: Vec<FilterExpr> =
+            self.filters.iter().cloned().map(FilterExpr::Leaf).collect();
+        if let Some(expr) = &self.filter_expr {
+            nodes.push(expr.clone());
+        }
+        if nodes.len() == 1 {
+            nodes.into_iter().next()
+        } else {
+            Some(FilterExpr::And { and: nodes })
+        }
     }
 }

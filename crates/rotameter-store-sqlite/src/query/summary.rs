@@ -4,7 +4,7 @@
 use rotameter_core::error::CoreError;
 use rotameter_core::id::SiteId;
 use rotameter_core::privacy::MS_PER_HOUR;
-use rotameter_core::query::QueryFilter;
+use rotameter_core::query::FilterExpr;
 use rotameter_core::storage::KpiSummary;
 use rotameter_core::types::Site;
 use rusqlite::{Connection, OptionalExtension, types::Value};
@@ -67,9 +67,9 @@ pub(crate) fn query_summary(
     site: &Site,
     from_ms: i64,
     to_ms: i64,
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
 ) -> Result<KpiSummary, CoreError> {
-    if filters.is_empty() {
+    if filter.is_none() {
         if let Some(fast) = try_daily_summary(conn, site, from_ms, to_ms)? {
             return Ok(fast);
         }
@@ -81,7 +81,7 @@ pub(crate) fn query_summary(
         Value::Integer(from_ms),
         Value::Integer(to_ms),
     ];
-    let plan = build_filter_plan(filters, &[], &mut params)?;
+    let plan = build_filter_plan(filter, &[], &mut params)?;
     let joins = plan.join_sql();
     let where_tail = plan.where_sql();
 

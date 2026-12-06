@@ -106,6 +106,7 @@ fn seed_exchange_source(ts: i64) -> Result<(SqliteStore, Site, QuerySpec), CoreE
         metrics: vec![Metric::Visitors, Metric::Pageviews],
         group_by: vec![],
         filters: vec![],
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,

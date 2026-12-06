@@ -4,7 +4,8 @@
 use rotameter_core::id::{OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{MS_PER_HOUR, utc_yyyymmdd};
 use rotameter_core::query::{
-    Dimension, FilterOp, FilterValue, Metric, QueryFilter, QueryFormat, QuerySpec, TimeRange,
+    Dimension, FilterExpr, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat,
+    QuerySpec, TimeRange,
 };
 use rotameter_core::storage::{IngestEvent, RollupDelta, SessionUpsert, WriteBatch};
 use rotameter_core::types::{
@@ -135,6 +136,7 @@ fn filters_escape_like_wildcards_and_support_all_operators() {
             op: FilterOp::Contains,
             value: FilterValue::Scalar("100%_".to_string()),
         }],
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,
@@ -182,4 +184,61 @@ fn filters_escape_like_wildcards_and_support_all_operators() {
     let csv = format_query_result_csv(&res, &multi_spec);
     assert!(csv.starts_with("path,device,visits\n"));
     assert!(csv.contains("\"/docs,v1/intro\",tablet,1\n"));
+}
+
+#[test]
+fn supports_compound_filter_ast_and_bounded_regex() {
+    let t0 = 1_705_300_000_000_i64;
+    let (_dir, store, site) = seed(t0);
+
+    let spec = QuerySpec {
+        site_id: SiteRef::Id(site.site_id),
+        range: TimeRange::Explicit {
+            from_ms: t0,
+            to_ms: t0 + 10_000,
+        },
+        granularity: Some(Granularity::Hour),
+        metrics: vec![Metric::Visits, Metric::Pageviews],
+        group_by: vec![Dimension::Path],
+        filters: vec![QueryFilter {
+            dimension: Dimension::Device,
+            op: FilterOp::Neq,
+            value: FilterValue::Scalar("mobile".to_string()),
+        }],
+        filter_expr: Some(FilterExpr::Or {
+            or: vec![
+                FilterExpr::Leaf(QueryFilter {
+                    dimension: Dimension::Path,
+                    op: FilterOp::Regex,
+                    value: FilterValue::Scalar(r"^/promo/\d+%_".to_string()),
+                }),
+                FilterExpr::Not {
+                    not: Box::new(FilterExpr::Leaf(QueryFilter {
+                        dimension: Dimension::Country,
+                        op: FilterOp::Eq,
+                        value: FilterValue::Scalar("US".to_string()),
+                    })),
+                },
+            ],
+        }),
+        compare_previous: false,
+        sort: None,
+        limit: 50,
+        offset: 0,
+        format: QueryFormat::Json,
+    };
+    let res = store.query_sync(&site, &spec, t0 + 10_000).unwrap();
+    assert_eq!(res.summary.visits, 2);
+    assert_eq!(res.rows.len(), 2);
+
+    let bad_regex = QuerySpec {
+        filters: vec![],
+        filter_expr: Some(FilterExpr::Leaf(QueryFilter {
+            dimension: Dimension::Path,
+            op: FilterOp::Regex,
+            value: FilterValue::Scalar("[unclosed".to_string()),
+        })),
+        ..spec
+    };
+    assert!(store.query_sync(&site, &bad_regex, t0 + 10_000).is_err());
 }

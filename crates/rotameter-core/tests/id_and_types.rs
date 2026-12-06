@@ -121,6 +121,7 @@ fn query_spec_validates_semantic_invariants() {
             op: FilterOp::In,
             value: FilterValue::List(vec!["US".to_string(), "CA".to_string()]),
         }],
+        filter_expr: None,
         compare_previous: true,
         sort: None,
         limit: 20,

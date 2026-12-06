@@ -64,6 +64,7 @@ fn read_tools() -> Vec<Value> {
                     "site_id": { "type": "string" },
                     "range": range_schema(),
                     "filters": { "type": "array", "items": { "type": "object" } },
+                    "filter_expr": { "type": "object" },
                     "compare_previous": { "type": "boolean", "default": true }
                 }
             }),
@@ -78,7 +79,8 @@ fn read_tools() -> Vec<Value> {
                     "range": range_schema(),
                     "granularity": { "type": "string", "enum": ["hour", "day", "month"] },
                     "metrics": { "type": "array", "items": { "type": "string" } },
-                    "filters": { "type": "array", "items": { "type": "object" } }
+                    "filters": { "type": "array", "items": { "type": "object" } },
+                    "filter_expr": { "type": "object" }
                 }
             }),
         ),
@@ -93,6 +95,7 @@ fn read_tools() -> Vec<Value> {
                     "dimension": { "type": "string" },
                     "range": range_schema(),
                     "filters": { "type": "array", "items": { "type": "object" } },
+                    "filter_expr": { "type": "object" },
                     "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 20 }
                 }
             }),
@@ -114,6 +117,7 @@ fn read_tools() -> Vec<Value> {
                     "previous": { "type": "object" },
                     "dimension": { "type": "string" },
                     "filters": { "type": "array", "items": { "type": "object" } },
+                    "filter_expr": { "type": "object" },
                     "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 20 }
                 }
             }),
@@ -131,6 +135,7 @@ fn read_tools() -> Vec<Value> {
                     "metrics": { "type": "array", "items": { "type": "string" } },
                     "group_by": { "type": "array", "items": { "type": "string" } },
                     "filters": { "type": "array", "items": { "type": "object" } },
+                    "filter_expr": { "type": "object" },
                     "compare_previous": { "type": "boolean" },
                     "sort": { "type": "object" },
                     "limit": { "type": "integer" },

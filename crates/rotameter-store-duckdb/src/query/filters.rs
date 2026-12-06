@@ -1,124 +1,35 @@
 #![forbid(unsafe_code)]
-//! Direct column bindings and parameterized `DuckDB` predicate planning for `QueryFilter`.
+//! Parameterized `DuckDB` recursive AST predicate planning for [`FilterExpr`].
 
 use duckdb::types::Value;
 use rotameter_core::error::CoreError;
-use rotameter_core::query::{Dimension, FilterOp, FilterValue, QueryFilter};
+use rotameter_core::query::{
+    Dimension, FilterExpr, FilterOp, FilterValue, QueryFilter, compile_bounded_regex,
+};
 
-pub(crate) struct DuckDimBinding {
-    pub(crate) key: &'static str,
-    pub(crate) expr: &'static str,
-    pub(crate) needs_events: bool,
-}
-
-pub(crate) const fn dim_binding(dim: Dimension) -> DuckDimBinding {
-    match dim {
-        Dimension::Path => DuckDimBinding {
-            key: "path",
-            expr: "e.path",
-            needs_events: true,
-        },
-        Dimension::EntryPage => DuckDimBinding {
-            key: "entry_page",
-            expr: "s.entry_path",
-            needs_events: false,
-        },
-        Dimension::ExitPage => DuckDimBinding {
-            key: "exit_page",
-            expr: "s.exit_path",
-            needs_events: false,
-        },
-        Dimension::Source => DuckDimBinding {
-            key: "source",
-            expr: "s.ref_host",
-            needs_events: false,
-        },
-        Dimension::Referrer => DuckDimBinding {
-            key: "referrer",
-            expr: "s.ref_host",
-            needs_events: false,
-        },
-        Dimension::Channel => DuckDimBinding {
-            key: "channel",
-            expr: "s.channel",
-            needs_events: false,
-        },
-        Dimension::Country => DuckDimBinding {
-            key: "country",
-            expr: "s.country",
-            needs_events: false,
-        },
-        Dimension::Region => DuckDimBinding {
-            key: "region",
-            expr: "s.region",
-            needs_events: false,
-        },
-        Dimension::Browser => DuckDimBinding {
-            key: "browser",
-            expr: "s.browser",
-            needs_events: false,
-        },
-        Dimension::Os => DuckDimBinding {
-            key: "os",
-            expr: "s.os",
-            needs_events: false,
-        },
-        Dimension::Device => DuckDimBinding {
-            key: "device",
-            expr: "CASE s.device_type WHEN 1 THEN 'desktop' WHEN 2 THEN 'mobile' WHEN 3 THEN 'tablet' ELSE 'unknown' END",
-            needs_events: false,
-        },
-        Dimension::Viewport => DuckDimBinding {
-            key: "viewport",
-            expr: "CASE s.viewport_class WHEN 1 THEN 'xs' WHEN 2 THEN 'sm' WHEN 3 THEN 'md' WHEN 4 THEN 'lg' WHEN 5 THEN 'xl' ELSE 'unknown' END",
-            needs_events: false,
-        },
-        Dimension::EventName => DuckDimBinding {
-            key: "event_name",
-            expr: "e.event_kind",
-            needs_events: true,
-        },
-        Dimension::UtmSource => DuckDimBinding {
-            key: "utm_source",
-            expr: "COALESCE(s.utm_source, '')",
-            needs_events: false,
-        },
-        Dimension::UtmMedium => DuckDimBinding {
-            key: "utm_medium",
-            expr: "COALESCE(s.utm_medium, '')",
-            needs_events: false,
-        },
-        Dimension::UtmCampaign => DuckDimBinding {
-            key: "utm_campaign",
-            expr: "COALESCE(s.utm_campaign, '')",
-            needs_events: false,
-        },
-    }
-}
+use crate::query::dim_map::dim_binding;
 
 pub(crate) struct DuckFilterPlan {
-    clauses: Vec<String>,
+    clause: Option<String>,
     pub(crate) needs_events: bool,
 }
 
 impl DuckFilterPlan {
     pub(crate) fn where_sql(&self) -> String {
-        let mut out = String::new();
-        for clause in &self.clauses {
-            out.push_str(" AND ");
-            out.push_str(clause);
+        match &self.clause {
+            Some(c) => format!(" AND {c}"),
+            None => String::new(),
         }
-        out
     }
 }
 
 pub(crate) fn build_filter_plan(
-    filters: &[QueryFilter],
+    filter: Option<&FilterExpr>,
     group_by: &[Dimension],
     params: &mut Vec<Value>,
 ) -> Result<DuckFilterPlan, CoreError> {
     let mut plan = DuckFilterPlan {
-        clauses: Vec::new(),
+        clause: None,
         needs_events: false,
     };
     for &dim in group_by {
@@ -126,35 +37,66 @@ pub(crate) fn build_filter_plan(
             plan.needs_events = true;
         }
     }
-    for filter in filters {
-        let binding = dim_binding(filter.dimension);
-        if binding.needs_events {
-            plan.needs_events = true;
-        }
-        plan.clauses.push(build_predicate(
-            binding.expr,
-            filter.op,
-            &filter.value,
-            params,
-        )?);
+    if let Some(expr) = filter {
+        expr.validate()?;
+        plan.clause = Some(compile_expr(&mut plan, expr, params)?);
     }
     Ok(plan)
 }
 
-fn build_predicate(
-    expr: &str,
-    op: FilterOp,
-    value: &FilterValue,
+fn compile_expr(
+    plan: &mut DuckFilterPlan,
+    expr: &FilterExpr,
     params: &mut Vec<Value>,
 ) -> Result<String, CoreError> {
-    match (op, value) {
+    match expr {
+        FilterExpr::And { and } => compile_group(plan, "AND", and, params),
+        FilterExpr::Or { or } => compile_group(plan, "OR", or, params),
+        FilterExpr::Not { not } => {
+            let inner = compile_expr(plan, not, params)?;
+            Ok(format!("(NOT {inner})"))
+        }
+        FilterExpr::Leaf(leaf) => compile_leaf(plan, leaf, params),
+    }
+}
+
+fn compile_group(
+    plan: &mut DuckFilterPlan,
+    op: &str,
+    items: &[FilterExpr],
+    params: &mut Vec<Value>,
+) -> Result<String, CoreError> {
+    if items.is_empty() {
+        return Err(CoreError::InvalidQuery(format!(
+            "`{}` filter group cannot be empty",
+            op.to_ascii_lowercase()
+        )));
+    }
+    let mut parts = Vec::with_capacity(items.len());
+    for item in items {
+        parts.push(compile_expr(plan, item, params)?);
+    }
+    Ok(format!("({})", parts.join(&format!(" {op} "))))
+}
+
+fn compile_leaf(
+    plan: &mut DuckFilterPlan,
+    filter: &QueryFilter,
+    params: &mut Vec<Value>,
+) -> Result<String, CoreError> {
+    let binding = dim_binding(filter.dimension);
+    if binding.needs_events {
+        plan.needs_events = true;
+    }
+    let expr = binding.expr;
+    match (filter.op, &filter.value) {
         (FilterOp::Eq, FilterValue::Scalar(s)) => {
             params.push(Value::Text(s.clone()));
-            Ok(format!("{expr} = ?{}", params.len()))
+            Ok(format!("({expr} = ?{})", params.len()))
         }
         (FilterOp::Neq, FilterValue::Scalar(s)) => {
             params.push(Value::Text(s.clone()));
-            Ok(format!("{expr} != ?{}", params.len()))
+            Ok(format!("({expr} != ?{})", params.len()))
         }
         (FilterOp::In, FilterValue::List(items)) if !items.is_empty() => {
             let mut placeholders = Vec::with_capacity(items.len());
@@ -162,15 +104,20 @@ fn build_predicate(
                 params.push(Value::Text(item.clone()));
                 placeholders.push(format!("?{}", params.len()));
             }
-            Ok(format!("{expr} IN ({})", placeholders.join(", ")))
+            Ok(format!("({expr} IN ({}))", placeholders.join(", ")))
         }
         (FilterOp::Contains, FilterValue::Scalar(s)) => {
             params.push(Value::Text(format!("%{}%", escape_like(s))));
-            Ok(format!("{expr} LIKE ?{} ESCAPE '\\'", params.len()))
+            Ok(format!("({expr} LIKE ?{} ESCAPE '\\')", params.len()))
         }
         (FilterOp::Prefix, FilterValue::Scalar(s)) => {
             params.push(Value::Text(format!("{}%", escape_like(s))));
-            Ok(format!("{expr} LIKE ?{} ESCAPE '\\'", params.len()))
+            Ok(format!("({expr} LIKE ?{} ESCAPE '\\')", params.len()))
+        }
+        (FilterOp::Regex, FilterValue::Scalar(s)) => {
+            compile_bounded_regex(s)?;
+            params.push(Value::Text(s.clone()));
+            Ok(format!("regexp_matches({expr}, ?{})", params.len()))
         }
         _ => Err(CoreError::InvalidQuery(
             "filter operator does not match operand value".to_string(),

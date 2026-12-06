@@ -153,6 +153,7 @@ fn duckdb_export_analytics_dir_roundtrips_into_fresh_store() {
         metrics: vec![Metric::Visitors, Metric::Pageviews, Metric::Visits],
         group_by: vec![Dimension::Path],
         filters: vec![],
+        filter_expr: None,
         compare_previous: false,
         sort: None,
         limit: 50,

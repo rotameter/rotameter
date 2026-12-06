@@ -148,6 +148,7 @@ fn query_events(
             metrics: vec![Metric::Visitors, Metric::Pageviews],
             group_by,
             filters: Vec::new(),
+            filter_expr: None,
             compare_previous: false,
             sort: None,
             limit: 20,

@@ -18,8 +18,8 @@ pub use query::{QueryRequest, QueryResponse, QueryWindow, TimeseriesRow, WireTim
 pub use realtime::{RealtimePulsePoint, RealtimeResponse};
 pub use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
 pub use rotameter_core::query::{
-    Dimension, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat, QuerySort,
-    RangePreset, SortDir,
+    Dimension, FilterExpr, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat,
+    QuerySort, RangePreset, SortDir,
 };
 pub use rotameter_core::storage::{BreakdownRow, KpiSummary, QueryMeta, RealtimePage};
 pub use rotameter_core::types::{KeyScope, SaltRotation};

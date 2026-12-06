@@ -15,6 +15,7 @@ use crate::config::{
 };
 use crate::intern::DimInterner;
 use crate::migrations::{current_schema_version, run_migrations};
+use crate::regex_fn::register_regexp;
 
 pub(crate) struct WriterState {
     pub(crate) conn: Connection,
@@ -49,6 +50,7 @@ impl SqliteStore {
 
         let mut writer_conn = Connection::open(db_path).map_err(map_sql_err)?;
         apply_writer_pragmas(&writer_conn, config, true)?;
+        register_regexp(&writer_conn)?;
         run_migrations(&mut writer_conn, now_ms)?;
 
         let reader_count = config.reader_pool_size.max(1);
@@ -57,6 +59,7 @@ impl SqliteStore {
         for _ in 0..reader_count {
             let reader = Connection::open_with_flags(db_path, read_flags).map_err(map_sql_err)?;
             apply_reader_pragmas(&reader, config)?;
+            register_regexp(&reader)?;
             readers.push(Mutex::new(reader));
         }
 
@@ -78,6 +81,7 @@ impl SqliteStore {
     pub fn open_in_memory(config: SqliteConfig, now_ms: i64) -> Result<Self, CoreError> {
         let mut writer_conn = Connection::open_in_memory().map_err(map_sql_err)?;
         apply_writer_pragmas(&writer_conn, config, false)?;
+        register_regexp(&writer_conn)?;
         run_migrations(&mut writer_conn, now_ms)?;
 
         Ok(Self {

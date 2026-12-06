@@ -120,6 +120,7 @@ fn cardinality_bomb_100k_paths_caps_at_10k_and_collapses_to_other() {
                 metrics: vec![Metric::Pageviews],
                 group_by: vec![Dimension::Path],
                 filters: Vec::new(),
+                filter_expr: None,
                 compare_previous: false,
                 sort: None,
                 limit: 5,

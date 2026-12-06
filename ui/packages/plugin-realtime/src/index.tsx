@@ -4,16 +4,16 @@ import {
   ChartHost,
   useApiClient,
   useDashboardQuery,
-  useUpdateQuery,
+  useFilterActions,
   type PluginManifest,
 } from "@rotameter/plugin-sdk";
-import { Button, InstrumentFrame } from "@rotameter/ui";
+import { Button, EmptyState, InstrumentFrame, SkeletonCard } from "@rotameter/ui";
 import { PulseChart } from "./PulseChart";
 
 function RealtimePluginView() {
   const api = useApiClient();
   const q = useDashboardQuery();
-  const updateQuery = useUpdateQuery();
+  const { toggleFilter } = useFilterActions();
   const [paused, setPaused] = useState(false);
 
   const { data, isPending, error, dataUpdatedAt } = useQuery({
@@ -43,7 +43,10 @@ function RealtimePluginView() {
         }
       >
         {isPending ? (
-          <p className="text-(--fg-muted)">Polling realtime telemetry…</p>
+          <div className="flex flex-col gap-3">
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
         ) : error ? (
           <p className="text-(--signal-crit)">{error.message}</p>
         ) : (
@@ -90,9 +93,12 @@ function RealtimePluginView() {
                 <span className="rm-tabular">Visitors</span>
               </div>
               {data.active_pages.length === 0 ? (
-                <p className="px-2.5 py-4 text-center text-(length:--text-sm) text-(--fg-muted)">
-                  No active pages in trailing 5 minutes.
-                </p>
+                <EmptyState
+                  icon="rm-stream"
+                  title="No active visitors in the last 5 minutes"
+                  description="Live page hits will populate here as soon as visitors browse your site."
+                  className="border-0"
+                />
               ) : (
                 <ul className="divide-y divide-(--border-hairline)">
                   {data.active_pages.map((page) => {
@@ -102,14 +108,7 @@ function RealtimePluginView() {
                       <li key={page.path}>
                         <button
                           type="button"
-                          onClick={() =>
-                            updateQuery(
-                              {
-                                filters: [{ dimension: "path", op: "eq", value: page.path }],
-                              },
-                              { mode: "push" },
-                            )
-                          }
+                          onClick={() => toggleFilter("path", page.path)}
                           className="relative w-full h-(--density-table-row-h) px-2.5 flex items-center justify-between text-left hover:bg-(--bg-elevated) cursor-pointer"
                         >
                           <span

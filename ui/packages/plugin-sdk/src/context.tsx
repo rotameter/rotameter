@@ -20,6 +20,7 @@ export interface DashboardContextValue {
   auth: AuthMeResponse;
   query: DashboardQueryState;
   updateQuery: (patch: Partial<DashboardQueryState>, options?: UpdateQueryOptions) => void;
+  navigatePlugin?: (path: string) => void;
   telemetryMeta: QueryMeta | null;
   setTelemetryMeta: (meta: QueryMeta | null) => void;
 }
@@ -72,6 +73,11 @@ export function useTelemetryMeta(): QueryMeta | null {
 
 export function useSetTelemetryMeta(): (meta: QueryMeta | null) => void {
   return useRequiredContext().setTelemetryMeta;
+}
+
+export function useNavigatePlugin(): (path: string) => void {
+  const ctx = useRequiredContext();
+  return ctx.navigatePlugin ?? (() => {});
 }
 
 export function useFilterActions() {

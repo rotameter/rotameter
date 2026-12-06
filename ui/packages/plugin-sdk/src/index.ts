@@ -21,6 +21,7 @@ export {
   useCapabilities,
   useDashboardQuery,
   useFilterActions,
+  useNavigatePlugin,
   useSetTelemetryMeta,
   useTelemetryMeta,
   useUpdateQuery,
@@ -28,6 +29,7 @@ export {
   type DashboardProviderProps,
   type UpdateQueryOptions,
 } from "./context";
+export { SummaryKpiStrip, type SummaryKpiStripProps } from "./reports/SummaryKpiStrip";
 export {
   countFilterNodes,
   decodeFilterExprParam,

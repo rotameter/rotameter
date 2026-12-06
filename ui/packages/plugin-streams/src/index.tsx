@@ -8,7 +8,15 @@ import {
   type FlowDirection,
   type PluginManifest,
 } from "@rotameter/plugin-sdk";
-import { Button, Input, InstrumentFrame, Select, Tabs } from "@rotameter/ui";
+import {
+  Button,
+  EmptyState,
+  Input,
+  InstrumentFrame,
+  Select,
+  SkeletonTable,
+  Tabs,
+} from "@rotameter/ui";
 import { LiveStreamPanel } from "./LiveStreamPanel";
 import { SankeyFlowChart } from "./SankeyFlowChart";
 
@@ -92,9 +100,15 @@ function StreamsPluginView() {
       </div>
 
       {isPending ? (
-        <p className="text-(--fg-muted)">Evaluating user flow transitions…</p>
+        <SkeletonTable rows={5} />
       ) : error ? (
         <p className="text-(--signal-crit)">{error.message}</p>
+      ) : data.links.length === 0 ? (
+        <EmptyState
+          icon="rm-segments"
+          title="No user transitions in this range"
+          description="Sankey page-transition flows appear once visitors navigate across pages."
+        />
       ) : (
         <ChartHost
           vizType="flows"

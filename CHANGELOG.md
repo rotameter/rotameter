@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Refactored `@rotameter/plugin-breakdowns`, `@rotameter/plugin-realtime`, and `@rotameter/plugin-streams` into contextual industry-standard Reports (`Acquisition`, `Engagement` with User Flows, `Audience` with Geo Choropleth & Tech, and `Live` Realtime + SSE Stream) backed by a shared `SummaryKpiStrip` in `@rotameter/plugin-sdk`, `useBreakdownQuery`, hairline skeleton loaders, and actionable empty states (`RM-68`).
 - Added Visual Boolean Filter AST builder (`FilterAstBuilder` with single-rule, nested `AND`/`OR`/`NOT` group, and raw expression modes), `useFilterActions` hook, bidirectional `fx` URL AST state sync, and `filter_expr` forwarding across all analytics plugins (`RM-67`).
 - Overhauled the Web UI shell around the Hybrid Lifecycle + Dashboards IA (`Overview`, `Dashboards`, `Reports/{Acquisition,Engagement,Conversions,Audience}` with a reserved `Retention` slot, `Live/{Realtime,Stream}`, `System/{Admin,Cluster}`, and legacy route redirects), adding a two-tier header with filter pill strip, collapsible icon-rail sidebar with saved-dashboard quick-list, custom `from`/`to` date range picker, `Cmd+K` Command Palette, and composable `@rotameter/ui` skeleton/empty-state/chip primitives (`RM-66`).
 - Added persistent site-scoped saved conversion funnels CRUD (`FunnelId` `fun_...`, `0007_saved_funnels.sql`, `ControlPlaneStore` methods, `/v1/sites/{site}/saved-funnels*`, async/blocking `rotameter-client` APIs, and sample funnels in `rotameter seed`) (`RM-65`).

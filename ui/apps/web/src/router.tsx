@@ -279,6 +279,7 @@ function RootShell() {
         auth,
         query: queryState,
         updateQuery,
+        navigatePlugin: (p: string) => navigatePlugin(p),
         telemetryMeta,
         setTelemetryMeta,
       }}

@@ -11,6 +11,7 @@
   "dependencies": {
     "@rotameter/plugin-admin": "workspace:*",
     "@rotameter/plugin-breakdowns": "workspace:*",
+    "@rotameter/plugin-builder": "workspace:*",
     "@rotameter/plugin-cluster": "workspace:*",
     "@rotameter/plugin-funnels": "workspace:*",
     "@rotameter/plugin-overview": "workspace:*",

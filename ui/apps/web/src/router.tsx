@@ -53,6 +53,7 @@ function resolveActiveRouteId(pathname: string): string {
   if (pathname.endsWith("/funnels")) return "funnels";
   if (pathname.endsWith("/realtime")) return "realtime";
   if (pathname.endsWith("/streams")) return "streams";
+  if (pathname.endsWith("/builder")) return "builder";
   return "overview";
 }
 
@@ -318,6 +319,12 @@ const routeTree = rootRoute.addChildren([
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/sites/$siteId/streams",
+    validateSearch: validateDashboardSearch,
+    component: emptyOutlet,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/sites/$siteId/builder",
     validateSearch: validateDashboardSearch,
     component: emptyOutlet,
   }),

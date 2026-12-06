@@ -20,6 +20,7 @@ const NAV_ICON_BY_ID: Record<string, BrandIconName> = {
   funnels: "rm-threshold",
   realtime: "rm-stream",
   streams: "rm-stream",
+  builder: "rm-segments",
   admin: "rm-control",
   cluster: "rm-equilibrium",
 };

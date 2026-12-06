@@ -6,6 +6,8 @@ import type {
   CapabilitiesResponse,
   CreatedApiKey,
   CreateKeyRequest,
+  DashboardCreateRequest,
+  DashboardUpdateRequest,
   FlowRequest,
   FlowResponse,
   FunnelRequest,
@@ -14,6 +16,7 @@ import type {
   QueryRequest,
   QueryResponse,
   RealtimeResponse,
+  SavedDashboardResponse,
   SiteResponse,
   SiteUpsertRequest,
 } from "./types";
@@ -254,5 +257,58 @@ export class RotameterApiClient {
   streamUrl(site: string, backfill = 25): string {
     const clamped = Math.max(0, Math.min(50, Math.floor(backfill)));
     return `${this.stream_base_url}/v1/sites/${encodeURIComponent(site)}/stream?backfill=${clamped}`;
+  }
+
+  listDashboards(
+    site: string,
+    signal?: AbortSignal,
+  ): Promise<{ dashboards: SavedDashboardResponse[] }> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/dashboards`, { signal });
+  }
+
+  getDashboard(
+    site: string,
+    dashboardId: string,
+    signal?: AbortSignal,
+  ): Promise<SavedDashboardResponse> {
+    return this.requestJson(
+      `/v1/sites/${encodeURIComponent(site)}/dashboards/${encodeURIComponent(dashboardId)}`,
+      { signal },
+    );
+  }
+
+  createDashboard(
+    site: string,
+    req: DashboardCreateRequest,
+    signal?: AbortSignal,
+  ): Promise<SavedDashboardResponse> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/dashboards`, {
+      method: "POST",
+      body: JSON.stringify(req),
+      signal,
+    });
+  }
+
+  updateDashboard(
+    site: string,
+    dashboardId: string,
+    req: DashboardUpdateRequest,
+    signal?: AbortSignal,
+  ): Promise<SavedDashboardResponse> {
+    return this.requestJson(
+      `/v1/sites/${encodeURIComponent(site)}/dashboards/${encodeURIComponent(dashboardId)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(req),
+        signal,
+      },
+    );
+  }
+
+  async deleteDashboard(site: string, dashboardId: string, signal?: AbortSignal): Promise<void> {
+    await this.fetchChecked(
+      `/v1/sites/${encodeURIComponent(site)}/dashboards/${encodeURIComponent(dashboardId)}`,
+      { method: "DELETE", signal },
+    );
   }
 }

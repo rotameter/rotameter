@@ -249,6 +249,53 @@ export interface LiveStreamEvent {
   props: Record<string, string>;
 }
 
+export type DashboardWidgetType =
+  | "timeseries"
+  | "breakdown"
+  | "geo_choropleth"
+  | "funnel"
+  | "flows";
+
+export interface DashboardWidgetSpec {
+  id: string;
+  title: string;
+  viz_type: DashboardWidgetType;
+  metric?: "visitors" | "pageviews" | "visits";
+  dimension?: string;
+  steps?: FunnelStep[];
+  direction?: FlowDirection;
+  limit?: number;
+}
+
+export interface DashboardSpec {
+  version: 1;
+  default_range?: RangePreset;
+  default_interval?: Granularity;
+  widgets: DashboardWidgetSpec[];
+}
+
+export interface SavedDashboardResponse {
+  dashboard_id: string;
+  site_id: string;
+  name: string;
+  description: string;
+  spec_json: DashboardSpec | Record<string, unknown>;
+  created_at_ms: number;
+  updated_at_ms: number;
+}
+
+export interface DashboardCreateRequest {
+  name: string;
+  description?: string;
+  spec_json: DashboardSpec | Record<string, unknown>;
+}
+
+export interface DashboardUpdateRequest {
+  name?: string;
+  description?: string;
+  spec_json?: DashboardSpec | Record<string, unknown>;
+}
+
 export type RangePreset = "24h" | "7d" | "30d" | "12m" | "all";
 export type Granularity = "hour" | "day" | "month";
 

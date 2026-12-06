@@ -1,12 +1,15 @@
 #![forbid(unsafe_code)]
 //! Shared `SqliteStore`-backed [`ServerStores`] fixture and HTTP test client helpers.
 
+mod http;
+
 use std::sync::Arc;
 
-use axum::Router;
-use axum::body::Body;
-use axum::http::{Method, Request, StatusCode, header};
-use http_body_util::BodyExt;
+#[allow(unused_imports)]
+pub(crate) use http::{as_json, in_memory_app, request};
+use rotameter_core::analytics::{
+    AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
+};
 use rotameter_core::error::CoreError;
 use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{SaltBytes, SaltWindow, VisitorId};
@@ -17,10 +20,7 @@ use rotameter_core::storage::{
     QueryResult, RealtimeSnapshot, StorageCapabilities, WriteBatch,
 };
 use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, Site};
-use rotameter_server::{AppState, ServerConfig, ServerStores, build_router};
-use rotameter_store_sqlite::{SqliteConfig, SqliteStore};
-use serde_json::Value;
-use tower::ServiceExt;
+use rotameter_store_sqlite::SqliteStore;
 
 pub(crate) struct TestStore(pub(crate) Arc<SqliteStore>);
 
@@ -153,6 +153,41 @@ impl AnalyticsQueryStore for TestStore {
         let q = q.clone();
         Box::pin(run_blocking(move || s.query_sync(&site, &q, n)))
     }
+    fn query_funnel<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FunnelSpec,
+        n: i64,
+    ) -> BoxFuture<'a, Result<FunnelResult, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let site = site.clone();
+        let spec = spec.clone();
+        Box::pin(run_blocking(move || s.query_funnel_sync(&site, &spec, n)))
+    }
+    fn query_flows<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FlowSpec,
+        n: i64,
+    ) -> BoxFuture<'a, Result<FlowResult, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let site = site.clone();
+        let spec = spec.clone();
+        Box::pin(run_blocking(move || s.query_flows_sync(&site, &spec, n)))
+    }
+    fn query_attribution<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a AttributionSpec,
+        n: i64,
+    ) -> BoxFuture<'a, Result<AttributionResult, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let site = site.clone();
+        let spec = spec.clone();
+        Box::pin(run_blocking(move || {
+            s.query_attribution_sync(&site, &spec, n)
+        }))
+    }
     fn realtime<'a>(
         &'a self,
         site: &'a Site,
@@ -176,62 +211,4 @@ impl AnalyticsDataPlane for TestStore {
         let s = Arc::clone(&self.0);
         Box::pin(run_blocking(move || s.checkpoint_truncate()))
     }
-}
-
-#[allow(dead_code)]
-pub(crate) async fn in_memory_app(bootstrap_admin_key: &str) -> (AppState, Router) {
-    let Ok(sqlite) = SqliteStore::open_in_memory(SqliteConfig::default(), 1_700_000_000_000) else {
-        std::process::abort()
-    };
-    let store = TestStore::new(sqlite);
-    let Ok(state) = AppState::new(
-        ServerStores::unified(store),
-        &ServerConfig {
-            bootstrap_admin_key: Some(bootstrap_admin_key.to_string()),
-            ..ServerConfig::default()
-        },
-    )
-    .await
-    else {
-        std::process::abort()
-    };
-    let app = build_router(state.clone());
-    (state, app)
-}
-
-#[allow(dead_code)]
-pub(crate) async fn request(
-    app: &Router,
-    method: Method,
-    uri: &str,
-    tok: Option<&str>,
-    extra: &[(&str, &str)],
-    body: Option<&Value>,
-) -> (StatusCode, Vec<u8>) {
-    let mut b = Request::builder().method(method).uri(uri);
-    if let Some(t) = tok {
-        b = b.header(header::AUTHORIZATION, format!("Bearer {t}"));
-    }
-    for (k, v) in extra {
-        b = b.header(*k, *v);
-    }
-    let built = match body {
-        Some(j) => b
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(j.to_string())),
-        None => b.body(Body::empty()),
-    };
-    let Ok(req) = built else {
-        std::process::abort()
-    };
-    let Ok(resp) = app.clone().oneshot(req).await;
-    let status = resp.status();
-    let Ok(bytes) = resp.into_body().collect().await else {
-        std::process::abort()
-    };
-    (status, bytes.to_bytes().to_vec())
-}
-
-pub(crate) fn as_json(bytes: &[u8]) -> Value {
-    serde_json::from_slice(bytes).unwrap_or(Value::Null)
 }

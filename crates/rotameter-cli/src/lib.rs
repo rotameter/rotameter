@@ -61,6 +61,8 @@ mod serve_parse;
 mod serve_resolve;
 #[cfg(all(feature = "server", feature = "sqlite"))]
 pub mod serve_store;
+#[cfg(all(feature = "server", feature = "sqlite"))]
+mod serve_store_data;
 pub mod storage_dsn;
 
 use std::ffi::OsString;

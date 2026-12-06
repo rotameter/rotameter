@@ -2,6 +2,7 @@
 //! Blocking typed HTTP client for CLI and synchronous callers (`feature = "blocking"`).
 
 mod admin;
+mod analytics;
 
 use std::fmt;
 

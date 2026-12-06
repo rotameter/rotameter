@@ -9,6 +9,9 @@ pub mod models;
 use std::future::Future;
 use std::pin::Pin;
 
+use crate::analytics::{
+    AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
+};
 use crate::error::CoreError;
 use crate::id::{KeyId, OrgId, SiteId, SiteRef};
 use crate::privacy::{SaltBytes, SaltWindow, VisitorId};
@@ -122,6 +125,30 @@ pub trait AnalyticsQueryStore: Send + Sync {
         spec: &'a QuerySpec,
         now_ms: i64,
     ) -> BoxFuture<'a, Result<QueryResult, CoreError>>;
+
+    /// Evaluates a multi-step conversion funnel across ordered or unordered events.
+    fn query_funnel<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FunnelSpec,
+        now_ms: i64,
+    ) -> BoxFuture<'a, Result<FunnelResult, CoreError>>;
+
+    /// Evaluates forward or backward page-transition user flows.
+    fn query_flows<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FlowSpec,
+        now_ms: i64,
+    ) -> BoxFuture<'a, Result<FlowResult, CoreError>>;
+
+    /// Evaluates goal conversions, revenue, and first-touch/last-touch attribution.
+    fn query_attribution<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a AttributionSpec,
+        now_ms: i64,
+    ) -> BoxFuture<'a, Result<AttributionResult, CoreError>>;
 
     /// Reads the trailing 5-minute active snapshot and 30-minute pulse for `site`.
     fn realtime<'a>(

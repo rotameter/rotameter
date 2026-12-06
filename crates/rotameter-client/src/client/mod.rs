@@ -2,6 +2,7 @@
 //! Asynchronous typed HTTP client for the Rotameter `/v1/*` API.
 
 mod admin;
+mod analytics;
 
 use std::fmt;
 

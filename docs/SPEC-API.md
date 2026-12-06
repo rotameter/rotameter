@@ -228,3 +228,11 @@ See [`SPEC-UI.md`](./SPEC-UI.md) and [`ADR-0009`](./decisions/0009-web-ui-archit
 - **`GET /v1/sites/{site}/policy`:** Cacheable read-only manifest (`ETag` + `If-None-Match` `304`, `Cache-Control: public|private, max-age=60, stale-while-revalidate=300`) returning non-sensitive privacy and feature flags (`site_id`, `slug`, `cookieless`, `stores_raw_ip`, `respect_gpc`, `respect_dnt`, `salt_rotation`, `raw_retention_days`, `features: { heatmaps, replay }`).
 - **Anti-enumeration auth:** Requires `rm_ing_`, `rm_rd_`, `rm_adm_`, or an operator session by default (`401` for both unknown slugs and private sites when unauthenticated); setting `expose_public_policy: true` permits unauthenticated CDN/static-site reads.
 - **`integrations/astro-cloudflare`:** `fetchSitePolicy(env, opts)` and `handleSitePolicyProxy(request, env, opts)` sync frontend transparency pages with Admin settings without redeploying.
+
+---
+
+## 9. Product Analytics Endpoints (`0.4.0`, `RM-56`, Requires `rm_rd_` or `rm_adm_`)
+
+- **`POST /v1/sites/{site}/funnels`:** Evaluates `2..=12` conversion steps (`order`: `"ordered" | "unordered"`, `scope`: `"session" | "visitor"`, optional `window_secs`, `filters` / `filter_expr`) returning per-step `entered`, `conversion_rate`, `step_conversion_rate`, `drop_off`, `drop_off_rate`, and `median_time_from_prev_ms`.
+- **`POST /v1/sites/{site}/flows`:** Evaluates page-transition DAGs (`direction`: `"forward" | "backward"`, optional `anchor_path`, `max_steps` `2..=6`, `top_nodes_per_step` `1..=20`) returning `nodes` (`id`, `step`, `label`, `sessions`) and `links` (`source`, `target`, `step`, `sessions`, `pct_of_source`).
+- **`POST /v1/sites/{site}/attribution`:** Attributes `goal_event` conversions and optional numeric `revenue_prop` across session dimensions (`channel`, `source`, `referrer`, `utm_*`, `entry_page`, `country`) using `first_touch` or `last_touch` within the active salt window.

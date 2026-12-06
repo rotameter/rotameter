@@ -14,7 +14,7 @@ pub use fields::{Dimension, Metric};
 pub use filter::{FilterOp, FilterValue, QueryFilter, QueryFormat, QuerySort, SortDir};
 pub use filter_ast::{
     FilterExpr, MAX_FILTER_AST_DEPTH, MAX_FILTER_AST_NODES, MAX_REGEX_PATTERN_BYTES,
-    compile_bounded_regex, validate_leaf_filter,
+    combine_filters, compile_bounded_regex, validate_filters, validate_leaf_filter,
 };
 
 /// Hard upper bound on query rows returned by a single `v1.0` breakdown request.
@@ -135,29 +135,11 @@ impl QuerySpec {
                 "`limit` must be within 1..={MAX_QUERY_LIMIT}"
             )));
         }
-        for filter in &self.filters {
-            validate_leaf_filter(filter)?;
-        }
-        if let Some(expr) = &self.filter_expr {
-            expr.validate()?;
-        }
-        Ok(())
+        validate_filters(&self.filters, self.filter_expr.as_ref())
     }
 
     /// Combines flat `filters` and optional `filter_expr` into a single [`FilterExpr`].
     pub fn effective_filter(&self) -> Option<FilterExpr> {
-        if self.filters.is_empty() {
-            return self.filter_expr.clone();
-        }
-        let mut nodes: Vec<FilterExpr> =
-            self.filters.iter().cloned().map(FilterExpr::Leaf).collect();
-        if let Some(expr) = &self.filter_expr {
-            nodes.push(expr.clone());
-        }
-        if nodes.len() == 1 {
-            nodes.into_iter().next()
-        } else {
-            Some(FilterExpr::And { and: nodes })
-        }
+        combine_filters(&self.filters, self.filter_expr.as_ref())
     }
 }

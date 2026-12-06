@@ -84,8 +84,8 @@ impl WireQueryRequest {
 
 #[derive(Serialize)]
 pub(crate) struct WireWindow {
-    from: String,
-    to: String,
+    pub(crate) from: String,
+    pub(crate) to: String,
 }
 
 #[derive(Serialize)]

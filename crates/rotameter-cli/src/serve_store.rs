@@ -8,11 +8,9 @@ use std::sync::Arc;
 use rotameter_core::error::CoreError;
 use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{SaltBytes, SaltWindow, VisitorId};
-use rotameter_core::query::QuerySpec;
 use rotameter_core::session::SessionSnapshot;
 use rotameter_core::storage::{
-    AnalyticsDataPlane, AnalyticsQueryStore, BoxFuture, ControlPlaneStore, EventIngestStore,
-    QueryResult, RealtimeSnapshot, StorageCapabilities, WriteBatch,
+    BoxFuture, ControlPlaneStore, EventIngestStore, StorageCapabilities, WriteBatch,
 };
 use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, Site};
 use rotameter_store_sqlite::{SqliteConfig, SqliteStore};
@@ -52,9 +50,13 @@ impl SqliteServerStore {
     pub fn inner(&self) -> Arc<SqliteStore> {
         Arc::clone(&self.0)
     }
+
+    pub(crate) fn inner_ref(&self) -> &Arc<SqliteStore> {
+        &self.0
+    }
 }
 
-async fn run_blocking<T, F>(f: F) -> Result<T, CoreError>
+pub(crate) async fn run_blocking<T, F>(f: F) -> Result<T, CoreError>
 where
     T: Send + 'static,
     F: FnOnce() -> Result<T, CoreError> + Send + 'static,
@@ -187,51 +189,5 @@ impl EventIngestStore for SqliteServerStore {
         let s = Arc::clone(&self.0);
         let batch = batch.clone();
         Box::pin(run_blocking(move || s.write_batch_sync(&batch)))
-    }
-}
-
-impl AnalyticsQueryStore for SqliteServerStore {
-    fn query<'a>(
-        &'a self,
-        site: &'a Site,
-        spec: &'a QuerySpec,
-        now_ms: i64,
-    ) -> BoxFuture<'a, Result<QueryResult, CoreError>> {
-        let s = Arc::clone(&self.0);
-        let site = site.clone();
-        let spec = spec.clone();
-        Box::pin(run_blocking(move || s.query_sync(&site, &spec, now_ms)))
-    }
-
-    fn realtime<'a>(
-        &'a self,
-        site: &'a Site,
-        now_ms: i64,
-    ) -> BoxFuture<'a, Result<RealtimeSnapshot, CoreError>> {
-        let s = Arc::clone(&self.0);
-        let site = site.clone();
-        Box::pin(run_blocking(move || s.realtime_sync(&site, now_ms)))
-    }
-
-    fn purge_before(
-        &self,
-        site_id: SiteId,
-        before_ms: i64,
-    ) -> BoxFuture<'_, Result<u64, CoreError>> {
-        let s = Arc::clone(&self.0);
-        Box::pin(run_blocking(move || {
-            s.purge_before_sync(site_id, before_ms)
-        }))
-    }
-}
-
-impl AnalyticsDataPlane for SqliteServerStore {
-    fn data_plane_capabilities(&self) -> StorageCapabilities {
-        self.0.capabilities_sync()
-    }
-
-    fn flush_shutdown(&self) -> BoxFuture<'_, Result<(), CoreError>> {
-        let s = Arc::clone(&self.0);
-        Box::pin(run_blocking(move || s.checkpoint_truncate()))
     }
 }

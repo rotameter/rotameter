@@ -5,6 +5,8 @@ pub(crate) mod admin_backup;
 pub(crate) mod admin_keys;
 pub(crate) mod admin_sites;
 pub(crate) mod admin_wire;
+pub(crate) mod analytics;
+pub(crate) mod analytics_wire;
 pub(crate) mod auth;
 pub(crate) mod auth_oidc;
 pub(crate) mod batch_wire;
@@ -60,6 +62,12 @@ pub fn build_router(state: AppState) -> Router {
             .route("/v1/auth/oidc/callback", get(auth_oidc::get_oidc_callback))
             .route("/v1/query", post(query::post_query))
             .route("/v1/sites/{site}/realtime", get(query::get_realtime))
+            .route("/v1/sites/{site}/funnels", post(analytics::post_funnels))
+            .route("/v1/sites/{site}/flows", post(analytics::post_flows))
+            .route(
+                "/v1/sites/{site}/attribution",
+                post(analytics::post_attribution),
+            )
             .route(
                 "/v1/admin/sites",
                 post(admin_sites::create_site).get(admin_sites::list_sites),

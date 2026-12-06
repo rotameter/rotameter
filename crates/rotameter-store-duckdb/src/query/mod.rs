@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! `DuckDbStore` query execution and [`AnalyticsQueryStore`] implementation.
 
+mod analytics;
+mod analytics_read;
 mod breakdown;
 mod dim_map;
 mod filters;
@@ -11,6 +13,9 @@ mod window;
 
 use std::time::Instant;
 
+use rotameter_core::analytics::{
+    AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
+};
 use rotameter_core::error::CoreError;
 use rotameter_core::id::SiteId;
 use rotameter_core::query::{Metric, QuerySpec};
@@ -112,6 +117,39 @@ impl AnalyticsQueryStore for DuckDbStore {
         now_ms: i64,
     ) -> BoxFuture<'a, Result<QueryResult, CoreError>> {
         Box::pin(std::future::ready(self.query_sync(site, spec, now_ms)))
+    }
+
+    fn query_funnel<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FunnelSpec,
+        now_ms: i64,
+    ) -> BoxFuture<'a, Result<FunnelResult, CoreError>> {
+        Box::pin(std::future::ready(
+            self.query_funnel_sync(site, spec, now_ms),
+        ))
+    }
+
+    fn query_flows<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FlowSpec,
+        now_ms: i64,
+    ) -> BoxFuture<'a, Result<FlowResult, CoreError>> {
+        Box::pin(std::future::ready(
+            self.query_flows_sync(site, spec, now_ms),
+        ))
+    }
+
+    fn query_attribution<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a AttributionSpec,
+        now_ms: i64,
+    ) -> BoxFuture<'a, Result<AttributionResult, CoreError>> {
+        Box::pin(std::future::ready(
+            self.query_attribution_sync(site, spec, now_ms),
+        ))
     }
 
     fn realtime<'a>(

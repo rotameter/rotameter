@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added `0.4.0` product analytics engine (`rotameter-core::analytics`, SQLite & DuckDB parity, `POST /v1/sites/{site}/{funnels,flows,attribution}`, and async/blocking `rotameter-client` APIs): ordered/unordered multi-step funnels with drop-off and transition medians, forward/backward page-transition user flows, and goal/revenue + first-touch/last-touch attribution (`RM-56`).
 - Added compound boolean filter AST (`filter_expr` supporting recursive `and` / `or` / `not` up to depth `8` / `64` nodes) and bounded `regex` filter operator (`<= 256 B` pattern / `64 KB` DFA) across `rotameter-core`, `rotameter-store-sqlite` (via deterministic `REGEXP`), `rotameter-store-duckdb` (via `regexp_matches`), `/v1/query`, `rotameter-client`, `rotameter query --filter dim=~pat`, and MCP tools (`RM-55`).
 - Added `GET /v1/sites/{site}/policy` cacheable read-only privacy and feature manifest (`ETag` + `If-None-Match` `304`, `Cache-Control`, anti-enumeration `401` by default, `rm_ing_`/`rm_rd_`/`rm_adm_` auth + opt-in per-site `expose_public_policy`), per-site `respect_dnt` (`DNT: 1`) ingest enforcement across server/SQLite/CLI/MCP/Admin UI, and `fetchSitePolicy` / `handleSitePolicyProxy` helpers in `@rotameter/astro-cloudflare` (`RM-53`).
 

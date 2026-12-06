@@ -3,6 +3,7 @@
 //!
 //! This crate is intentionally free of OS I/O, async runtimes, and storage engines.
 
+pub mod analytics;
 pub mod bot;
 pub mod cardinality;
 pub mod error;

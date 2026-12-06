@@ -20,7 +20,7 @@ impl SqliteStore {
             supports_raw_event_log: true,
             supports_arbitrary_distinct_visitors: true,
             supports_multi_node_concurrent_writes: false,
-            supports_sql_funnels: false,
+            supports_sql_funnels: true,
             supports_raw_append_only: false,
             supports_control_plane: true,
             supports_analytics_data_plane: true,

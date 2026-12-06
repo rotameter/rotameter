@@ -135,6 +135,43 @@ fn validate_list(
     Ok(())
 }
 
+/// Validates and merges flat `filters` with an optional recursive `filter_expr`.
+///
+/// # Errors
+///
+/// Returns [`CoreError::InvalidQuery`] if any leaf or AST node fails validation.
+pub fn validate_filters(
+    filters: &[QueryFilter],
+    filter_expr: Option<&FilterExpr>,
+) -> Result<(), CoreError> {
+    for filter in filters {
+        validate_leaf_filter(filter)?;
+    }
+    if let Some(expr) = filter_expr {
+        expr.validate()?;
+    }
+    Ok(())
+}
+
+/// Combines flat `filters` and optional `filter_expr` into a single [`FilterExpr`].
+pub fn combine_filters(
+    filters: &[QueryFilter],
+    filter_expr: Option<&FilterExpr>,
+) -> Option<FilterExpr> {
+    if filters.is_empty() {
+        return filter_expr.cloned();
+    }
+    let mut nodes: Vec<FilterExpr> = filters.iter().cloned().map(FilterExpr::Leaf).collect();
+    if let Some(expr) = filter_expr {
+        nodes.push(expr.clone());
+    }
+    if nodes.len() == 1 {
+        nodes.into_iter().next()
+    } else {
+        Some(FilterExpr::And { and: nodes })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

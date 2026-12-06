@@ -3,6 +3,9 @@
 
 use std::sync::Arc;
 
+use rotameter_core::analytics::{
+    AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
+};
 use rotameter_core::error::CoreError;
 use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{SaltBytes, SaltWindow, VisitorId};
@@ -142,6 +145,41 @@ impl AnalyticsQueryStore for TestStore {
         let site = site.clone();
         let q = q.clone();
         Box::pin(run_blocking(move || s.query_sync(&site, &q, n)))
+    }
+    fn query_funnel<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FunnelSpec,
+        n: i64,
+    ) -> BoxFuture<'a, Result<FunnelResult, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let site = site.clone();
+        let spec = spec.clone();
+        Box::pin(run_blocking(move || s.query_funnel_sync(&site, &spec, n)))
+    }
+    fn query_flows<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a FlowSpec,
+        n: i64,
+    ) -> BoxFuture<'a, Result<FlowResult, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let site = site.clone();
+        let spec = spec.clone();
+        Box::pin(run_blocking(move || s.query_flows_sync(&site, &spec, n)))
+    }
+    fn query_attribution<'a>(
+        &'a self,
+        site: &'a Site,
+        spec: &'a AttributionSpec,
+        n: i64,
+    ) -> BoxFuture<'a, Result<AttributionResult, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let site = site.clone();
+        let spec = spec.clone();
+        Box::pin(run_blocking(move || {
+            s.query_attribution_sync(&site, &spec, n)
+        }))
     }
     fn realtime<'a>(
         &'a self,

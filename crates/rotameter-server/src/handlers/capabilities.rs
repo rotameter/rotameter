@@ -57,7 +57,7 @@ pub(crate) async fn get_capabilities(State(state): State<AppState>) -> Json<Capa
             ui: state.ui.mode == UiMode::On,
             arrow_export: state.backup_exporter.is_some(),
             oidc: oidc_enabled,
-            streams: false,
+            streams: state.role.allows_ingest() && state.role.allows_query(),
         },
         auth_methods,
         endpoints: CapabilitiesEndpoints {

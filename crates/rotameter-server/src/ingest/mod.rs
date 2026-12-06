@@ -15,6 +15,7 @@ use tokio::time::MissedTickBehavior;
 
 use crate::config::ServerConfig;
 use crate::error::ApiError;
+use crate::stream_hub::StreamHub;
 
 use processor::IngestProcessor;
 use types::QueuedEvent;
@@ -35,13 +36,18 @@ pub struct IngestPipeline {
 }
 
 impl IngestPipeline {
-    pub(crate) fn spawn(analytics: Arc<dyn AnalyticsDataPlane>, config: &ServerConfig) -> Self {
+    pub(crate) fn spawn(
+        analytics: Arc<dyn AnalyticsDataPlane>,
+        config: &ServerConfig,
+        stream_hub: StreamHub,
+    ) -> Self {
         let capacity = config.queue_capacity.max(1);
         let (tx, rx) = mpsc::channel(capacity);
         let depth = Arc::new(AtomicUsize::new(0));
         let handle = tokio::spawn(run_flusher(
             rx,
             analytics,
+            stream_hub,
             depth.clone(),
             Duration::from_millis(config.flush_interval_ms.max(10)),
             config.max_batch_size.max(1),
@@ -108,11 +114,12 @@ impl IngestPipeline {
 async fn run_flusher(
     mut rx: mpsc::Receiver<IngestCmd>,
     analytics: Arc<dyn AnalyticsDataPlane>,
+    stream_hub: StreamHub,
     depth: Arc<AtomicUsize>,
     flush_every: Duration,
     max_batch: usize,
 ) {
-    let mut processor = IngestProcessor::new();
+    let mut processor = IngestProcessor::new(stream_hub);
     let mut buf = Vec::with_capacity(max_batch.min(512));
     let mut interval = tokio::time::interval(flush_every);
     interval.set_missed_tick_behavior(MissedTickBehavior::Delay);

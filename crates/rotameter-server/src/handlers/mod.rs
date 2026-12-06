@@ -12,6 +12,7 @@ pub(crate) mod auth_oidc;
 pub(crate) mod batch_wire;
 pub(crate) mod capabilities;
 pub(crate) mod collect;
+pub(crate) mod dashboards;
 pub(crate) mod events;
 pub(crate) mod events_batch;
 pub(crate) mod headers;
@@ -24,6 +25,7 @@ pub(crate) mod mcp_tools;
 pub(crate) mod policy;
 pub(crate) mod query;
 pub(crate) mod query_wire;
+pub(crate) mod stream;
 
 use axum::Router;
 use axum::routing::{delete, get, post};
@@ -62,6 +64,17 @@ pub fn build_router(state: AppState) -> Router {
             .route("/v1/auth/oidc/callback", get(auth_oidc::get_oidc_callback))
             .route("/v1/query", post(query::post_query))
             .route("/v1/sites/{site}/realtime", get(query::get_realtime))
+            .route("/v1/sites/{site}/stream", get(stream::get_site_stream))
+            .route(
+                "/v1/sites/{site}/dashboards",
+                get(dashboards::list_dashboards).post(dashboards::create_dashboard),
+            )
+            .route(
+                "/v1/sites/{site}/dashboards/{dashboard_id}",
+                get(dashboards::get_dashboard)
+                    .put(dashboards::put_dashboard)
+                    .delete(dashboards::delete_dashboard),
+            )
             .route("/v1/sites/{site}/funnels", post(analytics::post_funnels))
             .route("/v1/sites/{site}/flows", post(analytics::post_flows))
             .route(

@@ -34,6 +34,7 @@ chrono-tz = "0.10"
 clap = { version = "4.6", features = ["derive", "env"] }
 crossterm = "0.29"
 duckdb = { version = "1.20001", features = ["bundled", "appender-arrow"] }
+futures-core = "0.3"
 getrandom = { version = "0.4" }
 hmac-sha256 = "1.1"
 http-body-util = "0.1"

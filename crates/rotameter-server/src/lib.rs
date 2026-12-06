@@ -17,6 +17,7 @@ mod salt_store;
 mod self_site;
 pub mod serve;
 pub mod state;
+mod stream_hub;
 mod ui_assets;
 
 use rotameter_core::ComponentInfo;

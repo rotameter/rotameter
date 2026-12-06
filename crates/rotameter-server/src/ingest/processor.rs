@@ -15,17 +15,20 @@ use rotameter_core::types::{DimensionKind, EventKind, UtmParams};
 
 use crate::ingest::types::{QueuedEvent, lookup_fallback};
 use crate::state::new_session_id;
+use crate::stream_hub::{LiveStreamEvent, StreamHub};
 
 pub(crate) struct IngestProcessor {
     sessions: SessionTracker,
     cardinality: CardinalityGuard,
+    stream_hub: StreamHub,
 }
 
 impl IngestProcessor {
-    pub(crate) fn new() -> Self {
+    pub(crate) fn new(stream_hub: StreamHub) -> Self {
         Self {
             sessions: SessionTracker::with_defaults(),
             cardinality: CardinalityGuard::with_defaults(),
+            stream_hub,
         }
     }
 
@@ -40,6 +43,7 @@ impl IngestProcessor {
         let mut write = WriteBatch::default();
         let mut session_map: HashMap<(SiteId, SessionId), SessionUpsert> = HashMap::new();
         let mut rollup_map: HashMap<(SiteId, i64), RollupDelta> = HashMap::new();
+        let mut live_events: Vec<(SiteId, LiveStreamEvent)> = Vec::with_capacity(batch.len());
 
         for ev in batch {
             self.fold_event(
@@ -48,13 +52,18 @@ impl IngestProcessor {
                 &mut write.events,
                 &mut session_map,
                 &mut rollup_map,
+                &mut live_events,
             )
             .await?;
         }
 
         write.sessions = session_map.into_values().collect();
         write.rollups = rollup_map.into_values().collect();
-        analytics.write_batch(&write).await
+        analytics.write_batch(&write).await?;
+        for (site_id, live) in live_events {
+            self.stream_hub.publish(site_id, live);
+        }
+        Ok(())
     }
 
     async fn fold_event(
@@ -64,6 +73,7 @@ impl IngestProcessor {
         events_out: &mut Vec<IngestEvent>,
         session_map: &mut HashMap<(SiteId, SessionId), SessionUpsert>,
         rollup_map: &mut HashMap<(SiteId, i64), RollupDelta>,
+        live_out: &mut Vec<(SiteId, LiveStreamEvent)>,
     ) -> Result<(), CoreError> {
         let min_last_ms = ev.ts_ms.saturating_sub(DEFAULT_SESSION_TIMEOUT_MS);
         let fallback = lookup_fallback(analytics, ev.site_id, ev.candidates, min_last_ms).await?;
@@ -85,6 +95,22 @@ impl IngestProcessor {
         let browser = self.cap(ev.site_id, DimensionKind::UaBrowser, ev.ts_ms, &ev.browser);
         let os = self.cap(ev.site_id, DimensionKind::UaOs, ev.ts_ms, &ev.os);
         let utm = self.cap_utm(ev.site_id, ev.ts_ms, ev.utm);
+
+        let live_ev = LiveStreamEvent::from_capped(
+            ev.site_id,
+            ev.ts_ms,
+            &event_kind,
+            path.clone(),
+            country.clone(),
+            region.clone(),
+            ev.channel,
+            ev.device_type,
+            browser.clone(),
+            os.clone(),
+            ref_host.clone(),
+            &ev.props,
+        );
+        live_out.push((ev.site_id, live_ev));
 
         events_out.push(IngestEvent {
             site_id: ev.site_id,

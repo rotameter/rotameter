@@ -1,21 +1,15 @@
 #![forbid(unsafe_code)]
 //! Shared live `rotameter-server` fixture for `rotameter-client` integration tests.
 
+mod store_data;
+
 use std::sync::Arc;
 
-use rotameter_core::analytics::{
-    AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
-};
 use rotameter_core::error::CoreError;
-use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
-use rotameter_core::privacy::{SaltBytes, SaltWindow, VisitorId};
-use rotameter_core::query::QuerySpec;
-use rotameter_core::session::SessionSnapshot;
-use rotameter_core::storage::{
-    AnalyticsDataPlane, AnalyticsQueryStore, BoxFuture, ControlPlaneStore, EventIngestStore,
-    QueryResult, RealtimeSnapshot, StorageCapabilities, WriteBatch,
-};
-use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, Site};
+use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
+use rotameter_core::privacy::{SaltBytes, SaltWindow};
+use rotameter_core::storage::{BoxFuture, ControlPlaneStore, StorageCapabilities};
+use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
 use rotameter_server::{AppState, ServerConfig, ServerStores, build_router};
 use rotameter_store_sqlite::{SqliteConfig, SqliteStore};
 use tokio::net::TcpListener;
@@ -23,7 +17,7 @@ use tokio::task::JoinHandle;
 
 pub(crate) struct TestStore(pub(crate) Arc<SqliteStore>);
 
-async fn run_blocking<T, F>(f: F) -> Result<T, CoreError>
+pub(crate) async fn run_blocking<T, F>(f: F) -> Result<T, CoreError>
 where
     T: Send + 'static,
     F: FnOnce() -> Result<T, CoreError> + Send + 'static,
@@ -113,96 +107,40 @@ impl ControlPlaneStore for TestStore {
             s.prune_salts_before_sync(rotation, min_window_id)
         }))
     }
-}
-
-impl EventIngestStore for TestStore {
-    fn lookup_active_session(
+    fn list_dashboards(
         &self,
         site_id: SiteId,
-        v: VisitorId,
-        m: i64,
-    ) -> BoxFuture<'_, Result<Option<SessionSnapshot>, CoreError>> {
+    ) -> BoxFuture<'_, Result<Vec<SavedDashboard>, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || s.list_dashboards_sync(site_id)))
+    }
+    fn get_dashboard(
+        &self,
+        site_id: SiteId,
+        dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<Option<SavedDashboard>, CoreError>> {
         let s = Arc::clone(&self.0);
         Box::pin(run_blocking(move || {
-            s.lookup_active_session_sync(site_id, v, m)
+            s.get_dashboard_sync(site_id, dashboard_id)
         }))
     }
-    fn write_batch<'a>(&'a self, b: &'a WriteBatch) -> BoxFuture<'a, Result<(), CoreError>> {
-        let s = Arc::clone(&self.0);
-        let b = b.clone();
-        Box::pin(run_blocking(move || s.write_batch_sync(&b)))
-    }
-}
-
-impl AnalyticsQueryStore for TestStore {
-    fn query<'a>(
+    fn upsert_dashboard<'a>(
         &'a self,
-        site: &'a Site,
-        q: &'a QuerySpec,
-        n: i64,
-    ) -> BoxFuture<'a, Result<QueryResult, CoreError>> {
+        dashboard: &'a SavedDashboard,
+    ) -> BoxFuture<'a, Result<SavedDashboard, CoreError>> {
         let s = Arc::clone(&self.0);
-        let site = site.clone();
-        let q = q.clone();
-        Box::pin(run_blocking(move || s.query_sync(&site, &q, n)))
+        let dashboard = dashboard.clone();
+        Box::pin(run_blocking(move || s.upsert_dashboard_sync(&dashboard)))
     }
-    fn query_funnel<'a>(
-        &'a self,
-        site: &'a Site,
-        spec: &'a FunnelSpec,
-        n: i64,
-    ) -> BoxFuture<'a, Result<FunnelResult, CoreError>> {
+    fn delete_dashboard(
+        &self,
+        site_id: SiteId,
+        dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>> {
         let s = Arc::clone(&self.0);
-        let site = site.clone();
-        let spec = spec.clone();
-        Box::pin(run_blocking(move || s.query_funnel_sync(&site, &spec, n)))
-    }
-    fn query_flows<'a>(
-        &'a self,
-        site: &'a Site,
-        spec: &'a FlowSpec,
-        n: i64,
-    ) -> BoxFuture<'a, Result<FlowResult, CoreError>> {
-        let s = Arc::clone(&self.0);
-        let site = site.clone();
-        let spec = spec.clone();
-        Box::pin(run_blocking(move || s.query_flows_sync(&site, &spec, n)))
-    }
-    fn query_attribution<'a>(
-        &'a self,
-        site: &'a Site,
-        spec: &'a AttributionSpec,
-        n: i64,
-    ) -> BoxFuture<'a, Result<AttributionResult, CoreError>> {
-        let s = Arc::clone(&self.0);
-        let site = site.clone();
-        let spec = spec.clone();
         Box::pin(run_blocking(move || {
-            s.query_attribution_sync(&site, &spec, n)
+            s.delete_dashboard_sync(site_id, dashboard_id)
         }))
-    }
-    fn realtime<'a>(
-        &'a self,
-        site: &'a Site,
-        n: i64,
-    ) -> BoxFuture<'a, Result<RealtimeSnapshot, CoreError>> {
-        let s = Arc::clone(&self.0);
-        let site = site.clone();
-        Box::pin(run_blocking(move || s.realtime_sync(&site, n)))
-    }
-    fn purge_before(&self, site_id: SiteId, b: i64) -> BoxFuture<'_, Result<u64, CoreError>> {
-        let s = Arc::clone(&self.0);
-        Box::pin(run_blocking(move || s.purge_before_sync(site_id, b)))
-    }
-}
-
-impl AnalyticsDataPlane for TestStore {
-    fn data_plane_capabilities(&self) -> StorageCapabilities {
-        self.0.capabilities_sync()
-    }
-    fn flush_shutdown(&self) -> BoxFuture<'_, Result<(), CoreError>> {
-        let s = Arc::clone(&self.0);
-        Box::pin(run_blocking(move || s.checkpoint_truncate()))
     }
 }
 

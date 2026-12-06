@@ -6,13 +6,13 @@ use std::path::Path;
 use std::sync::Arc;
 
 use rotameter_core::error::CoreError;
-use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
+use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{SaltBytes, SaltWindow, VisitorId};
 use rotameter_core::session::SessionSnapshot;
 use rotameter_core::storage::{
     BoxFuture, ControlPlaneStore, EventIngestStore, StorageCapabilities, WriteBatch,
 };
-use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, Site};
+use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
 use rotameter_store_sqlite::{SqliteConfig, SqliteStore};
 
 /// Thread-safe async wrapper around [`SqliteStore`] executing `SQLite` I/O on Tokio's
@@ -168,6 +168,45 @@ impl ControlPlaneStore for SqliteServerStore {
         let s = Arc::clone(&self.0);
         Box::pin(run_blocking(move || {
             s.prune_salts_before_sync(rotation, min_window_id)
+        }))
+    }
+
+    fn list_dashboards(
+        &self,
+        site_id: SiteId,
+    ) -> BoxFuture<'_, Result<Vec<SavedDashboard>, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || s.list_dashboards_sync(site_id)))
+    }
+
+    fn get_dashboard(
+        &self,
+        site_id: SiteId,
+        dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<Option<SavedDashboard>, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || {
+            s.get_dashboard_sync(site_id, dashboard_id)
+        }))
+    }
+
+    fn upsert_dashboard<'a>(
+        &'a self,
+        dashboard: &'a SavedDashboard,
+    ) -> BoxFuture<'a, Result<SavedDashboard, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let dashboard = dashboard.clone();
+        Box::pin(run_blocking(move || s.upsert_dashboard_sync(&dashboard)))
+    }
+
+    fn delete_dashboard(
+        &self,
+        site_id: SiteId,
+        dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || {
+            s.delete_dashboard_sync(site_id, dashboard_id)
         }))
     }
 }

@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Core domain entities and enumerations shared across all Rotameter crates.
 
+pub mod dashboard;
 pub mod dimensions;
 pub mod event;
 pub mod policy;
@@ -9,6 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::id::{KeyId, OrgId, SiteId};
 
+pub use dashboard::{
+    MAX_DASHBOARD_DESCRIPTION_CHARS, MAX_DASHBOARD_NAME_CHARS, MAX_DASHBOARD_SPEC_BYTES,
+    SavedDashboard,
+};
 pub use dimensions::{Channel, DeviceType, DimensionKind, ViewportClass};
 pub use event::{
     EventKind, EventProps, MAX_EVENT_NAME_BYTES, MAX_PATH_BYTES, MAX_PROP_KEY_BYTES,

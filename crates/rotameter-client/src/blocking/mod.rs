@@ -3,6 +3,7 @@
 
 mod admin;
 mod analytics;
+mod dashboards;
 
 use std::fmt;
 
@@ -131,7 +132,7 @@ pub(super) fn send_json<T: DeserializeOwned>(req: RequestBuilder) -> Result<T, C
     })
 }
 
-fn send_text(req: RequestBuilder) -> Result<String, ClientError> {
+pub(super) fn send_text(req: RequestBuilder) -> Result<String, ClientError> {
     let resp = req.send()?;
     let status = resp.status();
     let body = resp.text()?;

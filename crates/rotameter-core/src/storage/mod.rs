@@ -13,11 +13,11 @@ use crate::analytics::{
     AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
 };
 use crate::error::CoreError;
-use crate::id::{KeyId, OrgId, SiteId, SiteRef};
+use crate::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
 use crate::privacy::{SaltBytes, SaltWindow, VisitorId};
 use crate::query::QuerySpec;
 use crate::session::SessionSnapshot;
-use crate::types::{ApiKeyRecord, Org, SaltRotation, Site};
+use crate::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
 
 pub use csv::format_query_result_csv;
 pub use exchange::{
@@ -100,6 +100,32 @@ pub trait ControlPlaneStore: Send + Sync {
         rotation: SaltRotation,
         min_window_id: i64,
     ) -> BoxFuture<'_, Result<u64, CoreError>>;
+
+    /// Lists all saved dashboards owned by `site_id`, ordered by most recently updated.
+    fn list_dashboards(
+        &self,
+        site_id: SiteId,
+    ) -> BoxFuture<'_, Result<Vec<SavedDashboard>, CoreError>>;
+
+    /// Fetches a single saved dashboard scoped to `site_id`, if it exists.
+    fn get_dashboard(
+        &self,
+        site_id: SiteId,
+        dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<Option<SavedDashboard>, CoreError>>;
+
+    /// Creates or updates a saved dashboard after domain validation.
+    fn upsert_dashboard<'a>(
+        &'a self,
+        dashboard: &'a SavedDashboard,
+    ) -> BoxFuture<'a, Result<SavedDashboard, CoreError>>;
+
+    /// Deletes a saved dashboard scoped to `site_id`, returning `true` if a row existed.
+    fn delete_dashboard(
+        &self,
+        site_id: SiteId,
+        dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>>;
 }
 
 /// Batched event ingestion persistence contract used by the dedicated writer task.

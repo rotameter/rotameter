@@ -114,3 +114,8 @@ define_prefixed_id!(
     "key",
     "Immutable TypeID-style API key identifier (`key_<26-char base32>`)."
 );
+define_prefixed_id!(
+    DashboardId,
+    "dash",
+    "Immutable TypeID-style saved dashboard identifier (`dash_<26-char base32>`)."
+);

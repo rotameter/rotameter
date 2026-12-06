@@ -3,6 +3,7 @@
 
 pub mod admin;
 pub mod analytics;
+pub mod dashboards;
 pub mod events;
 pub mod query;
 pub mod realtime;
@@ -15,6 +16,7 @@ pub use analytics::{
     AttributionRequest, AttributionResponse, FlowRequest, FlowResponse, FunnelRequest,
     FunnelResponse,
 };
+pub use dashboards::{CreateDashboardRequest, DashboardListResponse, UpdateDashboardRequest};
 pub use events::{
     BatchEventItem, BatchEventsRequest, BatchEventsResponse, EventAcceptedResponse, EventPayload,
     MAX_BATCH_EVENTS,
@@ -25,10 +27,10 @@ pub use rotameter_core::analytics::{
     AttributionModel, AttributionRow, FlowDirection, FlowLink, FlowNode, FunnelOrder, FunnelScope,
     FunnelStep, FunnelStepResult,
 };
-pub use rotameter_core::id::{KeyId, OrgId, SiteId, SiteRef};
+pub use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
 pub use rotameter_core::query::{
     Dimension, FilterExpr, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat,
     QuerySort, RangePreset, SortDir,
 };
 pub use rotameter_core::storage::{BreakdownRow, KpiSummary, QueryMeta, RealtimePage};
-pub use rotameter_core::types::{KeyScope, SaltRotation};
+pub use rotameter_core::types::{KeyScope, SaltRotation, SavedDashboard};

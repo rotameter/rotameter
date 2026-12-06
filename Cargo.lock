@@ -2166,6 +2166,7 @@ dependencies = [
  "axum",
  "chrono",
  "chrono-tz",
+ "futures-core",
  "getrandom 0.4.3",
  "hmac-sha256",
  "http-body-util",

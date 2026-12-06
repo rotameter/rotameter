@@ -20,6 +20,7 @@ use crate::ingest::IngestPipeline;
 use crate::rate_limit::IpRateLimiter;
 use crate::salt_store::ServerSaltStore;
 use crate::self_site::ensure_self_site;
+use crate::stream_hub::StreamHub;
 use crate::ui_assets::validate_ui_config;
 
 /// Split OLTP control-plane and OLAP analytics data-plane stores wired into `rotameter-server`.
@@ -78,6 +79,7 @@ pub struct AppState {
     pub(crate) geoip: Arc<GeoIpResolver>,
     /// Bounded asynchronous ingestion channel + batched writer task handle.
     pub ingest: IngestPipeline,
+    pub(crate) stream_hub: StreamHub,
     pub(crate) default_org_id: OrgId,
     pub(crate) self_site_id: Option<SiteId>,
     pub(crate) mcp_http_enabled: bool,
@@ -125,8 +127,9 @@ impl AppState {
             .map_err(|err| ServerError::new(format!("cannot prune expired salts: {err}")))?;
         validate_ui_config(&config.ui)?;
         let operator_auth = Arc::new(OperatorAuthState::from_config(config)?);
+        let stream_hub = StreamHub::new();
         let ingest = if config.role.allows_ingest() {
-            IngestPipeline::spawn(stores.analytics.clone(), config)
+            IngestPipeline::spawn(stores.analytics.clone(), config, stream_hub.clone())
         } else {
             IngestPipeline::disabled()
         };
@@ -140,6 +143,7 @@ impl AppState {
             rate_limiter,
             geoip,
             ingest,
+            stream_hub,
             default_org_id: org.org_id,
             self_site_id,
             mcp_http_enabled: config.mcp_http.enabled,

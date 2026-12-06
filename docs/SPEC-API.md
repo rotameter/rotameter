@@ -212,7 +212,7 @@ See [`SPEC-UI.md`](./SPEC-UI.md) and [`ADR-0009`](./decisions/0009-web-ui-archit
   {
     "topology": "single",
     "node_role": "all",
-    "features": { "ui": true, "arrow_export": false, "oidc": false, "streams": false },
+    "features": { "ui": true, "arrow_export": false, "oidc": false, "streams": true },
     "auth_methods": ["session", "bearer", "cf_access"],
     "endpoints": { "query": "/v1", "stream": "/v1" }
   }
@@ -236,3 +236,12 @@ See [`SPEC-UI.md`](./SPEC-UI.md) and [`ADR-0009`](./decisions/0009-web-ui-archit
 - **`POST /v1/sites/{site}/funnels`:** Evaluates `2..=12` conversion steps (`order`: `"ordered" | "unordered"`, `scope`: `"session" | "visitor"`, optional `window_secs`, `filters` / `filter_expr`) returning per-step `entered`, `conversion_rate`, `step_conversion_rate`, `drop_off`, `drop_off_rate`, and `median_time_from_prev_ms`.
 - **`POST /v1/sites/{site}/flows`:** Evaluates page-transition DAGs (`direction`: `"forward" | "backward"`, optional `anchor_path`, `max_steps` `2..=6`, `top_nodes_per_step` `1..=20`) returning `nodes` (`id`, `step`, `label`, `sessions`) and `links` (`source`, `target`, `step`, `sessions`, `pct_of_source`).
 - **`POST /v1/sites/{site}/attribution`:** Attributes `goal_event` conversions and optional numeric `revenue_prop` across session dimensions (`channel`, `source`, `referrer`, `utm_*`, `entry_page`, `country`) using `first_touch` or `last_touch` within the active salt window.
+
+---
+
+## 10. Live SSE Streams & Saved Dashboards (`0.4.0`, `RM-57`)
+
+- **`GET /v1/sites/{site}/stream` (`rm_rd_` or `rm_adm_`):** Server-Sent Events stream (`features.streams: true` when `role=all`) delivering `event: ready`, optional trailing backfill replay (`?backfill=0..=50`, default `25`, `"backfill": true`), real-time privacy-safe events (`"backfill": false`, zero raw IP/visitor/session IDs) tapped from committed ingest batches, `event: lagged`, and `15s` keepalives.
+- **Saved Dashboards CRUD (`/v1/sites/{site}/dashboards*`):**
+  - `GET /v1/sites/{site}/dashboards` & `GET /v1/sites/{site}/dashboards/{dashboard_id}` (`rm_rd_` or `rm_adm_`) — list or fetch site-scoped saved dashboard specifications (`dash_...`).
+  - `POST /v1/sites/{site}/dashboards`, `PUT /v1/sites/{site}/dashboards/{dashboard_id}`, & `DELETE /v1/sites/{site}/dashboards/{dashboard_id}` (`rm_adm_` + CSRF for cookie sessions) — create (`201`), update (`200`), or delete (`204`) validated dashboard layouts (`name <= 120` chars, `description <= 500` chars, `spec_json` object `<= 64 KB`).

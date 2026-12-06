@@ -22,19 +22,20 @@ pub(crate) fn day_multiplier_permille(day_idx: u32, total_days: u32) -> u64 {
 }
 
 pub(crate) const PATHS: &[(u64, &str)] = &[
-    (26, "/"),
-    (16, "/projects/rotameter"),
+    (24, "/"),
+    (15, "/projects/rotameter"),
     (11, "/blog/sqlite-wal-analytics"),
     (9, "/blog/cloudflare-workers-proxy"),
-    (8, "/docs/getting-started"),
+    (10, "/docs/getting-started"),
     (7, "/docs/privacy-model"),
-    (5, "/docs/api-reference"),
+    (7, "/docs/api-reference"),
     (4, "/blog/edge-ssr-analytics"),
+    (4, "/pricing"),
+    (2, "/checkout"),
     (3, "/about"),
-    (3, "/changelog"),
+    (2, "/changelog"),
     (2, "/docs/litestream-r2"),
     (2, "/docs/astro-cloudflare"),
-    (1, "/pricing"),
     (1, "/uses"),
     (1, "/rss.xml"),
     (1, "/404"),
@@ -93,16 +94,36 @@ pub(crate) const SOURCES: &[(u64, SourceSpec)] = &[
 ];
 
 pub(crate) const GEOS: &[(u64, (&str, &str))] = &[
-    (38, ("US", "CA")),
-    (14, ("US", "NY")),
-    (10, ("DE", "BE")),
-    (9, ("GB", "ENG")),
-    (7, ("CA", "ON")),
-    (6, ("FR", "IDF")),
-    (5, ("NL", "NH")),
+    (28, ("US", "CA")),
+    (12, ("US", "NY")),
+    (8, ("DE", "BE")),
+    (7, ("GB", "ENG")),
+    (6, ("CA", "ON")),
+    (5, ("FR", "IDF")),
+    (4, ("NL", "NH")),
     (4, ("JP", "13")),
     (4, ("AU", "NSW")),
     (3, ("SE", "AB")),
+    (3, ("BR", "SP")),
+    (3, ("IN", "KA")),
+    (3, ("ES", "MD")),
+    (2, ("IT", "MI")),
+    (2, ("PL", "MZ")),
+    (2, ("CH", "ZH")),
+    (2, ("IE", "D")),
+    (2, ("SG", "01")),
+    (2, ("KR", "11")),
+    (2, ("MX", "CMX")),
+    (1, ("AR", "C")),
+    (1, ("NZ", "AUK")),
+    (1, ("ZA", "WC")),
+    (1, ("FI", "18")),
+];
+
+pub(crate) const REVENUE_PLANS: &[(u64, (&str, &str))] = &[
+    (48, ("starter", "19")),
+    (38, ("pro", "49")),
+    (14, ("team", "149")),
 ];
 
 pub(crate) type ClientSpec = (&'static str, &'static str, DeviceType, ViewportClass);

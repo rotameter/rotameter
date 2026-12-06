@@ -1,13 +1,19 @@
 #![forbid(unsafe_code)]
-//! Single-session event sequence, session upsert, and rollup delta synthesis.
+//! Single-session event sequence, funnel journeys, goal/revenue props, and rollup delta synthesis.
 
 use rotameter_core::privacy::{utc_hour_floor_ms, utc_yyyymmdd};
 use rotameter_core::storage::{IngestEvent, RollupDelta, SessionUpsert, WriteBatch};
 use rotameter_core::types::{EventKind, EventProps, Site, UtmParams};
 
-use crate::seed_catalog::{CLIENTS, GEOS, PATHS, SOURCES};
+use crate::seed_catalog::{CLIENTS, GEOS, PATHS, REVENUE_PLANS, SOURCES};
 use crate::seed_gen::SeedStats;
 use crate::seed_rng::SeedRng;
+
+struct PlannedEvent {
+    path: String,
+    kind: EventKind,
+    props: EventProps,
+}
 
 pub(crate) fn emit_session(
     site: &Site,
@@ -39,33 +45,25 @@ pub(crate) fn emit_capped_session(
     stats: &mut SeedStats,
 ) {
     let session_id = rng.next_bytes16();
-    let roll = rng.range_usize(100);
-    let event_count: u32 = if roll < 44 {
-        1
-    } else if roll < 76 {
-        2
-    } else if roll < 92 {
-        3
+    let planned = if rng.range_usize(100) < 38 {
+        plan_funnel_journey(rng)
     } else {
-        4
+        plan_organic_journey(rng)
     };
-    let entry_path = (*rng.pick(PATHS)).to_string();
-    let mut exit_path = entry_path.clone();
+    let event_count = u32::try_from(planned.len()).unwrap_or(1);
+    let entry_path = planned
+        .first()
+        .map_or_else(|| "/".to_string(), |e| e.path.clone());
+    let exit_path = planned
+        .last()
+        .map_or_else(|| entry_path.clone(), |e| e.path.clone());
     let mut ts = started_at_ms;
     let mut pageviews = 0_u32;
 
-    for seq in 1..=event_count {
-        let path = if seq == 1 {
-            entry_path.clone()
-        } else {
-            (*rng.pick(PATHS)).to_string()
-        };
-        let event_kind = pick_event_kind(seq, &path, rng);
-        if event_kind == EventKind::Pageview {
+    for (idx, item) in planned.into_iter().enumerate() {
+        let seq = u32::try_from(idx.saturating_add(1)).unwrap_or(u32::MAX);
+        if item.kind == EventKind::Pageview {
             pageviews += 1;
-        }
-        if seq == event_count {
-            exit_path.clone_from(&path);
         }
         batch.events.push(IngestEvent {
             site_id: site.site_id,
@@ -73,9 +71,9 @@ pub(crate) fn emit_capped_session(
             session_id,
             seq_in_session: seq,
             visitor_id,
-            event_kind,
-            path,
-            props: EventProps::default(),
+            event_kind: item.kind,
+            path: item.path,
+            props: item.props,
         });
         ts = ts
             .saturating_add(rng.range_i64(4_000, 45_000))
@@ -124,6 +122,101 @@ pub(crate) fn emit_capped_session(
     });
     stats.sessions += 1;
     stats.events += u64::from(event_count);
+}
+
+fn plan_funnel_journey(rng: &mut SeedRng) -> Vec<PlannedEvent> {
+    if rng.range_usize(100) < 55 {
+        plan_commercial_funnel(rng)
+    } else {
+        plan_docs_funnel(rng)
+    }
+}
+
+fn plan_commercial_funnel(rng: &mut SeedRng) -> Vec<PlannedEvent> {
+    let mut events = vec![pv("/")];
+    if rng.range_usize(100) < 65 {
+        events.push(pv("/pricing"));
+        if rng.range_usize(100) < 48 {
+            events.push(pv("/checkout"));
+            if rng.range_usize(100) < 55 {
+                let (plan, revenue) = *rng.pick(REVENUE_PLANS);
+                let props = EventProps::from_pairs([
+                    ("plan", plan),
+                    ("revenue", revenue),
+                    ("currency", "USD"),
+                ])
+                .unwrap_or_default();
+                events.push(PlannedEvent {
+                    path: "/checkout".to_string(),
+                    kind: EventKind::Custom("purchase".to_string()),
+                    props,
+                });
+            }
+        }
+    }
+    events
+}
+
+fn plan_docs_funnel(rng: &mut SeedRng) -> Vec<PlannedEvent> {
+    let entry = if rng.range_usize(100) < 55 {
+        "/"
+    } else {
+        "/docs/getting-started"
+    };
+    let mut events = vec![pv(entry)];
+    if rng.range_usize(100) < 60 {
+        events.push(pv("/docs/api-reference"));
+        if rng.range_usize(100) < 50 {
+            events.push(pv("/pricing"));
+            if rng.range_usize(100) < 45 {
+                let props = EventProps::from_pairs([("plan", "starter"), ("source_flow", "docs")])
+                    .unwrap_or_default();
+                events.push(PlannedEvent {
+                    path: "/pricing".to_string(),
+                    kind: EventKind::Custom("signup".to_string()),
+                    props,
+                });
+            }
+        }
+    }
+    events
+}
+
+fn plan_organic_journey(rng: &mut SeedRng) -> Vec<PlannedEvent> {
+    let roll = rng.range_usize(100);
+    let event_count: usize = if roll < 44 {
+        1
+    } else if roll < 76 {
+        2
+    } else if roll < 92 {
+        3
+    } else {
+        4
+    };
+    let entry_path = (*rng.pick(PATHS)).to_string();
+    let mut events = Vec::with_capacity(event_count);
+    for seq in 1..=event_count {
+        let path = if seq == 1 {
+            entry_path.clone()
+        } else {
+            (*rng.pick(PATHS)).to_string()
+        };
+        let seq_u32 = u32::try_from(seq).unwrap_or(u32::MAX);
+        events.push(PlannedEvent {
+            kind: pick_event_kind(seq_u32, &path, rng),
+            path,
+            props: EventProps::default(),
+        });
+    }
+    events
+}
+
+fn pv(path: &str) -> PlannedEvent {
+    PlannedEvent {
+        path: path.to_string(),
+        kind: EventKind::Pageview,
+        props: EventProps::default(),
+    }
 }
 
 fn pick_event_kind(seq: u32, path: &str, rng: &mut SeedRng) -> EventKind {

@@ -20,7 +20,7 @@ use crate::exit::CliError;
 #[cfg(feature = "sqlite")]
 use crate::local_keys::random_bytes;
 #[cfg(feature = "sqlite")]
-use crate::seed_gen;
+use crate::{seed_dashboards, seed_gen};
 
 /// Options for `rotameter seed`.
 #[derive(Debug, Clone, Args)]
@@ -46,6 +46,9 @@ pub struct SeedArgs {
     /// Purge existing analytics data for the target site before seeding.
     #[arg(long)]
     pub reset: bool,
+    /// Enable opt-in public site policy (`GET /v1/sites/{site}/policy`) on the seeded site.
+    #[arg(long)]
+    pub expose_public_policy: bool,
     /// Output format override (`table`, `json`, or `csv`).
     #[command(flatten)]
     pub output: OutputFmtArg,
@@ -60,6 +63,7 @@ struct SeedSummary {
     sessions: u64,
     events: u64,
     realtime_visitors: u64,
+    dashboards: u64,
     seed: u64,
     db: String,
 }
@@ -95,8 +99,16 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
 
     let existing = store.resolve_site_sync(org_id, &SiteRef::Slug(slug.clone()))?;
     let site = if let Some(mut prev) = existing {
+        let mut changed = false;
         if let Some(name) = &args.display_name {
             prev.display_name.clone_from(name);
+            changed = true;
+        }
+        if args.expose_public_policy && !prev.expose_public_policy {
+            prev.expose_public_policy = true;
+            changed = true;
+        }
+        if changed {
             prev.updated_at_ms = now;
             store.upsert_site_sync(&prev)?
         } else {
@@ -119,7 +131,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
             salt_rotation: SaltRotation::Daily,
             respect_gpc: false,
             respect_dnt: false,
-            expose_public_policy: false,
+            expose_public_policy: args.expose_public_policy,
             is_self_site: false,
             allowed_origins: Vec::new(),
             allowed_query_keys: Vec::new(),
@@ -135,6 +147,8 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
     }
 
     let stats = seed_gen::generate_and_write(&store, &site, now, args)?;
+    let dashboards =
+        seed_dashboards::seed_sample_dashboards(&store, &site, now, args.seed, args.reset)?;
     let summary = SeedSummary {
         site: site.slug,
         site_id: site.site_id.to_string(),
@@ -142,6 +156,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
         sessions: stats.sessions,
         events: stats.events,
         realtime_visitors: stats.realtime_visitors,
+        dashboards,
         seed: args.seed,
         db,
     };
@@ -152,6 +167,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
         summary.sessions.to_string(),
         summary.events.to_string(),
         summary.realtime_visitors.to_string(),
+        summary.dashboards.to_string(),
         summary.seed.to_string(),
         summary.db.clone(),
     ];
@@ -164,6 +180,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
             "SESSIONS",
             "EVENTS",
             "REALTIME_VISITORS",
+            "DASHBOARDS",
             "SEED",
             "DB",
         ],

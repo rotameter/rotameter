@@ -1,9 +1,14 @@
 import { describe, expect, it } from "bun:test";
 import {
+  decodeFilterExprParam,
+  encodeFilterExprParam,
   isPluginEnabled,
   RotameterApiClient,
+  summarizeFilterExpr,
+  toggleLeafFilter,
   toQueryRange,
   type CapabilitiesResponse,
+  type FilterExpr,
 } from "../index";
 
 describe("RotameterApiClient", () => {
@@ -120,6 +125,35 @@ describe("RotameterApiClient", () => {
     expect(
       toQueryRange({ range: "7d", from: "2026-11-01T00:00:00Z", to: "2026-11-10T23:59:59Z" }),
     ).toEqual({ from: "2026-11-01T00:00:00Z", to: "2026-11-10T23:59:59Z" });
+  });
+
+  it("round-trips recursive FilterExpr AST, enforces depth caps, and toggles leaf filters", () => {
+    const expr: FilterExpr = {
+      not: {
+        or: [
+          { dimension: "country", op: "eq", value: "US" },
+          { dimension: "path", op: "regex", value: "^/docs" },
+        ],
+      },
+    };
+    const encoded = encodeFilterExprParam(expr);
+    expect(decodeFilterExprParam(encoded)).toEqual(expr);
+    expect(summarizeFilterExpr(expr)).toBe("NOT (country eq US OR path regex ^/docs)");
+
+    // Reject depth > 8
+    let deep: FilterExpr = { dimension: "country", op: "eq", value: "US" };
+    for (let i = 0; i < 9; i += 1) {
+      deep = { not: deep };
+    }
+    expect(decodeFilterExprParam(JSON.stringify(deep))).toBeUndefined();
+    expect(decodeFilterExprParam("{bad-json")).toBeUndefined();
+
+    expect(toggleLeafFilter([], "country", "US")).toEqual([
+      { dimension: "country", op: "eq", value: "US" },
+    ]);
+    expect(
+      toggleLeafFilter([{ dimension: "country", op: "eq", value: "US" }], "country", "US"),
+    ).toEqual([]);
   });
 });
 

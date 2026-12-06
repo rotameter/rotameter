@@ -58,7 +58,7 @@ function BreakdownsPluginView({
     activeGroup.dimensions.find((d) => d.value === dimension)?.label ?? dimension;
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["breakdowns", q.siteId, q.range, q.from, q.to, q.filters, dimension],
+    queryKey: ["breakdowns", q.siteId, q.range, q.from, q.to, q.filters, q.filter_expr, dimension],
     queryFn: ({ signal }) =>
       api.query(
         {
@@ -67,6 +67,7 @@ function BreakdownsPluginView({
           metrics: ["visitors", "pageviews", "visits", "bounce_rate", "avg_visit_duration_ms"],
           group_by: [dimension],
           filters: q.filters,
+          filter_expr: q.filter_expr,
           limit: 200,
         },
         signal,
@@ -107,6 +108,7 @@ function BreakdownsPluginView({
         metrics: ["visitors", "pageviews", "visits", "bounce_rate", "avg_visit_duration_ms"],
         group_by: [dimension],
         filters: q.filters,
+        filter_expr: q.filter_expr,
         limit: 1000,
       });
       triggerDownload(

@@ -109,11 +109,19 @@ export interface KpiSummary {
   avg_visit_duration_ms: number;
 }
 
+export type FilterOp = "eq" | "neq" | "in" | "contains" | "prefix" | "regex";
+
 export interface QueryFilter {
   dimension: string;
-  op: "eq" | "neq" | "in" | "contains" | "prefix" | "regex";
+  op: FilterOp;
   value: string | string[];
 }
+
+export type FilterExpr =
+  | { and: FilterExpr[] }
+  | { or: FilterExpr[] }
+  | { not: FilterExpr }
+  | QueryFilter;
 
 export type FunnelOrder = "ordered" | "unordered";
 export type FunnelScope = "session" | "visitor";
@@ -144,6 +152,7 @@ export interface FunnelRequest {
   scope?: FunnelScope;
   window_secs?: number;
   filters?: QueryFilter[];
+  filter_expr?: FilterExpr;
 }
 
 export interface FunnelResponse {
@@ -182,6 +191,7 @@ export interface FlowRequest {
   max_steps?: number;
   top_nodes_per_step?: number;
   filters?: QueryFilter[];
+  filter_expr?: FilterExpr;
 }
 
 export interface FlowResponse {
@@ -215,6 +225,7 @@ export interface AttributionRequest {
   model?: AttributionModel;
   dimension?: string;
   filters?: QueryFilter[];
+  filter_expr?: FilterExpr;
   limit?: number;
 }
 
@@ -340,6 +351,7 @@ export interface QueryRequest {
   metrics: string[];
   group_by?: string[];
   filters?: QueryFilter[];
+  filter_expr?: FilterExpr;
   compare_previous?: boolean;
   limit?: number;
   offset?: number;
@@ -392,6 +404,7 @@ export interface DashboardQueryState {
   interval: Granularity;
   compare: boolean;
   filters: QueryFilter[];
+  filter_expr?: FilterExpr;
 }
 
 export type PluginNavGroup = "overview" | "dashboards" | "reports" | "live" | "system";

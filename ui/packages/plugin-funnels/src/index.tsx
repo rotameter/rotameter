@@ -40,7 +40,18 @@ function FunnelsPluginView() {
   );
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["funnel", q.siteId, q.range, q.from, q.to, q.filters, validSteps, order, scope],
+    queryKey: [
+      "funnel",
+      q.siteId,
+      q.range,
+      q.from,
+      q.to,
+      q.filters,
+      q.filter_expr,
+      validSteps,
+      order,
+      scope,
+    ],
     queryFn: ({ signal }) =>
       api.queryFunnel(
         q.siteId,
@@ -50,6 +61,7 @@ function FunnelsPluginView() {
           order,
           scope,
           filters: q.filters,
+          filter_expr: q.filter_expr,
         },
         signal,
       ),

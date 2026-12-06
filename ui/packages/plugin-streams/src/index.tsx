@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChartHost,
+  toQueryRange,
   useApiClient,
   useDashboardQuery,
   type FlowDirection,
@@ -28,17 +29,29 @@ function StreamsPluginView() {
   const [maxSteps, setMaxSteps] = useState("4");
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["flows", q.siteId, q.range, q.filters, direction, anchorPath, maxSteps],
+    queryKey: [
+      "flows",
+      q.siteId,
+      q.range,
+      q.from,
+      q.to,
+      q.filters,
+      q.filter_expr,
+      direction,
+      anchorPath,
+      maxSteps,
+    ],
     queryFn: ({ signal }) =>
       api.queryFlows(
         q.siteId,
         {
-          range: { preset: q.range },
+          range: toQueryRange(q),
           direction,
           anchor_path: anchorPath.trim() || undefined,
           max_steps: Number.parseInt(maxSteps, 10) || 4,
           top_nodes_per_step: 8,
           filters: q.filters,
+          filter_expr: q.filter_expr,
         },
         signal,
       ),

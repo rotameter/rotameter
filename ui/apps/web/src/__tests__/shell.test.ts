@@ -63,15 +63,16 @@ describe("URL search param validation & filter serialization", () => {
       range: "7d",
       from: "2026-11-01T00:00:00Z",
       to: "2026-11-15T23:59:59Z",
+      f: "path:=~^/blog/.*",
+      fx: JSON.stringify({
+        or: [
+          { dimension: "country", op: "eq", value: "US" },
+          { dimension: "device", op: "eq", value: "mobile" },
+        ],
+      }),
     });
-    expect(custom).toEqual({
-      range: "7d",
-      from: "2026-11-01T00:00:00Z",
-      to: "2026-11-15T23:59:59Z",
-      interval: "day",
-      compare: false,
-      f: "",
-    });
+    expect(custom.from).toBe("2026-11-01T00:00:00Z");
+    expect(custom.to).toBe("2026-11-15T23:59:59Z");
     expect(searchToQueryState("demo.local", custom)).toEqual({
       siteId: "demo.local",
       range: "7d",
@@ -79,8 +80,17 @@ describe("URL search param validation & filter serialization", () => {
       to: "2026-11-15T23:59:59Z",
       interval: "day",
       compare: false,
-      filters: [],
+      filters: [{ dimension: "path", op: "regex", value: "^/blog/.*" }],
+      filter_expr: {
+        or: [
+          { dimension: "country", op: "eq", value: "US" },
+          { dimension: "device", op: "eq", value: "mobile" },
+        ],
+      },
     });
+    expect(serializeFiltersParam([{ dimension: "path", op: "regex", value: "^/blog/.*" }])).toBe(
+      "path:=~^/blog/.*",
+    );
   });
 });
 

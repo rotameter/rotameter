@@ -20,6 +20,7 @@ export {
   useAuth,
   useCapabilities,
   useDashboardQuery,
+  useFilterActions,
   useSetTelemetryMeta,
   useTelemetryMeta,
   useUpdateQuery,
@@ -27,6 +28,18 @@ export {
   type DashboardProviderProps,
   type UpdateQueryOptions,
 } from "./context";
+export {
+  countFilterNodes,
+  decodeFilterExprParam,
+  encodeFilterExprParam,
+  filterExprDepth,
+  isLeafFilter,
+  MAX_FILTER_AST_DEPTH,
+  MAX_FILTER_AST_NODES,
+  summarizeFilterExpr,
+  toggleLeafFilter,
+  validateFilterExpr,
+} from "./filterExpr";
 export { isPluginEnabled, loadEnabledPlugins } from "./registry";
 export { GeoChoropleth, type GeoChoroplethProps } from "./geo/GeoChoropleth";
 export {
@@ -69,6 +82,8 @@ export type {
   DashboardUpdateRequest,
   DashboardWidgetSpec,
   DashboardWidgetType,
+  FilterExpr,
+  FilterOp,
   FlowDirection,
   FlowLink,
   FlowNode,

@@ -1,6 +1,14 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { RotameterApiClient } from "./api";
-import type { AuthMeResponse, CapabilitiesResponse, DashboardQueryState, QueryMeta } from "./types";
+import type {
+  AuthMeResponse,
+  CapabilitiesResponse,
+  DashboardQueryState,
+  FilterExpr,
+  QueryFilter,
+  QueryMeta,
+} from "./types";
+import { toggleLeafFilter } from "./filterExpr";
 
 export interface UpdateQueryOptions {
   mode?: "push" | "replace";
@@ -64,4 +72,25 @@ export function useTelemetryMeta(): QueryMeta | null {
 
 export function useSetTelemetryMeta(): (meta: QueryMeta | null) => void {
   return useRequiredContext().setTelemetryMeta;
+}
+
+export function useFilterActions() {
+  const ctx = useRequiredContext();
+  return {
+    addFilter: (filter: QueryFilter) =>
+      ctx.updateQuery({ filters: [...ctx.query.filters, filter] }, { mode: "push" }),
+    removeFilterAt: (index: number) =>
+      ctx.updateQuery(
+        { filters: ctx.query.filters.filter((_, i) => i !== index) },
+        { mode: "push" },
+      ),
+    toggleFilter: (dimension: string, value: string) =>
+      ctx.updateQuery(
+        { filters: toggleLeafFilter(ctx.query.filters, dimension, value) },
+        { mode: "push" },
+      ),
+    setFilterExpr: (filter_expr: FilterExpr | undefined) =>
+      ctx.updateQuery({ filter_expr }, { mode: "push" }),
+    clearFilters: () => ctx.updateQuery({ filters: [], filter_expr: undefined }, { mode: "push" }),
+  };
 }

@@ -18,7 +18,17 @@ function OverviewPluginView() {
   const setMeta = useSetTelemetryMeta();
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["overview", q.siteId, q.range, q.from, q.to, q.interval, q.compare, q.filters],
+    queryKey: [
+      "overview",
+      q.siteId,
+      q.range,
+      q.from,
+      q.to,
+      q.interval,
+      q.compare,
+      q.filters,
+      q.filter_expr,
+    ],
     queryFn: ({ signal }) =>
       api.query(
         {
@@ -35,6 +45,7 @@ function OverviewPluginView() {
           ],
           compare_previous: q.compare,
           filters: q.filters,
+          filter_expr: q.filter_expr,
           limit: 50,
         },
         signal,

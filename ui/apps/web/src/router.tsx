@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import {
   DashboardProvider,
+  encodeFilterExprParam,
   loadEnabledPlugins,
   RotameterApiClient,
   type AuthMeResponse,
@@ -168,12 +169,15 @@ function RootShell() {
       const hasTo = "to" in patch;
       const nextFrom = hasFrom ? patch.from : search.from;
       const nextTo = hasTo ? patch.to : search.to;
+      const hasFx = "filter_expr" in patch;
+      const nextFx = hasFx ? encodeFilterExprParam(patch.filter_expr) : search.fx;
       const nextSearch: DashboardSearchParams = {
         range: patch.range ?? search.range,
         ...(nextFrom && nextTo ? { from: nextFrom, to: nextTo } : {}),
         interval: patch.interval ?? search.interval,
         compare: patch.compare ?? search.compare,
         f: patch.filters ? serializeFiltersParam(patch.filters) : search.f,
+        ...(nextFx ? { fx: nextFx } : {}),
       };
       const path =
         activeRouteId === "admin" || activeRouteId === "cluster"

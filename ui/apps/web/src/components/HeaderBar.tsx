@@ -1,7 +1,9 @@
 import {
+  summarizeFilterExpr,
   useAuth,
   useCapabilities,
   useDashboardQuery,
+  useFilterActions,
   useTelemetryMeta,
   useUpdateQuery,
   type Granularity,
@@ -12,6 +14,7 @@ import {
   BrandIcon,
   Button,
   DateRangePicker,
+  FilterAstBuilder,
   FilterChip,
   Input,
   Popover,
@@ -59,6 +62,7 @@ export function HeaderBar({
   const auth = useAuth();
   const q = useDashboardQuery();
   const updateQuery = useUpdateQuery();
+  const { addFilter, removeFilterAt, setFilterExpr, clearFilters } = useFilterActions();
   const meta = useTelemetryMeta();
 
   const telemetryLabel = meta?.partial_nodes
@@ -204,16 +208,31 @@ export function HeaderBar({
             label={f.dimension}
             operator={f.op}
             value={Array.isArray(f.value) ? f.value.join("|") : f.value}
-            onRemove={() =>
-              updateQuery({ filters: q.filters.filter((_, i) => i !== idx) }, { mode: "push" })
-            }
+            onRemove={() => removeFilterAt(idx)}
           />
         ))}
+        {q.filter_expr ? (
+          <FilterChip
+            label="AST"
+            operator="·"
+            value={summarizeFilterExpr(q.filter_expr)}
+            onRemove={() => setFilterExpr(undefined)}
+          />
+        ) : null}
+        <FilterAstBuilder
+          activeExpr={q.filter_expr}
+          onAddLeaf={(leaf) => addFilter(leaf)}
+          onApplyExpr={(expr) => setFilterExpr(expr)}
+          onApplyRawFlat={(raw) => {
+            onFilterInputChange(raw);
+            updateQuery({ filters: parseFiltersParam(raw) }, { mode: "push" });
+          }}
+        />
         <Input
           aria-label="Filter expression"
           placeholder="country:US,path:/blog/*"
           value={filterInput}
-          className="w-48"
+          className="w-44"
           onChange={(e) => {
             const raw = e.target.value;
             onFilterInputChange(raw);
@@ -225,12 +244,12 @@ export function HeaderBar({
             }
           }}
         />
-        {q.filters.length > 0 ? (
+        {q.filters.length > 0 || q.filter_expr ? (
           <Button
             variant="ghost"
             onClick={() => {
               onFilterInputChange("");
-              updateQuery({ filters: [] }, { mode: "push" });
+              clearFilters();
             }}
           >
             Clear all

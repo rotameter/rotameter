@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  toQueryRange,
   useApiClient,
   useDashboardQuery,
   type AttributionModel,
@@ -32,7 +33,10 @@ export function AttributionPanel() {
       "attribution",
       q.siteId,
       q.range,
+      q.from,
+      q.to,
       q.filters,
+      q.filter_expr,
       goalEvent,
       revenueProp,
       model,
@@ -42,12 +46,13 @@ export function AttributionPanel() {
       api.queryAttribution(
         q.siteId,
         {
-          range: { preset: q.range },
+          range: toQueryRange(q),
           goal_event: goalEvent.trim() || "pageview",
           revenue_prop: revenueProp.trim() || undefined,
           model,
           dimension,
           filters: q.filters,
+          filter_expr: q.filter_expr,
           limit: 25,
         },
         signal,

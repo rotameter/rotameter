@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ChartHost,
   getVisualization,
+  toQueryRange,
   useApiClient,
   useDashboardQuery,
   useUpdateQuery,
@@ -121,8 +122,11 @@ export function WidgetCard({ widget, index, total, onMove, onRemove }: WidgetCar
       widget.viz_type,
       q.siteId,
       q.range,
+      q.from,
+      q.to,
       q.interval,
       q.filters,
+      q.filter_expr,
       dimension,
       widget.limit,
     ],
@@ -130,7 +134,7 @@ export function WidgetCard({ widget, index, total, onMove, onRemove }: WidgetCar
       api.query(
         {
           site_id: q.siteId,
-          range: { preset: q.range },
+          range: toQueryRange(q),
           granularity: widget.viz_type === "timeseries" ? q.interval : undefined,
           metrics: ["visitors", "pageviews", "visits"],
           group_by:
@@ -140,6 +144,7 @@ export function WidgetCard({ widget, index, total, onMove, onRemove }: WidgetCar
                 ? [dimension]
                 : [],
           filters: q.filters,
+          filter_expr: q.filter_expr,
           limit: widget.limit ?? (widget.viz_type === "geo_choropleth" ? 120 : 8),
         },
         signal,
@@ -154,16 +159,26 @@ export function WidgetCard({ widget, index, total, onMove, onRemove }: WidgetCar
   });
 
   const funnelRes = useQuery({
-    queryKey: ["builder-widget-funnel", widget.id, q.siteId, q.range, q.filters],
+    queryKey: [
+      "builder-widget-funnel",
+      widget.id,
+      q.siteId,
+      q.range,
+      q.from,
+      q.to,
+      q.filters,
+      q.filter_expr,
+    ],
     queryFn: ({ signal }) =>
       api.queryFunnel(
         q.siteId,
         {
-          range: { preset: q.range },
+          range: toQueryRange(q),
           steps: widget.steps ?? [{ label: "Home", path_eq: "/" }],
           order: "ordered",
           scope: "session",
           filters: q.filters,
+          filter_expr: q.filter_expr,
         },
         signal,
       ),
@@ -172,16 +187,27 @@ export function WidgetCard({ widget, index, total, onMove, onRemove }: WidgetCar
   });
 
   const flowRes = useQuery({
-    queryKey: ["builder-widget-flows", widget.id, q.siteId, q.range, q.filters, widget.direction],
+    queryKey: [
+      "builder-widget-flows",
+      widget.id,
+      q.siteId,
+      q.range,
+      q.from,
+      q.to,
+      q.filters,
+      q.filter_expr,
+      widget.direction,
+    ],
     queryFn: ({ signal }) =>
       api.queryFlows(
         q.siteId,
         {
-          range: { preset: q.range },
+          range: toQueryRange(q),
           direction: widget.direction ?? "forward",
           max_steps: 4,
           top_nodes_per_step: widget.limit ?? 6,
           filters: q.filters,
+          filter_expr: q.filter_expr,
         },
         signal,
       ),

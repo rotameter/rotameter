@@ -1,8 +1,9 @@
-import type {
-  DashboardQueryState,
-  Granularity,
-  QueryFilter,
-  RangePreset,
+import {
+  decodeFilterExprParam,
+  type DashboardQueryState,
+  type Granularity,
+  type QueryFilter,
+  type RangePreset,
 } from "@rotameter/plugin-sdk";
 
 export interface DashboardSearchParams {
@@ -12,6 +13,7 @@ export interface DashboardSearchParams {
   interval: Granularity;
   compare: boolean;
   f: string;
+  fx?: string;
 }
 
 const VALID_RANGES = new Set<RangePreset>(["24h", "7d", "30d", "12m", "all"]);
@@ -36,6 +38,8 @@ export function parseFiltersParam(raw: string): QueryFilter[] {
     if (!dimension || !rhs) continue;
     if (rhs.startsWith("!")) {
       out.push({ dimension, op: "neq", value: rhs.slice(1) });
+    } else if (rhs.startsWith("=~")) {
+      out.push({ dimension, op: "regex", value: rhs.slice(2) });
     } else if (rhs.endsWith("*")) {
       out.push({ dimension, op: "prefix", value: rhs.slice(0, -1) });
     } else if (rhs.startsWith("~")) {
@@ -64,6 +68,7 @@ export function serializeFiltersParam(filters: ReadonlyArray<QueryFilter>): stri
       }
       const scalar = Array.isArray(f.value) ? (f.value[0] ?? "") : f.value;
       if (f.op === "neq") return `${f.dimension}:!${scalar}`;
+      if (f.op === "regex") return `${f.dimension}:=~${scalar}`;
       if (f.op === "prefix") return `${f.dimension}:${scalar}*`;
       if (f.op === "contains") return `${f.dimension}:~${scalar}`;
       return `${f.dimension}:${scalar}`;
@@ -87,12 +92,15 @@ export function validateDashboardSearch(raw: Record<string, unknown>): Dashboard
   const compare =
     raw.compare === true || raw.compare === "prev" || raw.compare === "true" || raw.compare === "1";
   const f = typeof raw.f === "string" ? raw.f : "";
+  const rawFx = typeof raw.fx === "string" ? raw.fx : "";
+  const validFx = decodeFilterExprParam(rawFx) ? rawFx : undefined;
   return {
     range,
     ...(hasCustom ? { from: rawFrom, to: rawTo } : {}),
     interval,
     compare,
     f,
+    ...(validFx ? { fx: validFx } : {}),
   };
 }
 
@@ -100,6 +108,7 @@ export function searchToQueryState(
   siteId: string,
   search: DashboardSearchParams,
 ): DashboardQueryState {
+  const filter_expr = search.fx ? decodeFilterExprParam(search.fx) : undefined;
   return {
     siteId,
     range: search.range,
@@ -107,5 +116,6 @@ export function searchToQueryState(
     interval: search.interval,
     compare: search.compare,
     filters: parseFiltersParam(search.f),
+    ...(filter_expr ? { filter_expr } : {}),
   };
 }

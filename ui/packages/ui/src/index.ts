@@ -18,6 +18,13 @@ export {
 } from "./primitives/DateRangePicker";
 export { Dialog, type DialogProps } from "./primitives/Dialog";
 export { EmptyState, type EmptyStateProps } from "./primitives/EmptyState";
+export {
+  FilterAstBuilder,
+  type FilterAstBuilderProps,
+  type FilterAstExpr,
+  type FilterAstLeaf,
+  type FilterAstOp,
+} from "./primitives/FilterAstBuilder";
 export { FilterChip, type FilterChipProps } from "./primitives/FilterChip";
 export { Input, type InputProps } from "./primitives/Input";
 export { InstrumentFrame, type InstrumentFrameProps } from "./primitives/InstrumentFrame";

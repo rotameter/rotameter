@@ -35,5 +35,6 @@ contract, or trades one quality attribute against another (e.g., RAM footprint v
 | [0007](./0007-opaque-uids-and-saas-tenancy-seams.md) | Adopt opaque prefixed UUIDv7 UIDs, site-scoped dictionaries, and SaaS seams | accepted | RM-3, RM-4, RM-5, RM-7, RM-8, RM-23 |
 | [0008](./0008-oltp-olap-split-arrow-and-multinode-seams.md) | Split OLTP/OLAP storage, adopt feature-gated Arrow exchange, and establish multi-node seams | accepted | RM-22, RM-24, RM-28, RM-29 |
 | [0009](./0009-web-ui-architecture-and-design-system.md) | Adopt Bun-workspace static React UI, CAD flight-instrument token system, feature-gated embedding, and tiered plugin seams | accepted | RM-18, RM-21, RM-22, RM-24, RM-37, RM-38, RM-39, RM-40 |
+| [0010](./0010-privacy-first-session-replay.md) | Adopt Privacy-First Wireframe + Timeline Session Replay and Public Site Policy Manifest | accepted | RM-53, RM-54, RM-24 |
 
-[`madr-template.md`](../templates/madr-template.md) is the starting point for `0010-...`.
+[`madr-template.md`](../templates/madr-template.md) is the starting point for `0011-...`.

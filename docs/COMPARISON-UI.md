@@ -33,7 +33,7 @@ An engineering benchmark comparing **Rotameter**'s UI data display, visualizatio
 | **Inline KPI sparklines & Tufte ref lines** | Built-in (`0.3.0` `RM-43`) | Bold number / area cards | Minimal cards | KPI cards | KPI cards | Summary cards | Summary numbers |
 | **Geo choropleth map** | Offline SVG Natural Earth (`0.4.0` `RM-44`) | World map | World map | World map | World map | Geo map | Map visualization |
 | **Funnels / Flows / Cohorts** | Ordered/unordered funnels, flows, cohorts (`0.4.0`) | Full suite | Funnels & flows | Full suite | Full suite | Explorations | Fallout & Flow |
-| **Heatmaps & session replay** | Cookieless heatmaps (`0.4.0`); replay out of scope | Heatmaps + replay | No | Session replay | Session replay | No | Activity Map |
+| **Heatmaps & session replay** | Cookieless heatmaps (`0.4.0`); zero-text wireframe + timeline replay (`0.5.0` `RM-54`) | Heatmaps + replay | No | Session replay | Session replay | No | Activity Map |
 | **Live event stream UX** | Freeze-on-interact stream (`0.4.0`) | Live events table | Live feed | Live view | Event stream | DebugView / Realtime | Live Stream |
 
 ---

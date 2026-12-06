@@ -76,6 +76,7 @@ An honest engineering comparison between **Rotameter** and established self-host
 | **Auth / OIDC / Multi-org RBAC** | Scoped keys (`0.1.0`); OIDC/CF (`0.3.0`); RBAC (`0.6.0`) | Teams/roles | Teams/roles | Basic | Granular RBAC | Teams | Teams | Org RBAC | Enterprise IAM |
 | **Funnels / Flows / Cohorts** | Funnels, flows, cohorts (`0.4.0` `RM-21`) | Funnels | Journeys / Funnels / Retention | No | Paid plugins | Basic goals | Funnels / Flows | Full suite | Full suite |
 | **Heatmaps (cookieless)** | Opt-in module (`0.4.0` `RM-21`) | No | No | No | Paid plugin | No | No | PostHog (with replay) | No |
+| **Session Replay** | Zero-text wireframe + timeline (`0.5.0` `RM-54`, `ADR-0010`) | No | No | No | Paid plugin | No | Rybbit (DOM) | PostHog (DOM) | Mixpanel / Amplitude (DOM) |
 
 ---
 
@@ -88,4 +89,4 @@ An honest engineering comparison between **Rotameter** and established self-host
 
 **When another tool is the better fit:**
 - Need **multi-step funnels, cohorts, or heatmaps in production today**? Use **PostHog**, **OpenPanel**, **Umami**, or **Mixpanel** until Rotameter `0.4.0`.
-- Need **DOM session replays**? Explicitly out of scope for Rotameter; use **PostHog** or **Rybbit**.
+- Need **pixel-exact full DOM session replays**? Rotameter `0.5.0` (`RM-54`) ships opt-in zero-text wireframe + event-timeline replay (never capturing visitor text/inputs); if you need full `rrweb` DOM mutation recording, use **PostHog** or **Rybbit**.

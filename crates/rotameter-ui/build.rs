@@ -46,6 +46,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "pub(crate) const IS_PLACEHOLDER: bool = false;\npub(crate) static EMBEDDED_ASSETS: &[(&str, &[u8])] = &[\n",
     );
     for (rel, abs) in files {
+        println!("cargo:rerun-if-changed={}", abs.display());
         let len = fs::metadata(&abs).map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX));
         total_bytes = total_bytes.saturating_add(len);
         let escaped_rel = rel.escape_default();

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "vp build",
+    "dev": "bun --bun vp dev",
+    "build": "bun --bun vp build",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

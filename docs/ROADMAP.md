@@ -53,13 +53,14 @@ Rotameter follows Rust/Cargo SemVer conventions (`0.x` minor milestones keep sin
 
 ---
 
-## `0.4.0` — Product Analytics & Web UI v2 (`RM-21`: `RM-55`..`RM-59`, `RM-44`, `RM-53`)
+## `0.4.0` — Product Analytics & Web UI v2 (`RM-21`: `RM-55`..`RM-59`, `RM-44`, `RM-53`, `RM-63`)
 
 - **Compound Filter & Query Engine (`RM-55`, `RM-56`):** Recursive boolean filter AST (`AND`/`OR`/`NOT` + bounded regex), multi-step conversion funnels (ordered & unordered with drop-off), page-transition user flows, and revenue/goal + first-touch/last-touch attribution (within the active salt window), with full parity across `rotameter-store-sqlite` and `rotameter-store-duckdb`.
 - **SSE Streams & Saved Dashboards (`RM-57`):** Bounded `broadcast` ingest tap + Server-Sent Events `GET /v1/sites/{site}/stream` (with initial recent-events backfill) and `ControlPlaneStore` saved dashboards CRUD (`/v1/sites/{site}/dashboards`).
 - **Web UI v2 Plugins (`RM-58`, `RM-59`):** Lazy-loaded `@rotameter/plugin-funnels` (owned SVG funnel + attribution), `@rotameter/plugin-streams` (freeze-on-interact SSE live stream + owned SVG Sankey user flows), and `@rotameter/plugin-builder` (saved dashboards + URL query builder consuming `@rotameter/plugin-sdk` visualizations; zero ECharts/WebGL; `SPEC-UI.md`).
 - **Offline SVG World Geo Map (`RM-44`):** Self-contained, lazy-loaded SVG world choropleth using bundled Natural Earth TopoJSON (zero external tile requests), `tokens.css` quantized sequential scale, click-to-filter country sync in `@rotameter/plugin-breakdowns`, and reusable `viz_type` registration in `@rotameter/plugin-sdk`.
 - **Public Site Policy Manifest (`RM-53`, `ADR-0010`):** Cacheable `GET /v1/sites/{site}/policy` (`ETag` + `Cache-Control`, `respect_dnt`, opt-in `expose_public_policy`), plus `fetchSitePolicy` / `handleSitePolicyProxy` helpers in `integrations/astro-cloudflare`.
+- **Pre-Release Seed Enhancement (`RM-63`):** Expand `rotameter seed` (`rotameter-cli`) at the end of `0.4.0` to synthesize funnel journeys, page flows, goals/revenue, broad geo diversity (`RM-44`), public policy flags, and sample saved dashboards.
 - **Deferred (`0.4.x` / `0.5.0+`):** Click/scroll heatmaps + engaged-time collector module (`RM-60`) and retention cohorts (`RM-61`) move to `0.4.x`; Google Search Console sync (`RM-62`) moves to `0.5.0+`.
 
 ---

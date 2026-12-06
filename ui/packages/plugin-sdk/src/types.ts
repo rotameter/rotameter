@@ -111,8 +111,142 @@ export interface KpiSummary {
 
 export interface QueryFilter {
   dimension: string;
-  op: "eq" | "neq" | "in" | "contains" | "prefix";
+  op: "eq" | "neq" | "in" | "contains" | "prefix" | "regex";
   value: string | string[];
+}
+
+export type FunnelOrder = "ordered" | "unordered";
+export type FunnelScope = "session" | "visitor";
+
+export interface FunnelStep {
+  label?: string;
+  event_name?: string;
+  path_eq?: string;
+  path_prefix?: string;
+  path_regex?: string;
+}
+
+export interface FunnelStepResult {
+  index: number;
+  label: string;
+  entered: number;
+  conversion_rate: number;
+  step_conversion_rate: number;
+  drop_off: number;
+  drop_off_rate: number;
+  median_time_from_prev_ms: number | null;
+}
+
+export interface FunnelRequest {
+  range: { preset: RangePreset } | { from: string; to: string };
+  steps: FunnelStep[];
+  order?: FunnelOrder;
+  scope?: FunnelScope;
+  window_secs?: number;
+  filters?: QueryFilter[];
+}
+
+export interface FunnelResponse {
+  site_id: string;
+  slug: string;
+  timezone: string;
+  window: { from: string; to: string };
+  order: FunnelOrder;
+  scope: FunnelScope;
+  steps: FunnelStepResult[];
+  overall_conversion_rate: number;
+  query_ms: number;
+}
+
+export type FlowDirection = "forward" | "backward";
+
+export interface FlowNode {
+  id: string;
+  step: number;
+  label: string;
+  sessions: number;
+}
+
+export interface FlowLink {
+  source: string;
+  target: string;
+  step: number;
+  sessions: number;
+  pct_of_source: number;
+}
+
+export interface FlowRequest {
+  range: { preset: RangePreset } | { from: string; to: string };
+  direction?: FlowDirection;
+  anchor_path?: string;
+  max_steps?: number;
+  top_nodes_per_step?: number;
+  filters?: QueryFilter[];
+}
+
+export interface FlowResponse {
+  site_id: string;
+  slug: string;
+  timezone: string;
+  window: { from: string; to: string };
+  direction: FlowDirection;
+  max_steps: number;
+  nodes: FlowNode[];
+  links: FlowLink[];
+  query_ms: number;
+}
+
+export type AttributionModel = "first_touch" | "last_touch";
+
+export interface AttributionRow {
+  key: string;
+  conversions: number;
+  converting_visitors: number;
+  conversion_share: number;
+  revenue: number;
+  revenue_share: number;
+}
+
+export interface AttributionRequest {
+  range: { preset: RangePreset } | { from: string; to: string };
+  goal_event: string;
+  goal_path_prefix?: string;
+  revenue_prop?: string;
+  model?: AttributionModel;
+  dimension?: string;
+  filters?: QueryFilter[];
+  limit?: number;
+}
+
+export interface AttributionResponse {
+  site_id: string;
+  slug: string;
+  timezone: string;
+  window: { from: string; to: string };
+  goal_event: string;
+  model: AttributionModel;
+  dimension: string;
+  total_conversions: number;
+  total_converting_visitors: number;
+  total_revenue: number;
+  rows: AttributionRow[];
+  query_ms: number;
+}
+
+export interface LiveStreamEvent {
+  backfill: boolean;
+  ts_ms: number;
+  site_id: string;
+  event_kind: string;
+  path: string;
+  country: string;
+  region: string;
+  channel: string;
+  device_type: string;
+  browser: string;
+  os: string;
+  ref_host: string;
+  props: Record<string, string>;
 }
 
 export type RangePreset = "24h" | "7d" | "30d" | "12m" | "all";

@@ -19,9 +19,11 @@
         "@rotameter/plugin-admin": "workspace:*",
         "@rotameter/plugin-breakdowns": "workspace:*",
         "@rotameter/plugin-cluster": "workspace:*",
+        "@rotameter/plugin-funnels": "workspace:*",
         "@rotameter/plugin-overview": "workspace:*",
         "@rotameter/plugin-realtime": "workspace:*",
         "@rotameter/plugin-sdk": "workspace:*",
+        "@rotameter/plugin-streams": "workspace:*",
         "@rotameter/ui": "workspace:*",
         "@tanstack/react-query": "^5.70.0",
         "@tanstack/react-router": "^1.115.0",
@@ -65,6 +67,16 @@
         "react": "^19.1.0",
       },
     },
+    "packages/plugin-funnels": {
+      "name": "@rotameter/plugin-funnels",
+      "version": "0.4.0",
+      "dependencies": {
+        "@rotameter/plugin-sdk": "workspace:*",
+        "@rotameter/ui": "workspace:*",
+        "@tanstack/react-query": "^5.70.0",
+        "react": "^19.1.0",
+      },
+    },
     "packages/plugin-overview": {
       "name": "@rotameter/plugin-overview",
       "version": "0.3.0",
@@ -101,6 +113,16 @@
       "peerDependencies": {
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
+      },
+    },
+    "packages/plugin-streams": {
+      "name": "@rotameter/plugin-streams",
+      "version": "0.4.0",
+      "dependencies": {
+        "@rotameter/plugin-sdk": "workspace:*",
+        "@rotameter/ui": "workspace:*",
+        "@tanstack/react-query": "^5.70.0",
+        "react": "^19.1.0",
       },
     },
     "packages/ui": {
@@ -381,11 +403,15 @@
 
     "@rotameter/plugin-cluster": ["@rotameter/plugin-cluster@workspace:packages/plugin-cluster"],
 
+    "@rotameter/plugin-funnels": ["@rotameter/plugin-funnels@workspace:packages/plugin-funnels"],
+
     "@rotameter/plugin-overview": ["@rotameter/plugin-overview@workspace:packages/plugin-overview"],
 
     "@rotameter/plugin-realtime": ["@rotameter/plugin-realtime@workspace:packages/plugin-realtime"],
 
     "@rotameter/plugin-sdk": ["@rotameter/plugin-sdk@workspace:packages/plugin-sdk"],
+
+    "@rotameter/plugin-streams": ["@rotameter/plugin-streams@workspace:packages/plugin-streams"],
 
     "@rotameter/ui": ["@rotameter/ui@workspace:packages/ui"],
 

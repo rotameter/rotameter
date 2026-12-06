@@ -17,7 +17,9 @@ import type { DensityPreference, ThemePreference, UiPreferences } from "../prefe
 const NAV_ICON_BY_ID: Record<string, BrandIconName> = {
   overview: "rm-throughput",
   breakdowns: "rm-segments",
+  funnels: "rm-threshold",
   realtime: "rm-stream",
+  streams: "rm-stream",
   admin: "rm-control",
   cluster: "rm-equilibrium",
 };

@@ -1,9 +1,15 @@
 import type {
   ApiKeyMetadata,
+  AttributionRequest,
+  AttributionResponse,
   AuthMeResponse,
   CapabilitiesResponse,
   CreatedApiKey,
   CreateKeyRequest,
+  FlowRequest,
+  FlowResponse,
+  FunnelRequest,
+  FunnelResponse,
   HealthResponse,
   QueryRequest,
   QueryResponse,
@@ -215,5 +221,38 @@ export class RotameterApiClient {
 
   realtime(site: string, signal?: AbortSignal): Promise<RealtimeResponse> {
     return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/realtime`, { signal });
+  }
+
+  queryFunnel(site: string, req: FunnelRequest, signal?: AbortSignal): Promise<FunnelResponse> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/funnels`, {
+      method: "POST",
+      body: JSON.stringify(req),
+      signal,
+    });
+  }
+
+  queryFlows(site: string, req: FlowRequest, signal?: AbortSignal): Promise<FlowResponse> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/flows`, {
+      method: "POST",
+      body: JSON.stringify(req),
+      signal,
+    });
+  }
+
+  queryAttribution(
+    site: string,
+    req: AttributionRequest,
+    signal?: AbortSignal,
+  ): Promise<AttributionResponse> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/attribution`, {
+      method: "POST",
+      body: JSON.stringify(req),
+      signal,
+    });
+  }
+
+  streamUrl(site: string, backfill = 25): string {
+    const clamped = Math.max(0, Math.min(50, Math.floor(backfill)));
+    return `${this.stream_base_url}/v1/sites/${encodeURIComponent(site)}/stream?backfill=${clamped}`;
   }
 }

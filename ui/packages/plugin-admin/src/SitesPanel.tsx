@@ -117,7 +117,10 @@ export function SitesPanel() {
                     {site.salt_rotation}
                   </td>
                   <td className="p-(--density-cell-pad) text-(--fg-secondary) text-(length:--text-xs)">
-                    <span>{site.respect_gpc ? "GPC" : "GPC:Off"} · {site.respect_dnt ? "DNT" : "DNT:Off"}</span>
+                    <span>
+                      {site.respect_gpc ? "GPC" : "GPC:Off"} ·{" "}
+                      {site.respect_dnt ? "DNT" : "DNT:Off"}
+                    </span>
                     {site.expose_public_policy ? (
                       <span className="ml-1.5 border border-(--border-strong) bg-(--bg-elevated) px-1 py-0.5 text-(length:--text-xs) text-(--fg-secondary) rounded-xs">
                         PUBLIC

@@ -27,6 +27,29 @@ export {
   type UpdateQueryOptions,
 } from "./context";
 export { isPluginEnabled, loadEnabledPlugins } from "./registry";
+export { GeoChoropleth, type GeoChoroplethProps } from "./geo/GeoChoropleth";
+export {
+  decodeWorldTopoJson,
+  GEO_MAP_HEIGHT,
+  GEO_MAP_WIDTH,
+  GEO_SCALE_VARS,
+  quantizeGeoValue,
+  type DecodedCountryShape,
+  type GeoCountryDatum,
+  type GeoScaleBin,
+  type WorldTopoJson,
+} from "./geo/topoDecode";
+export {
+  ISO_NUMERIC_TO_COUNTRY,
+  resolveCountryMeta,
+  type IsoCountryInfo,
+} from "./geo/isoCountries";
+export {
+  getVisualization,
+  listVisualizations,
+  registerVisualization,
+  type GeoChoroplethVizPayload,
+} from "./visualizations";
 export type {
   ApiKeyMetadata,
   ApiScope,

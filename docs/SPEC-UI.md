@@ -151,6 +151,10 @@ All UI endpoints live under `/v1/*` and use `snake_case` JSON (`SPEC-API.md`).
   --series-4: #7E22CE;
   --series-5: #A16207;
   --series-6: #334155;
+
+  /* Quantized Geo Choropleth Scale (Light) */
+  --geo-scale-0: #E3E7ED;
+  --geo-scale-5: #0052CC;
 }
 
 /* Dark Mode: Avionics Night (WCAG AA Verified) */
@@ -177,6 +181,10 @@ All UI endpoints live under `/v1/*` and use `snake_case` JSON (`SPEC-API.md`).
   --series-4: #C084FC;
   --series-5: #FACC15;
   --series-6: #94A3B8;
+
+  /* Quantized Geo Choropleth Scale (Dark) */
+  --geo-scale-0: #18202C;
+  --geo-scale-5: #4EA1FF;
 }
 
 /* Tiered Density Scales (Root and Container Overridable) */
@@ -222,6 +230,7 @@ Every time-series, pulse, and summary visualization must adhere to Rotameter's h
 - **Hybrid Pinned HUD + Floating Crosshair Popover:** Every interactive chart renders (a) a fixed `tabular-nums` HUD readout strip in the chart header that updates on hover or keyboard focus without occluding plotted lines, and (b) a crisp `1px`-bordered floating crosshair popover (`border: 1px solid var(--border-strong)`, zero drop-shadows) near the cursor showing the bucket timestamp, all visible series values, and percentage delta vs. the period average (or comparison period).
 - **Click-to-Lock & Keyboard Scrubbing:** Clicking an interval locks the crosshair/HUD readout for inspection (`LOCKED` indicator; second click or `Escape` unlocks). Focusable chart frames (`tabIndex={0}`) support `ArrowLeft`/`ArrowRight` (step buckets), `Home`/`End` (jump bounds), `Enter`/`Space` (toggle lock), and `Escape` (unlock/clear), paired with `ChartHost`'s tabular data fallback toggle.
 - **Tufte High Data-Ink Ratio:** Suppress vertical gridlines (`grid.show = false` on X-axis) and Y-axis tick stubs; use subtle dashed horizontal-only gridlines, direct `AVG` / `PEAK` reference lines and monospace annotations on the plot, and compact inline SVG sparklines + period deltas inside KPI summary cards.
+- **Offline SVG Geo Choropleth (`RM-44`):** `GeoChoropleth` in `@rotameter/plugin-sdk` (`viz_type: "geo_choropleth"`) lazy-loads simplified Natural Earth `110m` TopoJSON (`world-atlas`, zero external tile requests), quantizes country metrics onto semantic `--geo-scale-0..5` tokens, follows the hybrid HUD + `1px` popover + `ArrowLeft`/`ArrowRight` scrubbing contract, and syncs click-to-filter (`country`) and region drill-down with `@rotameter/plugin-breakdowns` (`Split` / `Map` / `Table` view modes).
 
 ---
 
@@ -230,5 +239,5 @@ Every time-series, pulse, and summary visualization must adhere to Rotameter's h
 | Version | Modules & Scope |
 | --- | --- |
 | **`0.3.0`** | App shell, `/v1/capabilities` handshake, `/v1/auth/*` (local admin, OIDC, CF Access), theme/density switcher, URL query bar, `@rotameter/plugin-overview` (KPI strip + `uPlot` time-series), `@rotameter/plugin-breakdowns` (Pages, Referrers, UTM/Cohorts, Devices/Geo + CSV/Parquet export), `@rotameter/plugin-realtime` (5m active + 30m pulse), `@rotameter/plugin-admin` (sites & API keys), `@rotameter/plugin-cluster` (single-node health & role status). |
-| **`0.4.0`** | `@rotameter/plugin-funnels` (multi-step ordered/unordered), `@rotameter/plugin-heatmaps` (click/scroll/matrix), `@rotameter/plugin-streams` (live event stream with freeze-on-interact + `stream_base_url`), `@rotameter/plugin-builder` (configurable dashboard/query builder consuming Plugin SDK visualizations). |
+| **`0.4.0`** | `@rotameter/plugin-funnels` (multi-step ordered/unordered + attribution), `@rotameter/plugin-streams` (live SSE stream with freeze-on-interact + Sankey user flows), offline SVG Geo choropleth (`RM-44`, `@rotameter/plugin-sdk` + `@rotameter/plugin-breakdowns`), `@rotameter/plugin-builder` (saved dashboards + URL query builder). |
 | **`0.5.0`** | `@rotameter/plugin-cluster` multinode roster & replication lag when `topology === "cluster"` (`RM-22`); Tier 2 third-party runtime UI plugin loader & iframe sandbox (`RM-24`). |

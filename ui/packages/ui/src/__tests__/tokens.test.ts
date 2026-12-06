@@ -80,6 +80,16 @@ describe("WCAG 2.2 AA & AAA design tokens", () => {
 
       expect(contrastRatio(tokens["--focus-ring"]!, surface)).toBeGreaterThanOrEqual(3.0);
       expect(contrastRatio(tokens["--focus-ring"]!, canvas)).toBeGreaterThanOrEqual(3.0);
+
+      const surfaceLum = relativeLuminance(surface);
+      const geoDeltas = [0, 1, 2, 3, 4, 5].map((i) => {
+        const val = tokens[`--geo-scale-${i}`];
+        expect(val).toBeDefined();
+        return Math.abs(relativeLuminance(val!) - surfaceLum);
+      });
+      for (let i = 1; i < geoDeltas.length; i += 1) {
+        expect(geoDeltas[i]!).toBeGreaterThan(geoDeltas[i - 1]!);
+      }
     });
   }
 

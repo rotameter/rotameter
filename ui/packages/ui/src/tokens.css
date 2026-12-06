@@ -39,6 +39,13 @@
   --series-4: #7e22ce;
   --series-5: #a16207;
   --series-6: #334155;
+
+  --geo-scale-0: #e3e7ed;
+  --geo-scale-1: #c5d7f2;
+  --geo-scale-2: #8cb4eb;
+  --geo-scale-3: #4d8be0;
+  --geo-scale-4: #1d6bd6;
+  --geo-scale-5: #0052cc;
 }
 
 /* Dark Mode: Avionics Night (WCAG AA Verified) */
@@ -65,6 +72,13 @@
   --series-4: #c084fc;
   --series-5: #facc15;
   --series-6: #94a3b8;
+
+  --geo-scale-0: #18202c;
+  --geo-scale-1: #1d324d;
+  --geo-scale-2: #224a78;
+  --geo-scale-3: #2a66ab;
+  --geo-scale-4: #3882d6;
+  --geo-scale-5: #4ea1ff;
 }
 
 /* Tiered Density Scales (Spacing, Height & Progressive Disclosure — Typography stays WCAG AA constant) */

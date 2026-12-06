@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  GeoChoropleth,
+  getVisualization,
   useApiClient,
   useAuth,
   useCapabilities,
   useDashboardQuery,
   useSetTelemetryMeta,
   useUpdateQuery,
+  type GeoCountryDatum,
   type PluginManifest,
 } from "@rotameter/plugin-sdk";
 import { BrandIcon, Button, InstrumentFrame, Select, Tabs } from "@rotameter/ui";
@@ -34,6 +37,7 @@ function BreakdownsPluginView() {
 
   const [groupId, setGroupId] = useState<BreakdownGroupId>("pages");
   const [dimension, setDimension] = useState<string>("path");
+  const [geoViewMode, setGeoViewMode] = useState<"split" | "map" | "table">("split");
   const [exporting, setExporting] = useState<"csv" | "parquet" | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -120,30 +124,97 @@ function BreakdownsPluginView() {
     }
   };
 
+  const geoRows: GeoCountryDatum[] = useMemo(
+    () =>
+      dimension === "country"
+        ? rows.map((r) => ({
+            country: r.value,
+            visitors: r.visitors,
+            pageviews: r.pageviews,
+            visits: r.visits,
+          }))
+        : [],
+    [dimension, rows],
+  );
+
+  const activeCountryFilter = useMemo(() => {
+    const match = q.filters.find((f) => f.dimension === "country" && f.op === "eq");
+    return typeof match?.value === "string" ? match.value : null;
+  }, [q.filters]);
+
   const canParquetExport = caps.features.arrow_export && auth.scope === "admin";
+  const showGeoControls =
+    groupId === "devices_geo" && (dimension === "country" || dimension === "region");
 
   const tableContent = isPending ? (
     <p className="text-(--fg-muted)">Querying {activeDimLabel} breakdown…</p>
   ) : error ? (
     <p className="text-(--signal-crit)">{error.message}</p>
   ) : (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      {showGeoControls ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-(--border-hairline) bg-(--bg-sunken) px-2.5 py-1.5">
+          {dimension === "country" ? (
+            <div className="flex items-center gap-1.5" role="group" aria-label="Geo view mode">
+              {(["split", "map", "table"] as const).map((mode) => (
+                <Button
+                  key={mode}
+                  variant={geoViewMode === mode ? "primary" : "secondary"}
+                  onClick={() => setGeoViewMode(mode)}
+                >
+                  {mode === "split" ? "Split" : mode === "map" ? "Map" : "Table"}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <span className="text-(length:--text-xs) text-(--fg-secondary)">
+              Showing regions{activeCountryFilter ? ` in ${activeCountryFilter}` : ""}
+            </span>
+          )}
+          <div className="flex items-center gap-2">
+            {dimension === "country" && activeCountryFilter ? (
+              <Button variant="secondary" onClick={() => setDimension("region")}>
+                Drill down to Regions ({activeCountryFilter})
+              </Button>
+            ) : null}
+            {dimension === "region" ? (
+              <Button variant="secondary" onClick={() => setDimension("country")}>
+                Back to World Map
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      {dimension === "country" && geoViewMode !== "table" ? (
+        <GeoChoropleth
+          rows={geoRows}
+          activeCountry={activeCountryFilter}
+          onSelectCountry={(code) =>
+            updateQuery(
+              { filters: toggleDimensionFilter(q.filters, "country", code) },
+              { mode: "push" },
+            )
+          }
+        />
+      ) : null}
       {data.meta.truncated_by_cardinality_cap ? (
         <div className="border border-(--signal-warn) bg-(--bg-elevated) px-2.5 py-1.5 text-(length:--text-xs) text-(--signal-warn)">
           Breakdown truncated at server cardinality cap ({data.meta.total_rows} rows shown).
         </div>
       ) : null}
-      <BreakdownTable
-        dimensionLabel={activeDimLabel}
-        rows={rows}
-        activeFilterValue={activeFilterValue}
-        onSelectValue={(val) =>
-          updateQuery(
-            { filters: toggleDimensionFilter(q.filters, dimension, val) },
-            { mode: "push" },
-          )
-        }
-      />
+      {dimension !== "country" || geoViewMode !== "map" ? (
+        <BreakdownTable
+          dimensionLabel={activeDimLabel}
+          rows={rows}
+          activeFilterValue={activeFilterValue}
+          onSelectValue={(val) =>
+            updateQuery(
+              { filters: toggleDimensionFilter(q.filters, dimension, val) },
+              { mode: "push" },
+            )
+          }
+        />
+      ) : null}
     </div>
   );
 
@@ -227,14 +298,17 @@ function BreakdownsPluginView() {
   );
 }
 
+const geoViz = getVisualization("geo_choropleth");
+
 const manifest: PluginManifest = {
   id: "breakdowns",
   name: "Breakdowns",
-  version: "0.3.0",
+  version: "0.4.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
   nav_items: [{ id: "breakdowns", label: "Breakdowns", path: "breakdowns", order: 20 }],
   routes: [{ id: "breakdowns", path: "breakdowns", component: BreakdownsPluginView }],
+  visualizations: geoViz ? [geoViz] : undefined,
 };
 
 export default manifest;

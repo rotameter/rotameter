@@ -14,7 +14,7 @@ Rotameter follows Rust/Cargo SemVer conventions (`0.x` minor milestones keep sin
 | **`0.1.x`** | **Live VM Soak Fixes** | Non-breaking bugfixes and tuning on `1 vCPU / 1 GB RAM` |
 | **`0.2.0`** *(shipped)* | **Storage Architecture & Arrow Portability** | OLTP/OLAP async trait split, multi-node seams (`SaltProvider` DB persistence, `--role`), `rotameter-arrow` portable Parquet/JSON `backup`/`restore`/`migrate`, opt-in **DuckDB** (`RM-28`) |
 | **`0.3.0`** *(shipped)* | **Initial Web UI & Self-Hoster Essentials** | Optional static Web UI (`--ui=on\|off`), simple admin/OIDC/CF Access auth, hybrid HUD/tooltip charts & UI benchmarks (`RM-18`: `RM-37`..`RM-43`), Streamable HTTP `/mcp` & `--allow-admin` (`RM-20`) |
-| **`0.4.0`** | **Product Analytics & Web UI v2** | Funnels, user flows/streams, cohorts, compound AST, opt-in privacy-safe click/scroll heatmaps & engaged-time module, Web UI builders (`RM-21`), self-contained SVG Geo choropleth map (`RM-44`), public site policy manifest & `astro-cloudflare` hooks (`RM-53`) |
+| **`0.4.0`** | **Product Analytics & Web UI v2** | Compound filter AST (`AND`/`OR`/`NOT` + regex), conversion funnels, user flows & SSE streams, goal/revenue & first/last-touch attribution (SQLite + DuckDB parity), saved dashboards & Web UI v2 (`RM-21`: `RM-55`..`RM-59`), SVG Geo choropleth (`RM-44`), public site policy manifest & `astro-cloudflare` hooks (`RM-53`) |
 | **`0.5.0`** | **Multi-Node Scale, Tier 2 DBs, Importers, Sinks & Replay** | Shared SQL AST (`PostgreSQL`, `MySQL`/`MariaDB` InnoDB), `ClickHouse`, generic ADBC/Flight SQL (`Pinot`, BI/warehouses) (`RM-22`); webhooks, Arrow/Parquet sinks & WASM/plugin seams (`RM-24`); generic dual-mode analytics importer (`RM-45`) + GA4/Plausible/Matomo/GoatCounter/Umami adapters (`RM-46`..`RM-50`); privacy-first wireframe + timeline session replay (`RM-54`, `ADR-0010`) |
 | **`0.6.0`** | **Enterprise Multi-Tenancy, Tags & Tier 3** | Full multi-org RBAC, active-active `SessionStateStore`, Tier 3 adapters on demand (`MongoDB`, CF `D1`/AE, `DataFusion` lakehouse) (`RM-29`), packaged GTM/Zaraz templates (`RM-19`) |
 | **`1.0.0`** | **Stable GA Freeze** | Long-term SemVer lock for `/v1/*`, `Storage` traits, Arrow canonical schema v1, migration lineage, and CLI/MCP |
@@ -53,13 +53,14 @@ Rotameter follows Rust/Cargo SemVer conventions (`0.x` minor milestones keep sin
 
 ---
 
-## `0.4.0` — Product Analytics, Advanced Tracking & Web UI v2 (`RM-21`, `RM-44`, `RM-53`)
+## `0.4.0` — Product Analytics & Web UI v2 (`RM-21`: `RM-55`..`RM-59`, `RM-44`, `RM-53`)
 
-- Multi-step conversion funnels (ordered & unordered), user flows/streams, retention cohorts, revenue/goal & first-touch/last-touch attribution (within the active salt window), Google Search Console sync, and compound boolean filter AST (`AND`/`OR`/`NOT` + regex).
-- Opt-in privacy-safe click/scroll heatmaps and engaged-time heartbeats shipped as a separate collector extension module so base `collect.js` stays `<= 1,536 bytes` gzip.
-- Lazy-loaded Web UI v2 plugins (`@rotameter/plugin-funnels`, `@rotameter/plugin-heatmaps`, `@rotameter/plugin-streams` with freeze-on-interact + `stream_base_url`, and `@rotameter/plugin-builder` consuming `@rotameter/plugin-sdk` visualizations; `SPEC-UI.md`).
-- Self-contained, lazy-loaded SVG world Geo choropleth map view (`RM-44`) using bundled Natural Earth TopoJSON (zero external tile requests), `tokens.css` quantized sequential scale, click-to-filter country sync in `@rotameter/plugin-breakdowns`, and reusable `viz_type` registration in `@rotameter/plugin-sdk`.
-- Cacheable public site policy manifest (`GET /v1/sites/{site}/policy`, `RM-53`, `ADR-0010`) authorized via `rm_ing_`/`rm_rd_` by default with an opt-in per-site `expose_public_policy` boolean, plus `fetchSitePolicy` / `handleSitePolicyProxy` hooks in `integrations/astro-cloudflare` so frontend transparency pages automatically reflect Admin settings without redeploying.
+- **Compound Filter & Query Engine (`RM-55`, `RM-56`):** Recursive boolean filter AST (`AND`/`OR`/`NOT` + bounded regex), multi-step conversion funnels (ordered & unordered with drop-off), page-transition user flows, and revenue/goal + first-touch/last-touch attribution (within the active salt window), with full parity across `rotameter-store-sqlite` and `rotameter-store-duckdb`.
+- **SSE Streams & Saved Dashboards (`RM-57`):** Bounded `broadcast` ingest tap + Server-Sent Events `GET /v1/sites/{site}/stream` (with initial recent-events backfill) and `ControlPlaneStore` saved dashboards CRUD (`/v1/sites/{site}/dashboards`).
+- **Web UI v2 Plugins (`RM-58`, `RM-59`):** Lazy-loaded `@rotameter/plugin-funnels` (owned SVG funnel + attribution), `@rotameter/plugin-streams` (freeze-on-interact SSE live stream + owned SVG Sankey user flows), and `@rotameter/plugin-builder` (saved dashboards + URL query builder consuming `@rotameter/plugin-sdk` visualizations; zero ECharts/WebGL; `SPEC-UI.md`).
+- **Offline SVG World Geo Map (`RM-44`):** Self-contained, lazy-loaded SVG world choropleth using bundled Natural Earth TopoJSON (zero external tile requests), `tokens.css` quantized sequential scale, click-to-filter country sync in `@rotameter/plugin-breakdowns`, and reusable `viz_type` registration in `@rotameter/plugin-sdk`.
+- **Public Site Policy Manifest (`RM-53`, `ADR-0010`):** Cacheable `GET /v1/sites/{site}/policy` (`ETag` + `Cache-Control`, `respect_dnt`, opt-in `expose_public_policy`), plus `fetchSitePolicy` / `handleSitePolicyProxy` helpers in `integrations/astro-cloudflare`.
+- **Deferred (`0.4.x` / `0.5.0+`):** Click/scroll heatmaps + engaged-time collector module (`RM-60`) and retention cohorts (`RM-61`) move to `0.4.x`; Google Search Console sync (`RM-62`) moves to `0.5.0+`.
 
 ---
 

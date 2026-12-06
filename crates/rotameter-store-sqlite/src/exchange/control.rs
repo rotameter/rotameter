@@ -2,12 +2,12 @@
 //! Control-plane export and idempotent import helpers for `SQLite` exchange.
 
 use rotameter_core::error::CoreError;
-use rotameter_core::storage::{ControlPlaneSnapshot, RotatingSaltRecord};
-use rotameter_core::types::{KeyScope, SaltRotation};
+use rotameter_core::storage::ControlPlaneSnapshot;
+use rotameter_core::types::KeyScope;
 use rusqlite::{Connection, TransactionBehavior, params};
 
 use crate::config::map_sql_err;
-use crate::row_decode::{decode_api_key, decode_org, decode_site};
+use crate::row_decode::{decode_api_key, decode_org, decode_rotating_salt, decode_site};
 
 pub(crate) fn export_control_plane_rows(
     conn: &Connection,
@@ -27,7 +27,8 @@ pub(crate) fn export_control_plane_rows(
     let mut site_stmt = conn
         .prepare(
             "SELECT site_id, org_id, slug, display_name, timezone, salt_rotation,
-                    respect_gpc, is_self_site, allowed_origins, allowed_query_keys,
+                    respect_gpc, respect_dnt, expose_public_policy,
+                    is_self_site, allowed_origins, allowed_query_keys,
                     raw_retention_days, created_at_ms, updated_at_ms
              FROM sites ORDER BY created_at_ms ASC, slug ASC",
         )
@@ -102,9 +103,10 @@ pub(crate) fn import_control_plane_rows(
         tx.execute(
             "INSERT OR REPLACE INTO sites (
                site_id, org_id, slug, display_name, timezone, salt_rotation,
-               respect_gpc, is_self_site, allowed_origins, allowed_query_keys,
+               respect_gpc, respect_dnt, expose_public_policy,
+               is_self_site, allowed_origins, allowed_query_keys,
                raw_retention_days, created_at_ms, updated_at_ms
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
             params![
                 site.site_id.as_bytes().as_slice(),
                 site.org_id.as_bytes().as_slice(),
@@ -113,6 +115,8 @@ pub(crate) fn import_control_plane_rows(
                 site.timezone,
                 site.salt_rotation.as_str(),
                 i64::from(site.respect_gpc),
+                i64::from(site.respect_dnt),
+                i64::from(site.expose_public_policy),
                 i64::from(site.is_self_site),
                 origins_json,
                 keys_json,
@@ -167,35 +171,4 @@ pub(crate) fn import_control_plane_rows(
     }
 
     tx.commit().map_err(map_sql_err)
-}
-
-fn decode_rotating_salt(row: &rusqlite::Row<'_>) -> rusqlite::Result<RotatingSaltRecord> {
-    let rot_str: String = row.get(0)?;
-    let rotation = SaltRotation::parse(&rot_str).ok_or_else(|| {
-        rusqlite::Error::FromSqlConversionFailure(
-            0,
-            rusqlite::types::Type::Text,
-            Box::new(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("unknown salt rotation `{rot_str}`"),
-            )),
-        )
-    })?;
-    let blob: Vec<u8> = row.get(2)?;
-    let salt: [u8; 32] = blob.try_into().map_err(|_| {
-        rusqlite::Error::FromSqlConversionFailure(
-            2,
-            rusqlite::types::Type::Blob,
-            Box::new(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "rotating salt must be 32 bytes",
-            )),
-        )
-    })?;
-    Ok(RotatingSaltRecord {
-        rotation,
-        window_id: row.get(1)?,
-        salt,
-        created_at_ms: row.get(3)?,
-    })
 }

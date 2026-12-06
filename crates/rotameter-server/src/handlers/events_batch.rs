@@ -30,6 +30,7 @@ struct BatchContext<'a> {
     ua_str: &'a str,
     prefetch: PrefetchHeaders<'a>,
     gpc_header: bool,
+    dnt_header: bool,
     country: &'a str,
     region: &'a str,
     classified_ua: &'a ClassifiedUa,
@@ -67,6 +68,7 @@ pub(crate) async fn post_events_batch(
         ua_str,
         prefetch: extract_prefetch(&headers),
         gpc_header: header_str(&headers, "sec-gpc").as_deref() == Some("1"),
+        dnt_header: header_str(&headers, "dnt").as_deref() == Some("1"),
         country: &country,
         region: &region,
         classified_ua: &classified_ua,
@@ -180,7 +182,7 @@ fn normalize_batch_item(
     NormalizedReferrer,
     EventProps,
 )> {
-    if site.respect_gpc && ctx.gpc_header {
+    if (site.respect_gpc && ctx.gpc_header) || (site.respect_dnt && ctx.dnt_header) {
         return None;
     }
     let ua_opt = (!effective_ua.is_empty()).then_some(effective_ua);

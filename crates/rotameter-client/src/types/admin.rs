@@ -42,6 +42,12 @@ pub struct UpsertSiteRequest {
     /// Whether `Sec-GPC: 1` requests are ignored.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub respect_gpc: Option<bool>,
+    /// Whether `DNT: 1` requests are ignored.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub respect_dnt: Option<bool>,
+    /// Whether `GET /v1/sites/{site}/policy` allows unauthenticated access.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expose_public_policy: Option<bool>,
     /// Allowed browser origins/hosts for unauthenticated ingestion.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub allowed_origins: Option<Vec<String>>,
@@ -55,6 +61,7 @@ pub struct UpsertSiteRequest {
 
 /// Site metadata returned by `/v1/admin/sites/*`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct SiteResponse {
     /// Immutable prefixed `UUIDv7` site identifier.
     pub site_id: SiteId,
@@ -70,6 +77,12 @@ pub struct SiteResponse {
     pub salt_rotation: SaltRotation,
     /// Whether `Sec-GPC: 1` hits are dropped.
     pub respect_gpc: bool,
+    /// Whether `DNT: 1` hits are dropped.
+    #[serde(default)]
+    pub respect_dnt: bool,
+    /// Whether `GET /v1/sites/{site}/policy` allows unauthenticated access.
+    #[serde(default)]
+    pub expose_public_policy: bool,
     /// Whether this site is the local first-boot `self_site`.
     pub is_self_site: bool,
     /// Allowed browser origins/hosts.

@@ -27,6 +27,11 @@ const MIGRATIONS: &[(u32, &str, &str)] = &[
         "0004_salts",
         include_str!("../migrations/0004_salts.sql"),
     ),
+    (
+        5,
+        "0005_site_policy_flags",
+        include_str!("../migrations/0005_site_policy_flags.sql"),
+    ),
 ];
 
 /// Applies all pending forward migrations atomically and returns the latest schema version.

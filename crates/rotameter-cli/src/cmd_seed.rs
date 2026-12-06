@@ -118,6 +118,8 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
             timezone: "UTC".to_string(),
             salt_rotation: SaltRotation::Daily,
             respect_gpc: false,
+            respect_dnt: false,
+            expose_public_policy: false,
             is_self_site: false,
             allowed_origins: Vec::new(),
             allowed_query_keys: Vec::new(),

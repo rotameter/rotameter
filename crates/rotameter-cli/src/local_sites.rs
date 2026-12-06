@@ -68,6 +68,14 @@ pub(crate) fn site_upsert(
             .respect_gpc
             .or_else(|| prev.map(|p| p.respect_gpc))
             .unwrap_or(false),
+        respect_dnt: req
+            .respect_dnt
+            .or_else(|| prev.map(|p| p.respect_dnt))
+            .unwrap_or(false),
+        expose_public_policy: req
+            .expose_public_policy
+            .or_else(|| prev.map(|p| p.expose_public_policy))
+            .unwrap_or(false),
         is_self_site,
         allowed_origins: req
             .allowed_origins
@@ -146,6 +154,8 @@ fn site_to_response(s: Site) -> SiteResponse {
         timezone: s.timezone,
         salt_rotation: s.salt_rotation,
         respect_gpc: s.respect_gpc,
+        respect_dnt: s.respect_dnt,
+        expose_public_policy: s.expose_public_policy,
         is_self_site: s.is_self_site,
         allowed_origins: s.allowed_origins,
         allowed_query_keys: s.allowed_query_keys,

@@ -56,3 +56,30 @@ export interface ServerHitOptions {
   timeoutMs?: number;
   allowLocal?: boolean;
 }
+
+export interface SitePolicyFeatures {
+  heatmaps: boolean;
+  replay: boolean;
+}
+
+export interface SitePolicy {
+  site_id: string;
+  slug: string;
+  cookieless: boolean;
+  stores_raw_ip: boolean;
+  respect_gpc: boolean;
+  respect_dnt: boolean;
+  salt_rotation: "daily" | "weekly" | "monthly";
+  raw_retention_days: number | null;
+  features: SitePolicyFeatures;
+}
+
+export interface SitePolicyOptions {
+  site?: string;
+  fetcher?: typeof fetch;
+  timeoutMs?: number;
+}
+
+export interface SitePolicyProxyOptions extends SitePolicyOptions {
+  cacheControl?: string;
+}

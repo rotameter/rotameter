@@ -46,6 +46,8 @@ pub(crate) fn admin_tool_definitions() -> Vec<Value> {
                     "timezone": { "type": "string" },
                     "salt_rotation": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
                     "respect_gpc": { "type": "boolean" },
+                    "respect_dnt": { "type": "boolean" },
+                    "expose_public_policy": { "type": "boolean" },
                     "allowed_origins": { "type": "array", "items": { "type": "string" } },
                     "allowed_query_keys": { "type": "array", "items": { "type": "string" } },
                     "raw_retention_days": { "type": "integer", "minimum": 1 }
@@ -145,6 +147,8 @@ fn run_site_upsert(backend: &dyn AnalyticsBackend, args: &Value) -> Result<Value
         timezone: parse_opt(args.get("timezone"), "timezone")?,
         salt_rotation: parse_opt::<SaltRotation>(args.get("salt_rotation"), "salt_rotation")?,
         respect_gpc: parse_opt(args.get("respect_gpc"), "respect_gpc")?,
+        respect_dnt: parse_opt(args.get("respect_dnt"), "respect_dnt")?,
+        expose_public_policy: parse_opt(args.get("expose_public_policy"), "expose_public_policy")?,
         allowed_origins: parse_opt(args.get("allowed_origins"), "allowed_origins")?,
         allowed_query_keys: parse_opt(args.get("allowed_query_keys"), "allowed_query_keys")?,
         raw_retention_days: parse_opt(args.get("raw_retention_days"), "raw_retention_days")?,

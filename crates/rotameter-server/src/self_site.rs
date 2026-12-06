@@ -53,6 +53,8 @@ pub(crate) async fn ensure_self_site(
         timezone: "UTC".to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: true,
         allowed_origins: Vec::new(),
         allowed_query_keys: Vec::new(),

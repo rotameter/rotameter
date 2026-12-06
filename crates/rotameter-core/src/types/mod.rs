@@ -3,6 +3,7 @@
 
 pub mod dimensions;
 pub mod event;
+pub mod policy;
 
 use serde::{Deserialize, Serialize};
 
@@ -13,6 +14,7 @@ pub use event::{
     EventKind, EventProps, MAX_EVENT_NAME_BYTES, MAX_PATH_BYTES, MAX_PROP_KEY_BYTES,
     MAX_PROP_VALUE_BYTES, MAX_PROPS_KEYS, MAX_USER_AGENT_BYTES, MAX_UTM_BYTES, UtmParams,
 };
+pub use policy::{SitePolicy, SitePolicyFeatures};
 
 /// Salt rotation period controlling daily/weekly/monthly visitor deduplication windows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -88,6 +90,7 @@ pub struct Org {
 
 /// Registered tracked property belonging to an [`Org`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct Site {
     /// Immutable site UID.
     pub site_id: SiteId,
@@ -103,6 +106,12 @@ pub struct Site {
     pub salt_rotation: SaltRotation,
     /// Whether `Sec-GPC: 1` requests are dropped.
     pub respect_gpc: bool,
+    /// Whether `DNT: 1` requests are dropped.
+    #[serde(default)]
+    pub respect_dnt: bool,
+    /// Whether `GET /v1/sites/{site}/policy` allows unauthenticated access.
+    #[serde(default)]
+    pub expose_public_policy: bool,
     /// Whether this row is the local preconfigured `self_site`.
     pub is_self_site: bool,
     /// Allowed browser origins/hosts permitted to ingest events.

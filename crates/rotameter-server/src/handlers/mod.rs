@@ -19,6 +19,7 @@ pub(crate) mod mcp_admin;
 pub(crate) mod mcp_parse;
 pub(crate) mod mcp_schema;
 pub(crate) mod mcp_tools;
+pub(crate) mod policy;
 pub(crate) mod query;
 pub(crate) mod query_wire;
 
@@ -33,7 +34,8 @@ use crate::ui_assets::serve_ui_fallback;
 pub fn build_router(state: AppState) -> Router {
     let mut router = Router::new()
         .route("/v1/health", get(health::get_health))
-        .route("/v1/capabilities", get(capabilities::get_capabilities));
+        .route("/v1/capabilities", get(capabilities::get_capabilities))
+        .route("/v1/sites/{site}/policy", get(policy::get_site_policy));
     if state.role.allows_ingest() {
         router = router
             .route("/v1/collect.js", get(collect::get_collect_js))

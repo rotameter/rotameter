@@ -155,6 +155,7 @@ export function buildForwardHeaders(request: Request, env: RotameterEnv): Record
   const cf = (request as Request & { cf?: CloudflareRequestCf }).cf;
   const ua = request.headers.get("user-agent")?.trim();
   const gpc = request.headers.get("sec-gpc")?.trim();
+  const dnt = request.headers.get("dnt")?.trim();
   const ip = request.headers.get("cf-connecting-ip")?.trim();
   const country = (request.headers.get("cf-ipcountry") ?? cf?.country)?.trim();
   const region = (
@@ -165,6 +166,7 @@ export function buildForwardHeaders(request: Request, env: RotameterEnv): Record
 
   if (ua) headers["User-Agent"] = ua;
   if (gpc) headers["Sec-GPC"] = gpc;
+  if (dnt) headers.DNT = dnt;
   if (ip) headers["X-Rotameter-Client-IP"] = ip;
   if (country) headers["X-Rotameter-Country"] = country;
   if (region) headers["X-Rotameter-Region"] = region;

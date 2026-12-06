@@ -31,6 +31,8 @@ fn open_site(tz: &str) -> (tempfile::TempDir, SqliteStore, Site) {
         timezone: tz.to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: false,
         allowed_origins: Vec::new(),
         allowed_query_keys: Vec::new(),

@@ -3,6 +3,7 @@
 
 pub mod cli;
 pub mod cli_exchange;
+pub mod cli_import;
 pub mod cli_sub;
 mod cmd_import;
 mod cmd_key;

@@ -31,6 +31,8 @@ fn seed_source_db(path: &Path, ts: i64) -> Result<(Site, QuerySpec), String> {
         timezone: "UTC".to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: false,
         allowed_origins: vec!["https://colinwolff.dev".to_string()],
         allowed_query_keys: vec!["tab".to_string()],

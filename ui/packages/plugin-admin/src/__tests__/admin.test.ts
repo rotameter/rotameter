@@ -40,6 +40,8 @@ describe("@rotameter/plugin-admin forms & manifest", () => {
         timezone: "UTC",
         salt_rotation: "daily",
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         allowed_origins: ["https://demo.dev"],
         allowed_query_keys: [],
         raw_retention_days: 90,

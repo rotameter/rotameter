@@ -89,6 +89,9 @@ pub(crate) async fn enqueue_normalized_hit(
     if site.respect_gpc && header_str(headers, "sec-gpc").as_deref() == Some("1") {
         return Ok(false);
     }
+    if site.respect_dnt && header_str(headers, "dnt").as_deref() == Some("1") {
+        return Ok(false);
+    }
 
     let ua = header_str(headers, "user-agent");
     let prefetch = extract_prefetch(headers);

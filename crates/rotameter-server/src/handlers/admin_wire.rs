@@ -17,6 +17,8 @@ pub(crate) struct UpsertSiteRequest {
     pub(crate) timezone: Option<String>,
     pub(crate) salt_rotation: Option<SaltRotation>,
     pub(crate) respect_gpc: Option<bool>,
+    pub(crate) respect_dnt: Option<bool>,
+    pub(crate) expose_public_policy: Option<bool>,
     pub(crate) allowed_origins: Option<Vec<String>>,
     pub(crate) allowed_query_keys: Option<Vec<String>>,
     pub(crate) raw_retention_days: Option<u32>,
@@ -29,6 +31,7 @@ pub(crate) struct DeleteSiteQuery {
 }
 
 #[derive(Serialize)]
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct SiteResponse {
     pub(crate) site_id: SiteId,
     pub(crate) org_id: OrgId,
@@ -37,6 +40,8 @@ pub(crate) struct SiteResponse {
     pub(crate) timezone: String,
     pub(crate) salt_rotation: SaltRotation,
     pub(crate) respect_gpc: bool,
+    pub(crate) respect_dnt: bool,
+    pub(crate) expose_public_policy: bool,
     pub(crate) is_self_site: bool,
     pub(crate) allowed_origins: Vec<String>,
     pub(crate) allowed_query_keys: Vec<String>,
@@ -55,6 +60,8 @@ impl From<Site> for SiteResponse {
             timezone: s.timezone,
             salt_rotation: s.salt_rotation,
             respect_gpc: s.respect_gpc,
+            respect_dnt: s.respect_dnt,
+            expose_public_policy: s.expose_public_policy,
             is_self_site: s.is_self_site,
             allowed_origins: s.allowed_origins,
             allowed_query_keys: s.allowed_query_keys,
@@ -133,6 +140,14 @@ pub(crate) fn merge_site_for_put(
         respect_gpc: req
             .respect_gpc
             .or_else(|| existing.map(|p| p.respect_gpc))
+            .unwrap_or(false),
+        respect_dnt: req
+            .respect_dnt
+            .or_else(|| existing.map(|p| p.respect_dnt))
+            .unwrap_or(false),
+        expose_public_policy: req
+            .expose_public_policy
+            .or_else(|| existing.map(|p| p.expose_public_policy))
             .unwrap_or(false),
         is_self_site,
         allowed_origins: req

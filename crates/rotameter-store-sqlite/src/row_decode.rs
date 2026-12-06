@@ -3,6 +3,7 @@
 
 use rotameter_core::id::{KeyId, OrgId, SiteId};
 use rotameter_core::session::SessionSnapshot;
+use rotameter_core::storage::RotatingSaltRecord;
 use rotameter_core::types::{ApiKeyRecord, KeyScope, Org, SaltRotation, Site};
 use rusqlite::{Error as SqlError, Row, types::Type};
 
@@ -72,10 +73,12 @@ pub(crate) fn decode_site(row: &Row<'_>) -> rusqlite::Result<Site> {
     let raw_org_id: Vec<u8> = row.get(1)?;
     let raw_rot: String = row.get(5)?;
     let respect_gpc: i64 = row.get(6)?;
-    let is_self_site: i64 = row.get(7)?;
-    let raw_origins: String = row.get(8)?;
-    let raw_query_keys: String = row.get(9)?;
-    let raw_retention: Option<i64> = row.get(10)?;
+    let respect_dnt: i64 = row.get(7)?;
+    let expose_public_policy: i64 = row.get(8)?;
+    let is_self_site: i64 = row.get(9)?;
+    let raw_origins: String = row.get(10)?;
+    let raw_query_keys: String = row.get(11)?;
+    let raw_retention: Option<i64> = row.get(12)?;
 
     Ok(Site {
         site_id: SiteId::from_bytes(decode_blob::<16>(&raw_site_id, 0)?),
@@ -85,12 +88,14 @@ pub(crate) fn decode_site(row: &Row<'_>) -> rusqlite::Result<Site> {
         timezone: row.get(4)?,
         salt_rotation: parse_salt_rotation(&raw_rot, 5)?,
         respect_gpc: respect_gpc != 0,
+        respect_dnt: respect_dnt != 0,
+        expose_public_policy: expose_public_policy != 0,
         is_self_site: is_self_site != 0,
-        allowed_origins: parse_json_vec(&raw_origins, 8)?,
-        allowed_query_keys: parse_json_vec(&raw_query_keys, 9)?,
+        allowed_origins: parse_json_vec(&raw_origins, 10)?,
+        allowed_query_keys: parse_json_vec(&raw_query_keys, 11)?,
         raw_retention_days: raw_retention.and_then(|d| u32::try_from(d).ok()),
-        created_at_ms: row.get(11)?,
-        updated_at_ms: row.get(12)?,
+        created_at_ms: row.get(13)?,
+        updated_at_ms: row.get(14)?,
     })
 }
 
@@ -136,5 +141,27 @@ pub(crate) fn decode_session_snapshot(row: &Row<'_>) -> rusqlite::Result<Session
         event_count: ec,
         pageview_count: pvc,
         last_seq: ec,
+    })
+}
+
+pub(crate) fn decode_rotating_salt(row: &Row<'_>) -> rusqlite::Result<RotatingSaltRecord> {
+    let rot_str: String = row.get(0)?;
+    let rotation = SaltRotation::parse(&rot_str).ok_or_else(|| {
+        SqlError::FromSqlConversionFailure(
+            0,
+            Type::Text,
+            Box::new(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("unknown salt rotation `{rot_str}`"),
+            )),
+        )
+    })?;
+    let blob: Vec<u8> = row.get(2)?;
+    let salt = decode_blob::<32>(&blob, 2)?;
+    Ok(RotatingSaltRecord {
+        rotation,
+        window_id: row.get(1)?,
+        salt,
+        created_at_ms: row.get(3)?,
     })
 }

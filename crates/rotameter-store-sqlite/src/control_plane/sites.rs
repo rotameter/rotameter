@@ -11,7 +11,8 @@ use crate::intern::DimInterner;
 use crate::row_decode::{decode_org, decode_site};
 
 const SITE_SELECT: &str = "SELECT site_id, org_id, slug, display_name, timezone, salt_rotation,
-                                  respect_gpc, is_self_site, allowed_origins, allowed_query_keys,
+                                  respect_gpc, respect_dnt, expose_public_policy,
+                                  is_self_site, allowed_origins, allowed_query_keys,
                                   raw_retention_days, created_at_ms, updated_at_ms
                            FROM sites";
 
@@ -57,9 +58,10 @@ pub(crate) fn upsert_site_row(conn: &mut Connection, site: &Site) -> Result<Site
     tx.execute(
         "INSERT INTO sites (
            site_id, org_id, slug, display_name, timezone, salt_rotation,
-           respect_gpc, is_self_site, allowed_origins, allowed_query_keys,
+           respect_gpc, respect_dnt, expose_public_policy,
+           is_self_site, allowed_origins, allowed_query_keys,
            raw_retention_days, created_at_ms, updated_at_ms
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
          ON CONFLICT(site_id) DO UPDATE SET
            org_id = excluded.org_id,
            slug = excluded.slug,
@@ -67,6 +69,8 @@ pub(crate) fn upsert_site_row(conn: &mut Connection, site: &Site) -> Result<Site
            timezone = excluded.timezone,
            salt_rotation = excluded.salt_rotation,
            respect_gpc = excluded.respect_gpc,
+           respect_dnt = excluded.respect_dnt,
+           expose_public_policy = excluded.expose_public_policy,
            is_self_site = excluded.is_self_site,
            allowed_origins = excluded.allowed_origins,
            allowed_query_keys = excluded.allowed_query_keys,
@@ -80,6 +84,8 @@ pub(crate) fn upsert_site_row(conn: &mut Connection, site: &Site) -> Result<Site
             site.timezone,
             site.salt_rotation.as_str(),
             i64::from(site.respect_gpc),
+            i64::from(site.respect_dnt),
+            i64::from(site.expose_public_policy),
             i64::from(site.is_self_site),
             origins_json,
             query_keys_json,

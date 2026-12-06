@@ -156,6 +156,8 @@ fn admin_tools() -> Vec<Value> {
                     "timezone": { "type": "string" },
                     "salt_rotation": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
                     "respect_gpc": { "type": "boolean" },
+                    "respect_dnt": { "type": "boolean" },
+                    "expose_public_policy": { "type": "boolean" },
                     "allowed_origins": { "type": "array", "items": { "type": "string" } },
                     "allowed_query_keys": { "type": "array", "items": { "type": "string" } },
                     "raw_retention_days": { "type": "integer", "minimum": 1 }

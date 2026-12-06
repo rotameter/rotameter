@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added `GET /v1/sites/{site}/policy` cacheable read-only privacy and feature manifest (`ETag` + `If-None-Match` `304`, `Cache-Control`, anti-enumeration `401` by default, `rm_ing_`/`rm_rd_`/`rm_adm_` auth + opt-in per-site `expose_public_policy`), per-site `respect_dnt` (`DNT: 1`) ingest enforcement across server/SQLite/CLI/MCP/Admin UI, and `fetchSitePolicy` / `handleSitePolicyProxy` helpers in `@rotameter/astro-cloudflare` (`RM-53`).
+
 ## [0.3.1] - 2026-11-29
 
 ### Added

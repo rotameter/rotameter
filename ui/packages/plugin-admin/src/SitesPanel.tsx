@@ -82,7 +82,7 @@ export function SitesPanel() {
                 <th className="p-(--density-cell-pad) text-left font-medium">Slug / Name</th>
                 <th className="p-(--density-cell-pad) text-left font-medium">Timezone</th>
                 <th className="p-(--density-cell-pad) text-left font-medium">Salt</th>
-                <th className="p-(--density-cell-pad) text-left font-medium">GPC</th>
+                <th className="p-(--density-cell-pad) text-left font-medium">Privacy</th>
                 <th className="p-(--density-cell-pad) text-right font-medium">Retention</th>
                 <th className="p-(--density-cell-pad) text-right font-medium">Actions</th>
               </tr>
@@ -116,8 +116,13 @@ export function SitesPanel() {
                   <td className="p-(--density-cell-pad) text-(--fg-secondary)">
                     {site.salt_rotation}
                   </td>
-                  <td className="p-(--density-cell-pad) text-(--fg-secondary)">
-                    {site.respect_gpc ? "Respect" : "Off"}
+                  <td className="p-(--density-cell-pad) text-(--fg-secondary) text-(length:--text-xs)">
+                    <span>{site.respect_gpc ? "GPC" : "GPC:Off"} · {site.respect_dnt ? "DNT" : "DNT:Off"}</span>
+                    {site.expose_public_policy ? (
+                      <span className="ml-1.5 border border-(--border-strong) bg-(--bg-elevated) px-1 py-0.5 text-(length:--text-xs) text-(--fg-secondary) rounded-xs">
+                        PUBLIC
+                      </span>
+                    ) : null}
                   </td>
                   <td className="p-(--density-cell-pad) text-right rm-tabular text-(--fg-secondary)">
                     {site.raw_retention_days === null ? "∞" : `${site.raw_retention_days}d`}

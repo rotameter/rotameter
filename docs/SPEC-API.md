@@ -188,7 +188,7 @@ Returns service liveness, storage readiness, schema version, queue depth (`%` fu
 
 Designed for CLI scripts and future OpenTofu / IaC providers (`rm_adm_` keys are scoped to an `org_id`; single-tenant self-hosted deployments bind to the seeded `default` org):
 - `POST /v1/admin/sites` — Creates a site with `slug`, `display_name`, and settings, returning the generated immutable `site_id` (`site_...`).
-- `PUT /v1/admin/sites/{site}` — Idempotently creates or updates site settings (`slug`, `display_name`, `timezone`, `salt_rotation`, `respect_gpc`, `allowed_origins`, `allowed_query_keys`, `raw_retention_days`) matched by `site_id` or `slug`.
+- `PUT /v1/admin/sites/{site}` — Idempotently creates or updates site settings (`slug`, `display_name`, `timezone`, `salt_rotation`, `respect_gpc`, `respect_dnt`, `expose_public_policy`, `allowed_origins`, `allowed_query_keys`, `raw_retention_days`) matched by `site_id` or `slug`.
 - `GET /v1/admin/sites` & `GET /v1/admin/sites/{site}` — List/inspect site configuration (including `site_id`, `org_id`, `slug`, `display_name`).
 - `DELETE /v1/admin/sites/{site}` — Deletes site and cascades data (`?confirm=true`).
 - `POST /v1/admin/keys` — Mints a scoped key (`ingest | read | admin`), returning plaintext token once + `key_id` + `key_prefix`.
@@ -219,3 +219,11 @@ See [`SPEC-UI.md`](./SPEC-UI.md) and [`ADR-0009`](./decisions/0009-web-ui-archit
   When `node_role === "ingest"`, the UI gates query routes and renders the Node Role Telemetry view.
 - **Query Cluster Metadata (`POST /v1/query` `meta`):** Extends `meta` (`total_rows`, `query_ms`, `truncated_by_cardinality_cap`) with optional cluster fields `watermark_ts`, `partial_nodes`, and `served_by_node`.
 - **Operator Auth (`/v1/auth/*`):** `POST /v1/auth/login`, `POST /v1/auth/logout`, `GET /v1/auth/me`, `GET /v1/auth/oidc/start`, and `GET /v1/auth/oidc/callback` issue `HttpOnly; SameSite=Lax; Secure` operator session cookies with CSRF protection, alongside optional Cloudflare Access header/JWT trust and Bearer token passthrough. Visitor collection (`collect.js`, `pixel.gif`, `/v1/events`) remains **100% cookieless**.
+
+---
+
+## 8. Site Policy Manifest (`0.4.0`, `RM-53`, `ADR-0010`)
+
+- **`GET /v1/sites/{site}/policy`:** Cacheable read-only manifest (`ETag` + `If-None-Match` `304`, `Cache-Control: public|private, max-age=60, stale-while-revalidate=300`) returning non-sensitive privacy and feature flags (`site_id`, `slug`, `cookieless`, `stores_raw_ip`, `respect_gpc`, `respect_dnt`, `salt_rotation`, `raw_retention_days`, `features: { heatmaps, replay }`).
+- **Anti-enumeration auth:** Requires `rm_ing_`, `rm_rd_`, `rm_adm_`, or an operator session by default (`401` for both unknown slugs and private sites when unauthenticated); setting `expose_public_policy: true` permits unauthenticated CDN/static-site reads.
+- **`integrations/astro-cloudflare`:** `fetchSitePolicy(env, opts)` and `handleSitePolicyProxy(request, env, opts)` sync frontend transparency pages with Admin settings without redeploying.

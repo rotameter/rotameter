@@ -23,6 +23,8 @@ fn seed_exchange_source(ts: i64) -> Result<(SqliteStore, Site, QuerySpec), CoreE
         timezone: "UTC".to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: true,
+        respect_dnt: true,
+        expose_public_policy: true,
         is_self_site: false,
         allowed_origins: vec!["https://colinwolff.dev".to_string()],
         allowed_query_keys: vec!["tab".to_string()],

@@ -120,6 +120,8 @@ fn seed_both(ts: i64) -> Result<(SqliteStore, DuckDbStore, Site, i64), CoreError
         timezone: "UTC".to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: false,
         allowed_origins: vec!["https://colinwolff.dev".to_string()],
         allowed_query_keys: vec![],

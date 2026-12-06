@@ -47,6 +47,8 @@ pub(crate) async fn create_site(
         timezone: tz,
         salt_rotation: req.salt_rotation.unwrap_or_default(),
         respect_gpc: req.respect_gpc.unwrap_or(false),
+        respect_dnt: req.respect_dnt.unwrap_or(false),
+        expose_public_policy: req.expose_public_policy.unwrap_or(false),
         is_self_site: false,
         allowed_origins: req.allowed_origins.unwrap_or_default(),
         allowed_query_keys: req.allowed_query_keys.unwrap_or_default(),

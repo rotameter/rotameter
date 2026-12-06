@@ -25,6 +25,8 @@ fn rollover_site(org_id: OrgId, ts_ms: i64) -> Site {
         timezone: "UTC".to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: false,
         allowed_origins: Vec::new(),
         allowed_query_keys: Vec::new(),

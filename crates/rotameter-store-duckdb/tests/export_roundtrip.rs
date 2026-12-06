@@ -120,6 +120,8 @@ fn duckdb_export_analytics_dir_roundtrips_into_fresh_store() {
         timezone: "UTC".to_string(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: false,
         allowed_origins: vec![],
         allowed_query_keys: vec![],

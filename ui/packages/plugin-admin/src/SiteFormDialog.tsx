@@ -143,6 +143,28 @@ export function SiteFormDialog({ open, onOpenChange, site }: SiteFormDialogProps
           <span>Respect Global Privacy Control (`Sec-GPC: 1`)</span>
         </label>
 
+        <label className="inline-flex items-center gap-2 min-h-6 py-1 text-(length:--text-sm) text-(--fg-primary) cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.respect_dnt}
+            onChange={(e) => setForm((f) => ({ ...f, respect_dnt: e.target.checked }))}
+            className="h-4 w-4 accent-(--accent-primary) cursor-pointer"
+          />
+          <span>Respect Do Not Track (`DNT: 1`)</span>
+        </label>
+
+        <label className="inline-flex items-center gap-2 min-h-6 py-1 text-(length:--text-sm) text-(--fg-primary) cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.expose_public_policy}
+            onChange={(e) => setForm((f) => ({ ...f, expose_public_policy: e.target.checked }))}
+            className="h-4 w-4 accent-(--accent-primary) cursor-pointer"
+          />
+          <span>
+            Expose public site policy manifest (<code>GET /v1/sites/{"{site}"}/policy</code>)
+          </span>
+        </label>
+
         <label className="flex flex-col gap-1 text-(length:--text-xs) text-(--fg-secondary)">
           <span>Allowed Origins (comma or newline separated)</span>
           <textarea

@@ -23,6 +23,8 @@ fn sample_site(slug: &str) -> SiteResponse {
         timezone: "UTC".into(),
         salt_rotation: SaltRotation::Daily,
         respect_gpc: false,
+        respect_dnt: false,
+        expose_public_policy: false,
         is_self_site: false,
         allowed_origins: Vec::new(),
         allowed_query_keys: Vec::new(),

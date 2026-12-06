@@ -39,6 +39,8 @@ export interface SiteResponse {
   timezone: string;
   salt_rotation: SaltRotation;
   respect_gpc: boolean;
+  respect_dnt: boolean;
+  expose_public_policy: boolean;
   is_self_site: boolean;
   allowed_origins: string[];
   allowed_query_keys: string[];
@@ -53,6 +55,8 @@ export interface SiteUpsertRequest {
   timezone?: string;
   salt_rotation?: SaltRotation;
   respect_gpc?: boolean;
+  respect_dnt?: boolean;
+  expose_public_policy?: boolean;
   allowed_origins?: string[];
   allowed_query_keys?: string[];
   raw_retention_days?: number;

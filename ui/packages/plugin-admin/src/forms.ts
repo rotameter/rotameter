@@ -12,6 +12,8 @@ export interface SiteFormState {
   timezone: string;
   salt_rotation: SaltRotation;
   respect_gpc: boolean;
+  respect_dnt: boolean;
+  expose_public_policy: boolean;
   allowed_origins: string;
   allowed_query_keys: string;
   raw_retention_days: string;
@@ -37,6 +39,8 @@ export function emptySiteForm(): SiteFormState {
     timezone: "UTC",
     salt_rotation: "daily",
     respect_gpc: false,
+    respect_dnt: false,
+    expose_public_policy: false,
     allowed_origins: "",
     allowed_query_keys: "",
     raw_retention_days: "",
@@ -50,6 +54,8 @@ export function siteToForm(site: SiteResponse): SiteFormState {
     timezone: site.timezone,
     salt_rotation: site.salt_rotation,
     respect_gpc: site.respect_gpc,
+    respect_dnt: site.respect_dnt,
+    expose_public_policy: site.expose_public_policy,
     allowed_origins: site.allowed_origins.join("\n"),
     allowed_query_keys: site.allowed_query_keys.join("\n"),
     raw_retention_days: site.raw_retention_days === null ? "" : String(site.raw_retention_days),
@@ -87,6 +93,8 @@ export function buildSitePayload(
     timezone,
     salt_rotation: form.salt_rotation,
     respect_gpc: form.respect_gpc,
+    respect_dnt: form.respect_dnt,
+    expose_public_policy: form.expose_public_policy,
     allowed_origins: parseListInput(form.allowed_origins),
     allowed_query_keys: parseListInput(form.allowed_query_keys),
     ...(retentionDays !== undefined ? { raw_retention_days: retentionDays } : {}),

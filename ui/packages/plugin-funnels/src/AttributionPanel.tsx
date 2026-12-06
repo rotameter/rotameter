@@ -7,7 +7,7 @@ import {
   type AttributionModel,
   type PluginManifest,
 } from "@rotameter/plugin-sdk";
-import { Button, Input, Select } from "@rotameter/ui";
+import { Button, Input, Select, SkeletonTable } from "@rotameter/ui";
 
 const ATTRIBUTION_DIMENSIONS = [
   { value: "channel", label: "Channel" },
@@ -109,7 +109,7 @@ export function AttributionPanel() {
       </div>
 
       {isPending ? (
-        <p className="text-(--fg-muted)">Evaluating attribution…</p>
+        <SkeletonTable rows={5} />
       ) : error ? (
         <p className="text-(--signal-crit)">{error.message}</p>
       ) : (

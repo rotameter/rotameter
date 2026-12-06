@@ -9,6 +9,7 @@ import {
   normalizeDashboardSpec,
   removeWidgetFromSpec,
   toggleFilterInList,
+  updateWidgetInSpec,
 } from "../builderModel";
 
 describe("@rotameter/plugin-builder spec & CRUD helpers", () => {
@@ -17,30 +18,44 @@ describe("@rotameter/plugin-builder spec & CRUD helpers", () => {
       default_range: "30d",
       default_interval: "hour",
       widgets: [
-        { id: "geo1", title: "World", viz_type: "geo_choropleth", metric: "pageviews" },
+        { id: "geo1", title: "World", viz_type: "geo_choropleth", metric: "pageviews", span: 2 },
+        { id: "fun1", viz_type: "funnel", saved_funnel_id: "fun_123" },
+        { id: "attr1", viz_type: "attribution", goal_event: "purchase", model: "first_touch" },
         { id: "bad", viz_type: "unknown_viz" },
       ],
     });
     expect(normalized.default_range).toBe("30d");
     expect(normalized.default_interval).toBe("hour");
-    expect(normalized.widgets).toHaveLength(1);
+    expect(normalized.widgets).toHaveLength(3);
     expect(normalized.widgets[0]?.viz_type).toBe("geo_choropleth");
     expect(normalized.widgets[0]?.metric).toBe("pageviews");
+    expect(normalized.widgets[0]?.span).toBe(2);
+    expect(normalized.widgets[1]?.saved_funnel_id).toBe("fun_123");
+    expect(normalized.widgets[2]?.model).toBe("first_touch");
   });
 
-  it("adds, reorders, removes widgets and toggles URL filters immutably", () => {
+  it("adds, updates, reorders, removes widgets and toggles URL filters immutably", () => {
     const base = defaultDashboardSpec("7d", "day");
-    expect(base.widgets).toHaveLength(3);
+    expect(base.widgets).toHaveLength(4);
 
-    const added = addWidgetToSpec(base, createWidget("funnel", 4));
-    expect(added.widgets).toHaveLength(4);
-    const addedId = added.widgets[3]?.id ?? "";
+    const added = addWidgetToSpec(base, createWidget("funnel", 5));
+    expect(added.widgets).toHaveLength(5);
+    const addedId = added.widgets[4]?.id ?? "";
 
-    const moved = moveWidgetInSpec(added, addedId, -1);
-    expect(moved.widgets[2]?.id).toBe(addedId);
+    const updated = updateWidgetInSpec(added, addedId, {
+      title: "Checkout Funnel",
+      span: 2,
+      saved_funnel_id: "fun_abc",
+    });
+    expect(updated.widgets[4]?.title).toBe("Checkout Funnel");
+    expect(updated.widgets[4]?.span).toBe(2);
+    expect(updated.widgets[4]?.saved_funnel_id).toBe("fun_abc");
+
+    const moved = moveWidgetInSpec(updated, addedId, -1);
+    expect(moved.widgets[3]?.id).toBe(addedId);
 
     const removed = removeWidgetFromSpec(moved, addedId);
-    expect(removed.widgets).toHaveLength(3);
+    expect(removed.widgets).toHaveLength(4);
 
     const f1 = toggleFilterInList([], "country", "US");
     expect(f1).toEqual([{ dimension: "country", op: "eq", value: "US" }]);

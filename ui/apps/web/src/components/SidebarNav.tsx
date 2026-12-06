@@ -56,7 +56,7 @@ export function SidebarNav({
                   group.id === "dashboards" ? (
                     <button
                       type="button"
-                      onClick={() => onNavigatePlugin("dashboards")}
+                      onClick={() => onNavigatePlugin("dashboards/new")}
                       className="text-(length:--text-xs) text-(--accent-primary) hover:underline cursor-pointer"
                     >
                       + New

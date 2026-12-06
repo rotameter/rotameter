@@ -315,6 +315,7 @@ describe("site selection persistence across non-site routes", () => {
     expect(resolveLegacyRedirect("/sites/demo/reports/audience")).toBeNull();
 
     expect(resolveActiveRouteId("/sites/demo/dashboards")).toBe("dashboards");
+    expect(resolveActiveRouteId("/sites/demo/dashboards/new")).toBe("dashboards/edit");
     expect(resolveActiveRouteId("/sites/demo/dashboards/dash_123")).toBe("dashboards/view");
     expect(resolveActiveRouteId("/sites/demo/dashboards/dash_123/edit")).toBe("dashboards/edit");
     expect(resolveActiveRouteId("/sites/demo/reports/conversions")).toBe("reports/conversions");

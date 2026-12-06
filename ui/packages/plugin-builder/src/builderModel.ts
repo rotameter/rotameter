@@ -1,4 +1,5 @@
 import type {
+  AttributionModel,
   DashboardSpec,
   DashboardWidgetSpec,
   DashboardWidgetType,
@@ -16,23 +17,32 @@ const DEFAULT_FUNNEL_STEPS: FunnelStep[] = [
 
 export const DEFAULT_BUILDER_WIDGETS: DashboardWidgetSpec[] = [
   {
-    id: "w_timeseries_1",
+    id: "w_kpi_1",
+    title: "Key Telemetry",
+    viz_type: "kpi_strip",
+    span: 2,
+  },
+  {
+    id: "w_timeseries_2",
     title: "Traffic Trajectory",
     viz_type: "timeseries",
+    span: 2,
     metric: "visitors",
   },
   {
-    id: "w_breakdown_path_2",
+    id: "w_breakdown_path_3",
     title: "Top Entry Pages",
     viz_type: "breakdown",
+    span: 1,
     metric: "visitors",
     dimension: "path",
     limit: 8,
   },
   {
-    id: "w_geo_3",
+    id: "w_geo_4",
     title: "Global Geography",
     viz_type: "geo_choropleth",
+    span: 1,
     metric: "visitors",
     limit: 120,
   },
@@ -51,11 +61,14 @@ export function defaultDashboardSpec(
 }
 
 const VALID_VIZ = new Set<DashboardWidgetType>([
+  "kpi_strip",
   "timeseries",
   "breakdown",
   "geo_choropleth",
   "funnel",
   "flows",
+  "attribution",
+  "realtime_pulse",
 ]);
 
 const VALID_RANGES = new Set<RangePreset>(["24h", "7d", "30d", "12m", "all"]);
@@ -91,13 +104,24 @@ export function normalizeDashboardSpec(raw: unknown): DashboardSpec {
       id: typeof w.id === "string" && w.id.trim() ? w.id : `w_${viz}_${i + 1}`,
       title: typeof w.title === "string" && w.title.trim() ? w.title : defaultTitleForViz(viz),
       viz_type: viz,
+      span: w.span === 2 ? 2 : w.span === 1 ? 1 : viz === "kpi_strip" ? 2 : 1,
       metric:
         w.metric === "visitors" || w.metric === "pageviews" || w.metric === "visits"
           ? w.metric
           : "visitors",
       dimension: typeof w.dimension === "string" ? w.dimension : undefined,
+      saved_funnel_id:
+        typeof w.saved_funnel_id === "string" && w.saved_funnel_id.trim()
+          ? w.saved_funnel_id
+          : undefined,
       steps: Array.isArray(w.steps) ? (w.steps as FunnelStep[]) : undefined,
       direction: w.direction === "forward" || w.direction === "backward" ? w.direction : undefined,
+      goal_event: typeof w.goal_event === "string" ? w.goal_event : undefined,
+      revenue_prop: typeof w.revenue_prop === "string" ? w.revenue_prop : undefined,
+      model:
+        w.model === "first_touch" || w.model === "last_touch"
+          ? (w.model as AttributionModel)
+          : undefined,
       limit: typeof w.limit === "number" && Number.isFinite(w.limit) ? w.limit : undefined,
     });
   }
@@ -112,6 +136,8 @@ export function normalizeDashboardSpec(raw: unknown): DashboardSpec {
 
 function defaultTitleForViz(vizType: DashboardWidgetType): string {
   switch (vizType) {
+    case "kpi_strip":
+      return "Key Telemetry";
     case "timeseries":
       return "Traffic Trajectory";
     case "breakdown":
@@ -122,6 +148,10 @@ function defaultTitleForViz(vizType: DashboardWidgetType): string {
       return "Conversion Funnel";
     case "flows":
       return "Page Transition Flows";
+    case "attribution":
+      return "Goal Attribution";
+    case "realtime_pulse":
+      return "Realtime 30m Pulse";
   }
 }
 
@@ -132,13 +162,22 @@ export function createWidget(
 ): DashboardWidgetSpec {
   const id = `w_${vizType}_${idx}_${Date.now().toString(36)}`;
   switch (vizType) {
+    case "kpi_strip":
+      return { id, title: "Key Telemetry", viz_type: "kpi_strip", span: 2 };
     case "timeseries":
-      return { id, title: "Traffic Trajectory", viz_type: "timeseries", metric: "visitors" };
+      return {
+        id,
+        title: "Traffic Trajectory",
+        viz_type: "timeseries",
+        span: 2,
+        metric: "visitors",
+      };
     case "breakdown":
       return {
         id,
         title: `Breakdown · ${dimension}`,
         viz_type: "breakdown",
+        span: 1,
         metric: "visitors",
         dimension,
         limit: 8,
@@ -148,6 +187,7 @@ export function createWidget(
         id,
         title: "Global Geography",
         viz_type: "geo_choropleth",
+        span: 1,
         metric: "visitors",
         limit: 120,
       };
@@ -156,6 +196,7 @@ export function createWidget(
         id,
         title: "Conversion Funnel",
         viz_type: "funnel",
+        span: 1,
         steps: DEFAULT_FUNNEL_STEPS.map((s) => ({ ...s })),
       };
     case "flows":
@@ -163,8 +204,28 @@ export function createWidget(
         id,
         title: "Page Transition Flows",
         viz_type: "flows",
+        span: 1,
         direction: "forward",
         limit: 6,
+      };
+    case "attribution":
+      return {
+        id,
+        title: "Goal Attribution",
+        viz_type: "attribution",
+        span: 1,
+        goal_event: "purchase",
+        revenue_prop: "revenue",
+        model: "last_touch",
+        dimension: "channel",
+        limit: 8,
+      };
+    case "realtime_pulse":
+      return {
+        id,
+        title: "Realtime 30m Pulse",
+        viz_type: "realtime_pulse",
+        span: 1,
       };
   }
 }
@@ -173,6 +234,17 @@ export function addWidgetToSpec(spec: DashboardSpec, widget: DashboardWidgetSpec
   return {
     ...spec,
     widgets: [...spec.widgets, widget],
+  };
+}
+
+export function updateWidgetInSpec(
+  spec: DashboardSpec,
+  widgetId: string,
+  patch: Partial<DashboardWidgetSpec>,
+): DashboardSpec {
+  return {
+    ...spec,
+    widgets: spec.widgets.map((w) => (w.id === widgetId ? { ...w, ...patch } : w)),
   };
 }
 

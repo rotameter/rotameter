@@ -19,6 +19,7 @@ export {
   useApiClient,
   useAuth,
   useCapabilities,
+  useDashboardPathname,
   useDashboardQuery,
   useFilterActions,
   useNavigatePlugin,

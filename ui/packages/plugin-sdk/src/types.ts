@@ -261,20 +261,28 @@ export interface LiveStreamEvent {
 }
 
 export type DashboardWidgetType =
+  | "kpi_strip"
   | "timeseries"
   | "breakdown"
   | "geo_choropleth"
   | "funnel"
-  | "flows";
+  | "flows"
+  | "attribution"
+  | "realtime_pulse";
 
 export interface DashboardWidgetSpec {
   id: string;
   title: string;
   viz_type: DashboardWidgetType;
+  span?: 1 | 2;
   metric?: "visitors" | "pageviews" | "visits";
   dimension?: string;
+  saved_funnel_id?: string;
   steps?: FunnelStep[];
   direction?: FlowDirection;
+  goal_event?: string;
+  revenue_prop?: string;
+  model?: AttributionModel;
   limit?: number;
 }
 

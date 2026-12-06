@@ -16,6 +16,7 @@ export function resolveLegacyRedirect(pathname: string): string | null {
 export function resolveActiveRouteId(pathname: string): string {
   if (pathname === "/admin") return "admin";
   if (pathname === "/cluster") return "cluster";
+  if (pathname.endsWith("/dashboards/new")) return "dashboards/edit";
   if (/^\/sites\/[^/]+\/dashboards\/[^/]+\/edit\/?$/.test(pathname)) return "dashboards/edit";
   if (/^\/sites\/[^/]+\/dashboards\/[^/]+\/?$/.test(pathname)) return "dashboards/view";
   if (pathname.endsWith("/dashboards")) return "dashboards";

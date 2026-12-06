@@ -239,9 +239,12 @@ See [`SPEC-UI.md`](./SPEC-UI.md) and [`ADR-0009`](./decisions/0009-web-ui-archit
 
 ---
 
-## 10. Live SSE Streams & Saved Dashboards (`0.4.0`, `RM-57`)
+## 10. Live SSE Streams, Saved Dashboards & Saved Funnels (`0.4.0`, `RM-57`, `RM-65`)
 
 - **`GET /v1/sites/{site}/stream` (`rm_rd_` or `rm_adm_`):** Server-Sent Events stream (`features.streams: true` when `role=all`) delivering `event: ready`, optional trailing backfill replay (`?backfill=0..=50`, default `25`, `"backfill": true`), real-time privacy-safe events (`"backfill": false`, zero raw IP/visitor/session IDs) tapped from committed ingest batches, `event: lagged`, and `15s` keepalives.
 - **Saved Dashboards CRUD (`/v1/sites/{site}/dashboards*`):**
   - `GET /v1/sites/{site}/dashboards` & `GET /v1/sites/{site}/dashboards/{dashboard_id}` (`rm_rd_` or `rm_adm_`) — list or fetch site-scoped saved dashboard specifications (`dash_...`).
   - `POST /v1/sites/{site}/dashboards`, `PUT /v1/sites/{site}/dashboards/{dashboard_id}`, & `DELETE /v1/sites/{site}/dashboards/{dashboard_id}` (`rm_adm_` + CSRF for cookie sessions) — create (`201`), update (`200`), or delete (`204`) validated dashboard layouts (`name <= 120` chars, `description <= 500` chars, `spec_json` object `<= 64 KB`).
+- **Saved Funnels CRUD (`/v1/sites/{site}/saved-funnels*`, `RM-65`):**
+  - `GET /v1/sites/{site}/saved-funnels` & `GET /v1/sites/{site}/saved-funnels/{funnel_id}` (`rm_rd_` or `rm_adm_`) — list or fetch site-scoped saved conversion funnel definitions (`fun_...`).
+  - `POST /v1/sites/{site}/saved-funnels`, `PUT /v1/sites/{site}/saved-funnels/{funnel_id}`, & `DELETE /v1/sites/{site}/saved-funnels/{funnel_id}` (`rm_adm_` + CSRF for cookie sessions) — create (`201`), update (`200`), or delete (`204`) validated funnel definitions (`name <= 120` chars, `description <= 500` chars, `spec_json` object `<= 64 KB`). Ad-hoc evaluation remains on `POST /v1/sites/{site}/funnels`.

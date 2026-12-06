@@ -4,14 +4,15 @@
 mod dashboards;
 mod keys;
 mod salts;
+mod saved_funnels;
 mod sites;
 mod sync;
 
 use rotameter_core::error::CoreError;
-use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
+use rotameter_core::id::{DashboardId, FunnelId, KeyId, OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{SaltBytes, SaltWindow};
 use rotameter_core::storage::{BoxFuture, ControlPlaneStore, StorageCapabilities};
-use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
+use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, SavedFunnel, Site};
 
 use crate::store::SqliteStore;
 
@@ -134,6 +135,40 @@ impl ControlPlaneStore for SqliteStore {
     ) -> BoxFuture<'_, Result<bool, CoreError>> {
         Box::pin(std::future::ready(
             self.delete_dashboard_sync(site_id, dashboard_id),
+        ))
+    }
+
+    fn list_saved_funnels(
+        &self,
+        site_id: SiteId,
+    ) -> BoxFuture<'_, Result<Vec<SavedFunnel>, CoreError>> {
+        Box::pin(std::future::ready(self.list_saved_funnels_sync(site_id)))
+    }
+
+    fn get_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<Option<SavedFunnel>, CoreError>> {
+        Box::pin(std::future::ready(
+            self.get_saved_funnel_sync(site_id, funnel_id),
+        ))
+    }
+
+    fn upsert_saved_funnel<'a>(
+        &'a self,
+        funnel: &'a SavedFunnel,
+    ) -> BoxFuture<'a, Result<SavedFunnel, CoreError>> {
+        Box::pin(std::future::ready(self.upsert_saved_funnel_sync(funnel)))
+    }
+
+    fn delete_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>> {
+        Box::pin(std::future::ready(
+            self.delete_saved_funnel_sync(site_id, funnel_id),
         ))
     }
 }

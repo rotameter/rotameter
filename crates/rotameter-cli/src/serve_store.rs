@@ -6,13 +6,10 @@ use std::path::Path;
 use std::sync::Arc;
 
 use rotameter_core::error::CoreError;
-use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
-use rotameter_core::privacy::{SaltBytes, SaltWindow, VisitorId};
-use rotameter_core::session::SessionSnapshot;
-use rotameter_core::storage::{
-    BoxFuture, ControlPlaneStore, EventIngestStore, StorageCapabilities, WriteBatch,
-};
-use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
+use rotameter_core::id::{DashboardId, FunnelId, KeyId, OrgId, SiteId, SiteRef};
+use rotameter_core::privacy::{SaltBytes, SaltWindow};
+use rotameter_core::storage::{BoxFuture, ControlPlaneStore, StorageCapabilities};
+use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, SavedFunnel, Site};
 use rotameter_store_sqlite::{SqliteConfig, SqliteStore};
 
 /// Thread-safe async wrapper around [`SqliteStore`] executing `SQLite` I/O on Tokio's
@@ -209,24 +206,43 @@ impl ControlPlaneStore for SqliteServerStore {
             s.delete_dashboard_sync(site_id, dashboard_id)
         }))
     }
-}
 
-impl EventIngestStore for SqliteServerStore {
-    fn lookup_active_session(
+    fn list_saved_funnels(
         &self,
         site_id: SiteId,
-        visitor_id: VisitorId,
-        min_last_event_ms: i64,
-    ) -> BoxFuture<'_, Result<Option<SessionSnapshot>, CoreError>> {
+    ) -> BoxFuture<'_, Result<Vec<SavedFunnel>, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || s.list_saved_funnels_sync(site_id)))
+    }
+
+    fn get_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<Option<SavedFunnel>, CoreError>> {
         let s = Arc::clone(&self.0);
         Box::pin(run_blocking(move || {
-            s.lookup_active_session_sync(site_id, visitor_id, min_last_event_ms)
+            s.get_saved_funnel_sync(site_id, funnel_id)
         }))
     }
 
-    fn write_batch<'a>(&'a self, batch: &'a WriteBatch) -> BoxFuture<'a, Result<(), CoreError>> {
+    fn upsert_saved_funnel<'a>(
+        &'a self,
+        funnel: &'a SavedFunnel,
+    ) -> BoxFuture<'a, Result<SavedFunnel, CoreError>> {
         let s = Arc::clone(&self.0);
-        let batch = batch.clone();
-        Box::pin(run_blocking(move || s.write_batch_sync(&batch)))
+        let funnel = funnel.clone();
+        Box::pin(run_blocking(move || s.upsert_saved_funnel_sync(&funnel)))
+    }
+
+    fn delete_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || {
+            s.delete_saved_funnel_sync(site_id, funnel_id)
+        }))
     }
 }

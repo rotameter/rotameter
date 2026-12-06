@@ -29,7 +29,7 @@ fn sample_site(org_id: rotameter_core::id::OrgId, site_id: SiteId, slug: &str) -
 #[test]
 fn saved_dashboards_crud_and_site_delete_cascade() {
     let store = SqliteStore::open_in_memory(SqliteConfig::default(), 1_700_000_000_000).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 6);
+    assert_eq!(store.schema_version().unwrap(), 7);
     let org = store.ensure_default_org_sync(1_700_000_000_000).unwrap();
     let site_id = SiteId::from_uuidv7_parts(1_700_000_000_000, [1; 10]);
     store

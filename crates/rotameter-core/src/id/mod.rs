@@ -119,3 +119,8 @@ define_prefixed_id!(
     "dash",
     "Immutable TypeID-style saved dashboard identifier (`dash_<26-char base32>`)."
 );
+define_prefixed_id!(
+    FunnelId,
+    "fun",
+    "Immutable TypeID-style saved conversion funnel identifier (`fun_<26-char base32>`)."
+);

@@ -25,6 +25,7 @@ pub(crate) mod mcp_tools;
 pub(crate) mod policy;
 pub(crate) mod query;
 pub(crate) mod query_wire;
+pub(crate) mod saved_funnels;
 pub(crate) mod stream;
 
 use axum::Router;
@@ -74,6 +75,16 @@ pub fn build_router(state: AppState) -> Router {
                 get(dashboards::get_dashboard)
                     .put(dashboards::put_dashboard)
                     .delete(dashboards::delete_dashboard),
+            )
+            .route(
+                "/v1/sites/{site}/saved-funnels",
+                get(saved_funnels::list_saved_funnels).post(saved_funnels::create_saved_funnel),
+            )
+            .route(
+                "/v1/sites/{site}/saved-funnels/{funnel_id}",
+                get(saved_funnels::get_saved_funnel)
+                    .put(saved_funnels::put_saved_funnel)
+                    .delete(saved_funnels::delete_saved_funnel),
             )
             .route("/v1/sites/{site}/funnels", post(analytics::post_funnels))
             .route("/v1/sites/{site}/flows", post(analytics::post_flows))

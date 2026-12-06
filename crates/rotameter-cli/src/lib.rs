@@ -49,6 +49,8 @@ mod seed_catalog;
 #[cfg(feature = "sqlite")]
 mod seed_dashboards;
 #[cfg(feature = "sqlite")]
+mod seed_funnels;
+#[cfg(feature = "sqlite")]
 mod seed_gen;
 #[cfg(feature = "sqlite")]
 mod seed_rng;

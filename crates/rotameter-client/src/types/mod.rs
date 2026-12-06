@@ -7,6 +7,7 @@ pub mod dashboards;
 pub mod events;
 pub mod query;
 pub mod realtime;
+pub mod saved_funnels;
 
 pub use admin::{
     CreateKeyRequest, CreatedKeyResponse, DeleteSiteResponse, HealthResponse, KeyMetadataResponse,
@@ -27,10 +28,13 @@ pub use rotameter_core::analytics::{
     AttributionModel, AttributionRow, FlowDirection, FlowLink, FlowNode, FunnelOrder, FunnelScope,
     FunnelStep, FunnelStepResult,
 };
-pub use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
+pub use rotameter_core::id::{DashboardId, FunnelId, KeyId, OrgId, SiteId, SiteRef};
 pub use rotameter_core::query::{
     Dimension, FilterExpr, FilterOp, FilterValue, Granularity, Metric, QueryFilter, QueryFormat,
     QuerySort, RangePreset, SortDir,
 };
 pub use rotameter_core::storage::{BreakdownRow, KpiSummary, QueryMeta, RealtimePage};
-pub use rotameter_core::types::{KeyScope, SaltRotation, SavedDashboard};
+pub use rotameter_core::types::{KeyScope, SaltRotation, SavedDashboard, SavedFunnel};
+pub use saved_funnels::{
+    CreateSavedFunnelRequest, SavedFunnelListResponse, UpdateSavedFunnelRequest,
+};

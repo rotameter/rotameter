@@ -4,6 +4,7 @@
 mod admin;
 mod analytics;
 mod dashboards;
+mod saved_funnels;
 
 use std::fmt;
 

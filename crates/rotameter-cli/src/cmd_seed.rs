@@ -20,7 +20,7 @@ use crate::exit::CliError;
 #[cfg(feature = "sqlite")]
 use crate::local_keys::random_bytes;
 #[cfg(feature = "sqlite")]
-use crate::{seed_dashboards, seed_gen};
+use crate::{seed_dashboards, seed_funnels, seed_gen};
 
 /// Options for `rotameter seed`.
 #[derive(Debug, Clone, Args)]
@@ -64,6 +64,7 @@ struct SeedSummary {
     events: u64,
     realtime_visitors: u64,
     dashboards: u64,
+    saved_funnels: u64,
     seed: u64,
     db: String,
 }
@@ -149,6 +150,8 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
     let stats = seed_gen::generate_and_write(&store, &site, now, args)?;
     let dashboards =
         seed_dashboards::seed_sample_dashboards(&store, &site, now, args.seed, args.reset)?;
+    let saved_funnels =
+        seed_funnels::seed_sample_funnels(&store, &site, now, args.seed, args.reset)?;
     let summary = SeedSummary {
         site: site.slug,
         site_id: site.site_id.to_string(),
@@ -157,6 +160,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
         events: stats.events,
         realtime_visitors: stats.realtime_visitors,
         dashboards,
+        saved_funnels,
         seed: args.seed,
         db,
     };
@@ -168,6 +172,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
         summary.events.to_string(),
         summary.realtime_visitors.to_string(),
         summary.dashboards.to_string(),
+        summary.saved_funnels.to_string(),
         summary.seed.to_string(),
         summary.db.clone(),
     ];
@@ -181,6 +186,7 @@ fn run_seed_impl(global: &GlobalOpts, args: &SeedArgs) -> Result<(), CliError> {
             "EVENTS",
             "REALTIME_VISITORS",
             "DASHBOARDS",
+            "SAVED_FUNNELS",
             "SEED",
             "DB",
         ],

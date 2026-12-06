@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added persistent site-scoped saved conversion funnels CRUD (`FunnelId` `fun_...`, `0007_saved_funnels.sql`, `ControlPlaneStore` methods, `/v1/sites/{site}/saved-funnels*`, async/blocking `rotameter-client` APIs, and sample funnels in `rotameter seed`) (`RM-65`).
 - Enhanced `rotameter seed` for `0.4.0` demos: synthesizes structured multi-step conversion funnels (`/` → `/pricing` → `/checkout` → `purchase` and `/` / `/docs/getting-started` → `/docs/api-reference` → `/pricing` → `signup`) with `plan`/`revenue`/`currency` event props, broader 24-country ISO geo coverage, `--expose-public-policy`, and 2 deterministic `SavedDashboard` presets (`Executive Overview`, `Growth & Conversion`) (`RM-63`).
 - Added lazy-loaded `@rotameter/plugin-builder` (saved dashboard CRUD backed by `/v1/sites/{site}/dashboards*`, shareable URL query filter composer, and multi-widget grid rendering `@rotameter/plugin-sdk` `geo_choropleth`, timeseries, breakdown, funnel, and user flow widgets with `<ChartHost>` tabular fallbacks) (`RM-59`).
 - Added lazy-loaded `@rotameter/plugin-funnels` (ordered/unordered multi-step funnel builder, owned SVG drop-off visualization with `RM-43` HUD/keyboard readout, and goal/revenue `first_touch`/`last_touch` attribution) and `@rotameter/plugin-streams` (freeze-on-interact SSE live stream backed by `/v1/sites/{site}/stream` plus owned SVG page-transition Sankey user flows) (`RM-58`).

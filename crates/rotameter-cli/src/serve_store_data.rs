@@ -8,14 +8,36 @@ use rotameter_core::analytics::{
 };
 use rotameter_core::error::CoreError;
 use rotameter_core::id::SiteId;
+use rotameter_core::privacy::VisitorId;
 use rotameter_core::query::QuerySpec;
+use rotameter_core::session::SessionSnapshot;
 use rotameter_core::storage::{
-    AnalyticsDataPlane, AnalyticsQueryStore, BoxFuture, QueryResult, RealtimeSnapshot,
-    StorageCapabilities,
+    AnalyticsDataPlane, AnalyticsQueryStore, BoxFuture, EventIngestStore, QueryResult,
+    RealtimeSnapshot, StorageCapabilities, WriteBatch,
 };
 use rotameter_core::types::Site;
 
 use crate::serve_store::{SqliteServerStore, run_blocking};
+
+impl EventIngestStore for SqliteServerStore {
+    fn lookup_active_session(
+        &self,
+        site_id: SiteId,
+        visitor_id: VisitorId,
+        min_last_event_ms: i64,
+    ) -> BoxFuture<'_, Result<Option<SessionSnapshot>, CoreError>> {
+        let s = Arc::clone(self.inner_ref());
+        Box::pin(run_blocking(move || {
+            s.lookup_active_session_sync(site_id, visitor_id, min_last_event_ms)
+        }))
+    }
+
+    fn write_batch<'a>(&'a self, batch: &'a WriteBatch) -> BoxFuture<'a, Result<(), CoreError>> {
+        let s = Arc::clone(self.inner_ref());
+        let batch = batch.clone();
+        Box::pin(run_blocking(move || s.write_batch_sync(&batch)))
+    }
+}
 
 impl AnalyticsQueryStore for SqliteServerStore {
     fn query<'a>(

@@ -37,6 +37,11 @@ const MIGRATIONS: &[(u32, &str, &str)] = &[
         "0006_dashboards",
         include_str!("../migrations/0006_dashboards.sql"),
     ),
+    (
+        7,
+        "0007_saved_funnels",
+        include_str!("../migrations/0007_saved_funnels.sql"),
+    ),
 ];
 
 /// Applies all pending forward migrations atomically and returns the latest schema version.

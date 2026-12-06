@@ -6,10 +6,10 @@ mod store_data;
 use std::sync::Arc;
 
 use rotameter_core::error::CoreError;
-use rotameter_core::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
+use rotameter_core::id::{DashboardId, FunnelId, KeyId, OrgId, SiteId, SiteRef};
 use rotameter_core::privacy::{SaltBytes, SaltWindow};
 use rotameter_core::storage::{BoxFuture, ControlPlaneStore, StorageCapabilities};
-use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
+use rotameter_core::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, SavedFunnel, Site};
 use rotameter_server::{AppState, ServerConfig, ServerStores, build_router};
 use rotameter_store_sqlite::{SqliteConfig, SqliteStore};
 use tokio::net::TcpListener;
@@ -140,6 +140,41 @@ impl ControlPlaneStore for TestStore {
         let s = Arc::clone(&self.0);
         Box::pin(run_blocking(move || {
             s.delete_dashboard_sync(site_id, dashboard_id)
+        }))
+    }
+    fn list_saved_funnels(
+        &self,
+        site_id: SiteId,
+    ) -> BoxFuture<'_, Result<Vec<SavedFunnel>, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || s.list_saved_funnels_sync(site_id)))
+    }
+    fn get_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<Option<SavedFunnel>, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || {
+            s.get_saved_funnel_sync(site_id, funnel_id)
+        }))
+    }
+    fn upsert_saved_funnel<'a>(
+        &'a self,
+        funnel: &'a SavedFunnel,
+    ) -> BoxFuture<'a, Result<SavedFunnel, CoreError>> {
+        let s = Arc::clone(&self.0);
+        let funnel = funnel.clone();
+        Box::pin(run_blocking(move || s.upsert_saved_funnel_sync(&funnel)))
+    }
+    fn delete_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>> {
+        let s = Arc::clone(&self.0);
+        Box::pin(run_blocking(move || {
+            s.delete_saved_funnel_sync(site_id, funnel_id)
         }))
     }
 }

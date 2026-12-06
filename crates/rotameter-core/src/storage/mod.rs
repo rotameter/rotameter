@@ -13,11 +13,11 @@ use crate::analytics::{
     AttributionResult, AttributionSpec, FlowResult, FlowSpec, FunnelResult, FunnelSpec,
 };
 use crate::error::CoreError;
-use crate::id::{DashboardId, KeyId, OrgId, SiteId, SiteRef};
+use crate::id::{DashboardId, FunnelId, KeyId, OrgId, SiteId, SiteRef};
 use crate::privacy::{SaltBytes, SaltWindow, VisitorId};
 use crate::query::QuerySpec;
 use crate::session::SessionSnapshot;
-use crate::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, Site};
+use crate::types::{ApiKeyRecord, Org, SaltRotation, SavedDashboard, SavedFunnel, Site};
 
 pub use csv::format_query_result_csv;
 pub use exchange::{
@@ -125,6 +125,32 @@ pub trait ControlPlaneStore: Send + Sync {
         &self,
         site_id: SiteId,
         dashboard_id: DashboardId,
+    ) -> BoxFuture<'_, Result<bool, CoreError>>;
+
+    /// Lists all saved conversion funnels owned by `site_id`, ordered by most recently updated.
+    fn list_saved_funnels(
+        &self,
+        site_id: SiteId,
+    ) -> BoxFuture<'_, Result<Vec<SavedFunnel>, CoreError>>;
+
+    /// Fetches a single saved conversion funnel scoped to `site_id`, if it exists.
+    fn get_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
+    ) -> BoxFuture<'_, Result<Option<SavedFunnel>, CoreError>>;
+
+    /// Creates or updates a saved conversion funnel after domain validation.
+    fn upsert_saved_funnel<'a>(
+        &'a self,
+        funnel: &'a SavedFunnel,
+    ) -> BoxFuture<'a, Result<SavedFunnel, CoreError>>;
+
+    /// Deletes a saved conversion funnel scoped to `site_id`, returning `true` if a row existed.
+    fn delete_saved_funnel(
+        &self,
+        site_id: SiteId,
+        funnel_id: FunnelId,
     ) -> BoxFuture<'_, Result<bool, CoreError>>;
 }
 

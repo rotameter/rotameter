@@ -5,6 +5,7 @@ pub mod dashboard;
 pub mod dimensions;
 pub mod event;
 pub mod policy;
+pub mod saved_funnel;
 
 use serde::{Deserialize, Serialize};
 
@@ -20,6 +21,9 @@ pub use event::{
     MAX_PROP_VALUE_BYTES, MAX_PROPS_KEYS, MAX_USER_AGENT_BYTES, MAX_UTM_BYTES, UtmParams,
 };
 pub use policy::{SitePolicy, SitePolicyFeatures};
+pub use saved_funnel::{
+    MAX_FUNNEL_DESCRIPTION_CHARS, MAX_FUNNEL_NAME_CHARS, MAX_FUNNEL_SPEC_BYTES, SavedFunnel,
+};
 
 /// Salt rotation period controlling daily/weekly/monthly visitor deduplication windows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]

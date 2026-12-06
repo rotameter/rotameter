@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
+  defaultIntervalForRange,
   parseFiltersParam,
   searchToQueryState,
   serializeFiltersParam,
@@ -49,6 +50,12 @@ describe("URL search param validation & filter serialization", () => {
       compare: true,
       filters: [{ dimension: "country", op: "eq", value: "US" }],
     });
+
+    expect(defaultIntervalForRange("24h")).toBe("hour");
+    expect(defaultIntervalForRange("7d")).toBe("day");
+    expect(defaultIntervalForRange("12m")).toBe("month");
+    expect(validateDashboardSearch({ range: "7d", interval: "month" }).interval).toBe("month");
+    expect(validateDashboardSearch({ range: "30d", interval: "hour" }).interval).toBe("hour");
   });
 });
 

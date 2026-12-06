@@ -3,7 +3,7 @@ import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import type { QueryResponse } from "@rotameter/plugin-sdk";
 import { Button } from "@rotameter/ui";
-import { buildUplotData, computeSeriesStats, formatCount } from "./format";
+import { buildUplotData, computeSeriesStats, computeXScaleRange, formatCount } from "./format";
 import { SERIES_CONFIGS, TimeSeriesHud, TimeSeriesPopover } from "./TimeSeriesReadout";
 
 export interface TimeSeriesChartProps {
@@ -112,7 +112,10 @@ export function TimeSeriesChart({ points, interval }: TimeSeriesChartProps) {
       width: Math.max(el.clientWidth, 320),
       height: 240,
       scales: {
-        x: { time: true },
+        x: {
+          time: true,
+          range: (_u, min, max) => computeXScaleRange(min, max, interval),
+        },
       },
       legend: { show: false },
       cursor: {
@@ -137,6 +140,7 @@ export function TimeSeriesChart({ points, interval }: TimeSeriesChartProps) {
           stroke: seriesColors[idx] ?? s1,
           width: 2,
           dash: cfg.dash,
+          points: { show: points.length <= 2, size: 6 },
           show: visible[idx] ?? true,
         })),
       ],
@@ -226,7 +230,7 @@ export function TimeSeriesChart({ points, interval }: TimeSeriesChartProps) {
       plot.destroy();
       plotRef.current = null;
     };
-  }, [aligned, points.length, statsBySeries, themeRevision, visible]);
+  }, [aligned, interval, points.length, statsBySeries, themeRevision, visible]);
 
   const handleChartClick = () => {
     if (points.length === 0) return;

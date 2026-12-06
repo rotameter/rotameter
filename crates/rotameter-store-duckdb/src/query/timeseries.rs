@@ -21,6 +21,7 @@ use crate::store::map_duck_err;
 #[derive(Default)]
 struct BucketAcc {
     visitors: HashSet<Vec<u8>>,
+    rollup_visitors: u64,
     sessions: HashSet<Vec<u8>>,
     pageviews: u64,
     visits: u64,
@@ -33,9 +34,10 @@ impl BucketAcc {
         } else {
             self.visits
         };
+        let raw_visitors = u64::try_from(self.visitors.len()).unwrap_or(u64::MAX);
         TimeseriesPoint {
             bucket_ms,
-            visitors: u64::try_from(self.visitors.len()).unwrap_or(u64::MAX),
+            visitors: raw_visitors.saturating_add(self.rollup_visitors),
             pageviews: self.pageviews,
             visits,
         }
@@ -211,7 +213,7 @@ fn fold_historical_buckets(
         let day_to = utc_yyyymmdd(daily_end.saturating_sub(1).max(from_ms));
         let mut stmt = conn
             .prepare(
-                "SELECT day_utc, pageviews, visits_started
+                "SELECT day_utc, visitors, pageviews, visits_started
                  FROM rollups_daily
                  WHERE site_id = ?1 AND day_utc >= ?2 AND day_utc <= ?3
                    AND (?4 IS NULL OR day_utc < ?4)",
@@ -222,11 +224,13 @@ fn fold_historical_buckets(
             .map_err(map_duck_err)?;
         while let Some(row) = rows.next().map_err(map_duck_err)? {
             let day_utc: i32 = row.get(0).map_err(map_duck_err)?;
-            let pv: i64 = row.get(1).map_err(map_duck_err)?;
-            let vs: i64 = row.get(2).map_err(map_duck_err)?;
+            let vis: i64 = row.get(1).map_err(map_duck_err)?;
+            let pv: i64 = row.get(2).map_err(map_duck_err)?;
+            let vs: i64 = row.get(3).map_err(map_duck_err)?;
             let ts = utc_day_start_ms(day_utc).unwrap_or(from_ms);
             let key = floor_bucket_ms(ts, granularity, tz);
             let acc = buckets.entry(key).or_default();
+            acc.rollup_visitors += non_neg_u64(vis);
             acc.pageviews += non_neg_u64(pv);
             acc.visits += non_neg_u64(vs);
         }

@@ -67,7 +67,7 @@ pub(crate) fn fold_historical_buckets(
         let day_to = utc_yyyymmdd(daily_end.saturating_sub(1).max(req.from_ms));
         let mut stmt = conn
             .prepare(
-                "SELECT day_utc, pageviews, visits_started
+                "SELECT day_utc, visitors, pageviews, visits_started
                  FROM rollups_daily
                  WHERE site_id = ?1 AND day_utc >= ?2 AND day_utc <= ?3
                    AND (?4 IS NULL OR day_utc < ?4)",
@@ -78,11 +78,13 @@ pub(crate) fn fold_historical_buckets(
             .map_err(map_sql_err)?;
         while let Some(row) = rows.next().map_err(map_sql_err)? {
             let day_utc: i32 = row.get(0).map_err(map_sql_err)?;
-            let pv: i64 = row.get(1).map_err(map_sql_err)?;
-            let vs: i64 = row.get(2).map_err(map_sql_err)?;
+            let vis: i64 = row.get(1).map_err(map_sql_err)?;
+            let pv: i64 = row.get(2).map_err(map_sql_err)?;
+            let vs: i64 = row.get(3).map_err(map_sql_err)?;
             if let Some(day_ms) = utc_day_start_ms(day_utc) {
                 let bucket_ms = floor_bucket_ms(day_ms, req.granularity, req.tz);
                 let acc = buckets.entry(bucket_ms).or_default();
+                acc.rollup_visitors += non_neg_u64(vis);
                 acc.pageviews += non_neg_u64(pv);
                 acc.visits += non_neg_u64(vs);
             }

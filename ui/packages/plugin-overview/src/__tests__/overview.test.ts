@@ -5,6 +5,7 @@ import {
   computeDelta,
   computeSeriesStats,
   computeVsAvgDelta,
+  computeXScaleRange,
   formatBucketLabel,
   formatCount,
   formatDurationMs,
@@ -19,8 +20,13 @@ describe("@rotameter/plugin-overview formatting & uPlot alignment", () => {
     expect(formatDurationMs(45_000)).toBe("45s");
     expect(formatDurationMs(135_000)).toBe("2m 15s");
     expect(formatDurationMs(3_840_000)).toBe("1h 04m");
+    expect(formatBucketLabel("2026-11-26T00:00:00Z", "1m")).toBe("Nov 2026");
     expect(formatBucketLabel("2026-11-26T00:00:00Z", "1d")).toBe("2026-11-26");
     expect(formatBucketLabel("2026-11-26T14:30:00Z", "1h")).toBe("Nov 26 14:30 UTC");
+
+    expect(computeXScaleRange(1000, 1000, "hour")).toEqual([-800, 2800]);
+    expect(computeXScaleRange(1000, 1000, "month")).toEqual([-1_295_000, 1_297_000]);
+    expect(computeXScaleRange(1000, 5000, "day")).toEqual([1000, 5000]);
   });
 
   test("computes period deltas with inverted polarity for bounce rate", () => {

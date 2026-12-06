@@ -11,7 +11,7 @@ import {
   type SiteResponse,
 } from "@rotameter/plugin-sdk";
 import { BrandIcon, Button, Input, Select, type BrandIconName } from "@rotameter/ui";
-import { serializeFiltersParam, parseFiltersParam } from "../searchParams";
+import { defaultIntervalForRange, serializeFiltersParam, parseFiltersParam } from "../searchParams";
 import type { DensityPreference, ThemePreference, UiPreferences } from "../preferences";
 
 const NAV_ICON_BY_ID: Record<string, BrandIconName> = {
@@ -108,7 +108,9 @@ export function AppShell({
             <Select
               ariaLabel="Time range"
               value={q.range}
-              onValueChange={(range) => updateQuery({ range }, { mode: "push" })}
+              onValueChange={(range) =>
+                updateQuery({ range, interval: defaultIntervalForRange(range) }, { mode: "push" })
+              }
               options={RANGE_OPTIONS}
             />
           </div>

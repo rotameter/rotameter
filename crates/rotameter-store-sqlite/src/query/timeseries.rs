@@ -20,6 +20,7 @@ use crate::query::window::floor_bucket_ms;
 #[derive(Default)]
 pub(crate) struct BucketAcc {
     pub(crate) visitors: HashSet<Vec<u8>>,
+    pub(crate) rollup_visitors: u64,
     pub(crate) sessions: HashSet<Vec<u8>>,
     pub(crate) pageviews: u64,
     pub(crate) visits: u64,
@@ -32,9 +33,10 @@ impl BucketAcc {
         } else {
             self.visits
         };
+        let raw_visitors = u64::try_from(self.visitors.len()).unwrap_or(u64::MAX);
         TimeseriesPoint {
             bucket_ms,
-            visitors: u64::try_from(self.visitors.len()).unwrap_or(u64::MAX),
+            visitors: raw_visitors.saturating_add(self.rollup_visitors),
             pageviews: self.pageviews,
             visits,
         }

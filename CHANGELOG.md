@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed `1h` (`hour`) and `1m` (`month`) time-series granularity handling end-to-end: preserved `rollups_daily.visitors` across historical buckets in `rotameter-store-sqlite` and `rotameter-store-duckdb`, padded single-bucket `uPlot` X-axis scales with visible point markers and `"month"` bucket labels in `TimeSeriesChart`, and synced `AppShell` time-range switching with `defaultIntervalForRange` (`RM-64`).
+
 ### Added
 
 - Added lazy-loaded `@rotameter/plugin-funnels` (ordered/unordered multi-step funnel builder, owned SVG drop-off visualization with `RM-43` HUD/keyboard readout, and goal/revenue `first_touch`/`last_touch` attribution) and `@rotameter/plugin-streams` (freeze-on-interact SSE live stream backed by `/v1/sites/{site}/stream` plus owned SVG page-transition Sankey user flows) (`RM-58`).

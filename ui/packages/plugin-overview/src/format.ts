@@ -60,13 +60,36 @@ export function formatBucketLabel(iso: string, interval?: string): string {
   const yyyy = d.getUTCFullYear();
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
   const dd = String(d.getUTCDate()).padStart(2, "0");
+  const mon = UTC_MONTHS[d.getUTCMonth()] ?? mm;
+  if (interval === "1m" || interval === "month") {
+    return `${mon} ${yyyy}`;
+  }
   if (interval === "1d" || interval === "day") {
     return `${yyyy}-${mm}-${dd}`;
   }
-  const mon = UTC_MONTHS[d.getUTCMonth()] ?? mm;
   const hh = String(d.getUTCHours()).padStart(2, "0");
   const min = String(d.getUTCMinutes()).padStart(2, "0");
   return `${mon} ${dd} ${hh}:${min} UTC`;
+}
+
+export function computeXScaleRange(
+  minSec: number,
+  maxSec: number,
+  interval?: string,
+): [number, number] {
+  if (!Number.isFinite(minSec) || !Number.isFinite(maxSec)) {
+    return [0, 1];
+  }
+  if (minSec < maxSec) {
+    return [minSec, maxSec];
+  }
+  const halfPad =
+    interval === "1h" || interval === "hour"
+      ? 1800
+      : interval === "1m" || interval === "month"
+        ? 1_296_000
+        : 43_200;
+  return [minSec - halfPad, maxSec + halfPad];
 }
 
 export function computeDelta(

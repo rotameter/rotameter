@@ -16,6 +16,7 @@ import { mountSelfSiteCollector } from "../selfSite";
 import {
   extractSiteParam,
   loadLastSiteId,
+  pickDefaultSiteSlug,
   resolveActiveSiteId,
   resolveSiteSwitchPath,
   saveLastSiteId,
@@ -233,6 +234,32 @@ describe("site selection persistence across non-site routes", () => {
 
     saveLastSiteId("docs", storage);
     expect(loadLastSiteId(storage)).toBe("docs");
+  });
+
+  it("prefers non-self default site over _self and uses defaultSiteSlug fallback", () => {
+    expect(
+      pickDefaultSiteSlug([
+        { slug: "_self", is_self_site: true },
+        { slug: "demo.local", is_self_site: false },
+      ]),
+    ).toBe("demo.local");
+    expect(
+      pickDefaultSiteSlug([
+        { slug: "docs", is_self_site: false },
+        { slug: "_self", is_self_site: true },
+      ]),
+    ).toBe("docs");
+    expect(pickDefaultSiteSlug([{ slug: "_self", is_self_site: true }])).toBe("_self");
+    expect(pickDefaultSiteSlug([])).toBe("_self");
+
+    expect(
+      resolveActiveSiteId({
+        pathname: "/",
+        rememberedSiteId: null,
+        siteSlugs: ["_self", "demo.local"],
+        defaultSiteSlug: "demo.local",
+      }),
+    ).toBe("demo.local");
   });
 
   it("keeps the active route when switching sites", () => {

@@ -33,6 +33,13 @@ export interface ResolveActiveSiteParams {
   rememberedSiteId: string | null;
   authSiteId?: string | null;
   siteSlugs: ReadonlyArray<string>;
+  defaultSiteSlug?: string;
+}
+
+export function pickDefaultSiteSlug(
+  sites: ReadonlyArray<{ slug: string; is_self_site?: boolean }>,
+): string {
+  return sites.find((s) => !s.is_self_site)?.slug ?? sites[0]?.slug ?? "_self";
 }
 
 export function resolveActiveSiteId({
@@ -40,6 +47,7 @@ export function resolveActiveSiteId({
   rememberedSiteId,
   authSiteId,
   siteSlugs,
+  defaultSiteSlug,
 }: ResolveActiveSiteParams): string {
   const urlSiteId = extractSiteParam(pathname);
   if (urlSiteId !== null) return urlSiteId;
@@ -47,7 +55,7 @@ export function resolveActiveSiteId({
   if (rememberedSiteId && (siteSlugs.length === 0 || siteSlugs.includes(rememberedSiteId))) {
     return rememberedSiteId;
   }
-  return siteSlugs[0] ?? "_self";
+  return defaultSiteSlug ?? siteSlugs[0] ?? "_self";
 }
 
 export function resolveSiteSwitchPath(activeRouteId: string): string | null {

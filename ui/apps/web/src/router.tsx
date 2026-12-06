@@ -38,6 +38,7 @@ import { mountSelfSiteCollector } from "./selfSite";
 import {
   extractSiteParam,
   loadLastSiteId,
+  pickDefaultSiteSlug,
   resolveActiveSiteId,
   resolveSiteSwitchPath,
   saveLastSiteId,
@@ -114,21 +115,30 @@ function RootShell() {
   });
 
   const sites = sitesQuery.data ?? [];
+  const awaitingSites = Boolean(
+    caps && auth && caps.node_role !== "ingest" && auth.scope === "admin" && sitesQuery.isPending,
+  );
   const urlSiteId = extractSiteParam(location.pathname);
   const siteSlugs = useMemo(() => sites.map((s) => s.slug), [sites]);
+  const defaultSiteSlug = useMemo(() => pickDefaultSiteSlug(sites), [sites]);
   const siteId = resolveActiveSiteId({
     pathname: location.pathname,
     rememberedSiteId,
     authSiteId: auth?.site_id,
     siteSlugs,
+    defaultSiteSlug,
   });
 
   useEffect(() => {
-    if (urlSiteId) {
+    if (
+      urlSiteId &&
+      !awaitingSites &&
+      (!sitesQuery.isSuccess || siteSlugs.length === 0 || siteSlugs.includes(urlSiteId))
+    ) {
       setRememberedSiteId(urlSiteId);
       saveLastSiteId(urlSiteId);
     }
-  }, [urlSiteId]);
+  }, [urlSiteId, awaitingSites, sitesQuery.isSuccess, siteSlugs]);
   const search = useMemo(
     () => validateDashboardSearch((location.search as Record<string, unknown>) ?? {}),
     [location.search],
@@ -164,10 +174,41 @@ function RootShell() {
   );
 
   useEffect(() => {
-    if (caps && auth && caps.node_role !== "ingest" && location.pathname === "/") {
+    if (
+      caps &&
+      auth &&
+      caps.node_role !== "ingest" &&
+      !awaitingSites &&
+      location.pathname === "/"
+    ) {
       navigatePlugin("overview", siteId, search, true);
     }
-  }, [caps, auth, location.pathname, siteId, search, navigatePlugin]);
+  }, [caps, auth, awaitingSites, location.pathname, siteId, search, navigatePlugin]);
+
+  useEffect(() => {
+    if (
+      caps &&
+      auth &&
+      caps.node_role !== "ingest" &&
+      sitesQuery.isSuccess &&
+      siteSlugs.length > 0 &&
+      urlSiteId &&
+      !siteSlugs.includes(urlSiteId)
+    ) {
+      const recoveryPath = resolveSiteSwitchPath(activeRouteId) ?? "overview";
+      navigatePlugin(recoveryPath, defaultSiteSlug, search, true);
+    }
+  }, [
+    caps,
+    auth,
+    sitesQuery.isSuccess,
+    siteSlugs,
+    urlSiteId,
+    activeRouteId,
+    defaultSiteSlug,
+    search,
+    navigatePlugin,
+  ]);
 
   if (capsQuery.isPending || (caps && authQuery.isPending)) {
     return (

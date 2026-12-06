@@ -30,7 +30,7 @@ const manifest: PluginManifest = {
   name: "Admin",
   version: "0.3.0",
   required_scopes: ["admin:sites", "admin:keys"],
-  nav_items: [{ id: "admin", label: "Admin", path: "/admin", order: 80 }],
+  nav_items: [{ id: "admin", label: "Admin", path: "/admin", group: "system", order: 80 }],
   routes: [{ id: "admin", path: "/admin", component: AdminPluginView }],
 };
 

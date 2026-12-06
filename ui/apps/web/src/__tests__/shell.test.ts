@@ -21,6 +21,7 @@ import {
   resolveSiteSwitchPath,
   saveLastSiteId,
 } from "../siteSelection";
+import { resolveActiveRouteId, resolveLegacyRedirect } from "../routes";
 
 describe("URL search param validation & filter serialization", () => {
   it("parses and round-trips canonical filter expressions", () => {
@@ -57,6 +58,29 @@ describe("URL search param validation & filter serialization", () => {
     expect(defaultIntervalForRange("12m")).toBe("month");
     expect(validateDashboardSearch({ range: "7d", interval: "month" }).interval).toBe("month");
     expect(validateDashboardSearch({ range: "30d", interval: "hour" }).interval).toBe("hour");
+
+    const custom = validateDashboardSearch({
+      range: "7d",
+      from: "2026-11-01T00:00:00Z",
+      to: "2026-11-15T23:59:59Z",
+    });
+    expect(custom).toEqual({
+      range: "7d",
+      from: "2026-11-01T00:00:00Z",
+      to: "2026-11-15T23:59:59Z",
+      interval: "day",
+      compare: false,
+      f: "",
+    });
+    expect(searchToQueryState("demo.local", custom)).toEqual({
+      siteId: "demo.local",
+      range: "7d",
+      from: "2026-11-01T00:00:00Z",
+      to: "2026-11-15T23:59:59Z",
+      interval: "day",
+      compare: false,
+      filters: [],
+    });
   });
 });
 
@@ -264,9 +288,27 @@ describe("site selection persistence across non-site routes", () => {
 
   it("keeps the active route when switching sites", () => {
     expect(resolveSiteSwitchPath("overview")).toBe("overview");
-    expect(resolveSiteSwitchPath("breakdowns")).toBe("breakdowns");
-    expect(resolveSiteSwitchPath("realtime")).toBe("realtime");
+    expect(resolveSiteSwitchPath("reports/acquisition")).toBe("reports/acquisition");
+    expect(resolveSiteSwitchPath("live/realtime")).toBe("live/realtime");
+    expect(resolveSiteSwitchPath("dashboards/view")).toBe("dashboards");
+    expect(resolveSiteSwitchPath("dashboards/edit")).toBe("dashboards");
     expect(resolveSiteSwitchPath("admin")).toBeNull();
     expect(resolveSiteSwitchPath("cluster")).toBeNull();
+  });
+
+  it("resolves Hybrid Lifecycle routes and legacy route redirects", () => {
+    expect(resolveLegacyRedirect("/sites/demo/breakdowns")).toBe("reports/acquisition");
+    expect(resolveLegacyRedirect("/sites/demo/funnels")).toBe("reports/conversions");
+    expect(resolveLegacyRedirect("/sites/demo/realtime")).toBe("live/realtime");
+    expect(resolveLegacyRedirect("/sites/demo/streams")).toBe("live/stream");
+    expect(resolveLegacyRedirect("/sites/demo/builder")).toBe("dashboards");
+    expect(resolveLegacyRedirect("/sites/demo/reports/audience")).toBeNull();
+
+    expect(resolveActiveRouteId("/sites/demo/dashboards")).toBe("dashboards");
+    expect(resolveActiveRouteId("/sites/demo/dashboards/dash_123")).toBe("dashboards/view");
+    expect(resolveActiveRouteId("/sites/demo/dashboards/dash_123/edit")).toBe("dashboards/edit");
+    expect(resolveActiveRouteId("/sites/demo/reports/conversions")).toBe("reports/conversions");
+    expect(resolveActiveRouteId("/sites/demo/live/stream")).toBe("live/stream");
+    expect(resolveActiveRouteId("/admin")).toBe("admin");
   });
 });

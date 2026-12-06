@@ -62,5 +62,8 @@ export function resolveSiteSwitchPath(activeRouteId: string): string | null {
   if (activeRouteId === "admin" || activeRouteId === "cluster") {
     return null;
   }
+  if (activeRouteId === "dashboards/view" || activeRouteId === "dashboards/edit") {
+    return "dashboards";
+  }
   return activeRouteId;
 }

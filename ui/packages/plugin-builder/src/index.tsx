@@ -292,8 +292,14 @@ const manifest: PluginManifest = {
   version: "0.4.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
-  nav_items: [{ id: "builder", label: "Builder", path: "builder", order: 60 }],
-  routes: [{ id: "builder", path: "builder", component: BuilderPluginView }],
+  nav_items: [
+    { id: "dashboards", label: "Dashboards", path: "dashboards", group: "dashboards", order: 15 },
+  ],
+  routes: [
+    { id: "dashboards", path: "dashboards", component: BuilderPluginView },
+    { id: "dashboards/view", path: "dashboards/$dashboardId", component: BuilderPluginView },
+    { id: "dashboards/edit", path: "dashboards/$dashboardId/edit", component: BuilderPluginView },
+  ],
 };
 
 export default manifest;

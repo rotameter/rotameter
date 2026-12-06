@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChartHost,
+  toQueryRange,
   useApiClient,
   useDashboardQuery,
   useSetTelemetryMeta,
   type PluginManifest,
 } from "@rotameter/plugin-sdk";
-import { InstrumentFrame } from "@rotameter/ui";
+import { InstrumentFrame, SkeletonCard } from "@rotameter/ui";
 import { KpiStrip } from "./KpiStrip";
 import { TimeSeriesChart } from "./TimeSeriesChart";
 
@@ -17,12 +18,12 @@ function OverviewPluginView() {
   const setMeta = useSetTelemetryMeta();
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["overview", q.siteId, q.range, q.interval, q.compare, q.filters],
+    queryKey: ["overview", q.siteId, q.range, q.from, q.to, q.interval, q.compare, q.filters],
     queryFn: ({ signal }) =>
       api.query(
         {
           site_id: q.siteId,
-          range: { preset: q.range },
+          range: toQueryRange(q),
           granularity: q.interval,
           metrics: [
             "visitors",
@@ -50,11 +51,15 @@ function OverviewPluginView() {
     <div className="flex flex-col gap-(--density-grid-gap)">
       <InstrumentFrame
         title="Overview Telemetry"
-        subtitle={`${q.siteId} · ${q.range.toUpperCase()} · ${q.interval}`}
+        subtitle={`${q.siteId} · ${q.from && q.to ? `${q.from.slice(0, 10)} → ${q.to.slice(0, 10)}` : q.range.toUpperCase()} · ${q.interval}`}
         reticles
       >
         {isPending ? (
-          <p className="text-(--fg-muted)">Loading site telemetry…</p>
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-2">
+            {Array.from({ length: 6 }, (_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
         ) : error ? (
           <p className="text-(--signal-crit)">{error.message}</p>
         ) : (
@@ -94,7 +99,9 @@ const manifest: PluginManifest = {
   version: "0.3.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
-  nav_items: [{ id: "overview", label: "Overview", path: "overview", order: 10 }],
+  nav_items: [
+    { id: "overview", label: "Overview", path: "overview", group: "overview", order: 10 },
+  ],
   routes: [{ id: "overview", path: "overview", component: OverviewPluginView }],
 };
 

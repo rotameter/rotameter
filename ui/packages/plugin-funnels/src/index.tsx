@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChartHost,
+  toQueryRange,
   useApiClient,
   useDashboardQuery,
   type FunnelOrder,
@@ -39,12 +40,12 @@ function FunnelsPluginView() {
   );
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["funnel", q.siteId, q.range, q.filters, validSteps, order, scope],
+    queryKey: ["funnel", q.siteId, q.range, q.from, q.to, q.filters, validSteps, order, scope],
     queryFn: ({ signal }) =>
       api.queryFunnel(
         q.siteId,
         {
-          range: { preset: q.range },
+          range: toQueryRange(q),
           steps: validSteps,
           order,
           scope,
@@ -211,8 +212,18 @@ const manifest: PluginManifest = {
   version: "0.4.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
-  nav_items: [{ id: "funnels", label: "Funnels", path: "funnels", order: 25 }],
-  routes: [{ id: "funnels", path: "funnels", component: FunnelsPluginView }],
+  nav_items: [
+    {
+      id: "reports/conversions",
+      label: "Conversions",
+      path: "reports/conversions",
+      group: "reports",
+      order: 25,
+    },
+  ],
+  routes: [
+    { id: "reports/conversions", path: "reports/conversions", component: FunnelsPluginView },
+  ],
 };
 
 export default manifest;

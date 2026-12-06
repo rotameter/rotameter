@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   GeoChoropleth,
   getVisualization,
+  toQueryRange,
   useApiClient,
   useAuth,
   useCapabilities,
@@ -27,7 +28,13 @@ function triggerDownload(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-function BreakdownsPluginView() {
+function BreakdownsPluginView({
+  initialGroup = "pages",
+  title = "Dimension Breakdowns",
+}: {
+  initialGroup?: BreakdownGroupId;
+  title?: string;
+}) {
   const api = useApiClient();
   const auth = useAuth();
   const caps = useCapabilities();
@@ -35,8 +42,10 @@ function BreakdownsPluginView() {
   const updateQuery = useUpdateQuery();
   const setMeta = useSetTelemetryMeta();
 
-  const [groupId, setGroupId] = useState<BreakdownGroupId>("pages");
-  const [dimension, setDimension] = useState<string>("path");
+  const initialDim =
+    BREAKDOWN_GROUPS.find((g) => g.id === initialGroup)?.dimensions[0]?.value ?? "path";
+  const [groupId, setGroupId] = useState<BreakdownGroupId>(initialGroup);
+  const [dimension, setDimension] = useState<string>(initialDim);
   const [geoViewMode, setGeoViewMode] = useState<"split" | "map" | "table">("split");
   const [exporting, setExporting] = useState<"csv" | "parquet" | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -49,12 +58,12 @@ function BreakdownsPluginView() {
     activeGroup.dimensions.find((d) => d.value === dimension)?.label ?? dimension;
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["breakdowns", q.siteId, q.range, q.filters, dimension],
+    queryKey: ["breakdowns", q.siteId, q.range, q.from, q.to, q.filters, dimension],
     queryFn: ({ signal }) =>
       api.query(
         {
           site_id: q.siteId,
-          range: { preset: q.range },
+          range: toQueryRange(q),
           metrics: ["visitors", "pageviews", "visits", "bounce_rate", "avg_visit_duration_ms"],
           group_by: [dimension],
           filters: q.filters,
@@ -94,7 +103,7 @@ function BreakdownsPluginView() {
     try {
       const csv = await api.queryCsv({
         site_id: q.siteId,
-        range: { preset: q.range },
+        range: toQueryRange(q),
         metrics: ["visitors", "pageviews", "visits", "bounce_rate", "avg_visit_duration_ms"],
         group_by: [dimension],
         filters: q.filters,
@@ -220,7 +229,7 @@ function BreakdownsPluginView() {
 
   return (
     <InstrumentFrame
-      title="Dimension Breakdowns"
+      title={title}
       subtitle={`${q.siteId} · ${activeDimLabel} (${rows.length} rows)`}
       reticles
       actions={
@@ -300,14 +309,50 @@ function BreakdownsPluginView() {
 
 const geoViz = getVisualization("geo_choropleth");
 
+const AcquisitionReportView = () => (
+  <BreakdownsPluginView initialGroup="referrers" title="Acquisition Report" />
+);
+const EngagementReportView = () => (
+  <BreakdownsPluginView initialGroup="pages" title="Engagement Report" />
+);
+const AudienceReportView = () => (
+  <BreakdownsPluginView initialGroup="devices_geo" title="Audience · Geo & Tech" />
+);
+
 const manifest: PluginManifest = {
   id: "breakdowns",
-  name: "Breakdowns",
+  name: "Reports",
   version: "0.4.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
-  nav_items: [{ id: "breakdowns", label: "Breakdowns", path: "breakdowns", order: 20 }],
-  routes: [{ id: "breakdowns", path: "breakdowns", component: BreakdownsPluginView }],
+  nav_items: [
+    {
+      id: "reports/acquisition",
+      label: "Acquisition",
+      path: "reports/acquisition",
+      group: "reports",
+      order: 20,
+    },
+    {
+      id: "reports/engagement",
+      label: "Engagement",
+      path: "reports/engagement",
+      group: "reports",
+      order: 22,
+    },
+    {
+      id: "reports/audience",
+      label: "Audience",
+      path: "reports/audience",
+      group: "reports",
+      order: 28,
+    },
+  ],
+  routes: [
+    { id: "reports/acquisition", path: "reports/acquisition", component: AcquisitionReportView },
+    { id: "reports/engagement", path: "reports/engagement", component: EngagementReportView },
+    { id: "reports/audience", path: "reports/audience", component: AudienceReportView },
+  ],
   visualizations: geoViz ? [geoViz] : undefined,
 };
 

@@ -6,6 +6,7 @@ export {
   type LoginPayload,
   type LoginResponse,
 } from "./api";
+export { toQueryRange } from "./queryRange";
 export {
   ChartHost,
   hasWebGLRenderer,
@@ -89,6 +90,7 @@ export type {
   PluginExporter,
   PluginInspectorTab,
   PluginManifest,
+  PluginNavGroup,
   PluginNavItem,
   PluginPanel,
   PluginQueryTransform,
@@ -103,6 +105,11 @@ export type {
   RealtimeResponse,
   SaltRotation,
   SavedDashboardResponse,
+  SavedFunnelCreateRequest,
+  SavedFunnelListResponse,
+  SavedFunnelResponse,
+  SavedFunnelSpec,
+  SavedFunnelUpdateRequest,
   SiteResponse,
   SiteUpsertRequest,
   TabularFallbackColumn,

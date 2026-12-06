@@ -102,7 +102,11 @@ describe("@rotameter/plugin-builder spec & CRUD helpers", () => {
     expect(manifest.id).toBe("builder");
     expect(manifest.requires_query).toBe(true);
     expect(manifest.required_scopes).toEqual(["read:aggregates"]);
-    expect(manifest.routes?.[0]?.path).toBe("builder");
-    expect(manifest.nav_items?.[0]?.path).toBe("builder");
+    expect(manifest.routes?.map((r) => r.path)).toEqual([
+      "dashboards",
+      "dashboards/$dashboardId",
+      "dashboards/$dashboardId/edit",
+    ]);
+    expect(manifest.nav_items?.[0]?.path).toBe("dashboards");
   });
 });

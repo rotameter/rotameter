@@ -1,34 +1,26 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   useAuth,
-  useCapabilities,
   useDashboardQuery,
-  useTelemetryMeta,
   useUpdateQuery,
-  type Granularity,
   type PluginManifest,
-  type RangePreset,
+  type SavedDashboardResponse,
+  type SavedFunnelResponse,
   type SiteResponse,
 } from "@rotameter/plugin-sdk";
-import { BrandIcon, Button, Input, Select, type BrandIconName } from "@rotameter/ui";
-import { defaultIntervalForRange, serializeFiltersParam, parseFiltersParam } from "../searchParams";
-import type { DensityPreference, ThemePreference, UiPreferences } from "../preferences";
-
-const NAV_ICON_BY_ID: Record<string, BrandIconName> = {
-  overview: "rm-throughput",
-  breakdowns: "rm-segments",
-  funnels: "rm-threshold",
-  realtime: "rm-stream",
-  streams: "rm-stream",
-  builder: "rm-segments",
-  admin: "rm-control",
-  cluster: "rm-equilibrium",
-};
+import { CommandPalette, type CommandPaletteItem } from "@rotameter/ui";
+import type { UiPreferences } from "../preferences";
+import { serializeFiltersParam } from "../searchParams";
+import { HeaderBar } from "./HeaderBar";
+import { NAV_ICON_BY_ID, SidebarNav } from "./SidebarNav";
 
 export interface AppShellProps {
   plugins: PluginManifest[];
   sites: SiteResponse[];
+  savedDashboards: SavedDashboardResponse[];
+  savedFunnels: SavedFunnelResponse[];
   activeRouteId: string;
+  activePathname: string;
   onNavigatePlugin: (path: string) => void;
   onSelectSite: (siteId: string) => void;
   prefs: UiPreferences;
@@ -37,24 +29,13 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-const RANGE_OPTIONS: Array<{ value: RangePreset; label: string }> = [
-  { value: "24h", label: "24H" },
-  { value: "7d", label: "7D" },
-  { value: "30d", label: "30D" },
-  { value: "12m", label: "12M" },
-  { value: "all", label: "ALL" },
-];
-
-const INTERVAL_OPTIONS: Array<{ value: Granularity; label: string }> = [
-  { value: "hour", label: "1h" },
-  { value: "day", label: "1d" },
-  { value: "month", label: "1m" },
-];
-
 export function AppShell({
   plugins,
   sites,
+  savedDashboards,
+  savedFunnels,
   activeRouteId,
+  activePathname,
   onNavigatePlugin,
   onSelectSite,
   prefs,
@@ -62,151 +43,145 @@ export function AppShell({
   onLogout,
   children,
 }: AppShellProps) {
-  const caps = useCapabilities();
   const auth = useAuth();
   const q = useDashboardQuery();
   const updateQuery = useUpdateQuery();
-  const meta = useTelemetryMeta();
   const [filterInput, setFilterInput] = useState(() => serializeFiltersParam(q.filters));
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const navItems = plugins
-    .flatMap((p) => p.nav_items ?? [])
-    .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+  useEffect(() => {
+    setFilterInput(serializeFiltersParam(q.filters));
+  }, [q.filters]);
 
-  const telemetryLabel = meta?.partial_nodes
-    ? `CLUSTER · PARTIAL (${meta.partial_nodes})`
-    : `${caps.topology.toUpperCase()}-NODE · ${meta ? `${meta.query_ms.toFixed(1)}ms` : caps.node_role}`;
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const navItems = useMemo(
+    () =>
+      plugins.flatMap((p) => p.nav_items ?? []).sort((a, b) => (a.order ?? 100) - (b.order ?? 100)),
+    [plugins],
+  );
+
+  const paletteItems = useMemo<CommandPaletteItem[]>(() => {
+    const items: CommandPaletteItem[] = navItems.map((item) => ({
+      id: `nav:${item.id}`,
+      group: "Navigation",
+      label: item.label,
+      subtitle: item.path,
+      icon: NAV_ICON_BY_ID[item.id] ?? "rm-range",
+      onSelect: () => onNavigatePlugin(item.path),
+    }));
+    for (const dash of savedDashboards) {
+      items.push({
+        id: `dash:${dash.dashboard_id}`,
+        group: "Dashboard",
+        label: dash.name,
+        subtitle: dash.description || "Saved dashboard",
+        icon: "rm-segments",
+        onSelect: () => onNavigatePlugin(`dashboards/${dash.dashboard_id}`),
+      });
+    }
+    for (const funnel of savedFunnels) {
+      items.push({
+        id: `funnel:${funnel.funnel_id}`,
+        group: "Funnel",
+        label: funnel.name,
+        subtitle: funnel.description || "Saved conversion funnel",
+        icon: "rm-threshold",
+        onSelect: () => onNavigatePlugin("reports/conversions"),
+      });
+    }
+    if (auth.scope === "admin") {
+      for (const site of sites) {
+        items.push({
+          id: `site:${site.site_id}`,
+          group: "Site",
+          label: site.slug,
+          subtitle: site.display_name,
+          icon: "rm-sites",
+          onSelect: () => onSelectSite(site.slug),
+        });
+      }
+    }
+    items.push(
+      {
+        id: "pref:compare",
+        group: "Action",
+        label: q.compare ? "Disable Period Comparison" : "Enable Period Comparison",
+        icon: "rm-range",
+        onSelect: () => updateQuery({ compare: !q.compare }, { mode: "push" }),
+      },
+      {
+        id: "pref:theme-dark",
+        group: "Preference",
+        label: "Theme: Dark (Avionics Night)",
+        icon: "rm-control",
+        onSelect: () => onChangePrefs({ ...prefs, theme: "dark" }),
+      },
+      {
+        id: "pref:theme-light",
+        group: "Preference",
+        label: "Theme: Light (Drafting Vellum)",
+        icon: "rm-control",
+        onSelect: () => onChangePrefs({ ...prefs, theme: "light" }),
+      },
+      {
+        id: "pref:sidebar",
+        group: "Preference",
+        label: prefs.sidebarCollapsed ? "Expand Navigation Sidebar" : "Collapse Navigation Sidebar",
+        icon: "rm-control",
+        onSelect: () => onChangePrefs({ ...prefs, sidebarCollapsed: !prefs.sidebarCollapsed }),
+      },
+    );
+    return items;
+  }, [
+    navItems,
+    savedDashboards,
+    savedFunnels,
+    auth.scope,
+    sites,
+    q.compare,
+    prefs,
+    onNavigatePlugin,
+    onSelectSite,
+    updateQuery,
+    onChangePrefs,
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-(--bg-canvas) text-(--fg-primary)">
-      <header className="border-b border-(--border-hairline) bg-(--bg-surface) px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="ghost"
-            aria-label={prefs.sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={() => onChangePrefs({ ...prefs, sidebarCollapsed: !prefs.sidebarCollapsed })}
-          >
-            ☰
-          </Button>
-          <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] text-(length:--text-sm)">
-            <BrandIcon name="rm-logo" className="w-5 h-5 text-(--accent-primary)" />
-            <span>ROTAMETER</span>
-          </span>
-          {auth.scope === "admin" && sites.length > 0 ? (
-            <Select
-              ariaLabel="Active site"
-              value={q.siteId}
-              onValueChange={onSelectSite}
-              options={sites.map((s) => ({ value: s.slug, label: s.slug }))}
-            />
-          ) : (
-            <span className="rm-tabular border border-(--border-hairline) bg-(--bg-elevated) px-2 py-1 text-(length:--text-xs) rounded-xs">
-              {q.siteId}
-            </span>
-          )}
-          <div className="flex items-center gap-1.5">
-            <BrandIcon name="rm-range" className="text-(--fg-muted)" />
-            <Select
-              ariaLabel="Time range"
-              value={q.range}
-              onValueChange={(range) =>
-                updateQuery({ range, interval: defaultIntervalForRange(range) }, { mode: "push" })
-              }
-              options={RANGE_OPTIONS}
-            />
-          </div>
-          <Select
-            ariaLabel="Bucket interval"
-            value={q.interval}
-            onValueChange={(interval) => updateQuery({ interval }, { mode: "push" })}
-            options={INTERVAL_OPTIONS}
-          />
-          <Button
-            variant={q.compare ? "primary" : "secondary"}
-            aria-pressed={q.compare}
-            onClick={() => updateQuery({ compare: !q.compare }, { mode: "push" })}
-          >
-            Compare
-          </Button>
-          <div className="flex items-center gap-1.5">
-            <BrandIcon name="rm-filter" className="text-(--fg-muted)" />
-            <Input
-              aria-label="Filter expression"
-              placeholder="country:US,path:/blog/*"
-              value={filterInput}
-              className="w-44"
-              onChange={(e) => {
-                const raw = e.target.value;
-                setFilterInput(raw);
-                updateQuery({ filters: parseFiltersParam(raw) }, { mode: "replace" });
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  updateQuery({ filters: parseFiltersParam(filterInput) }, { mode: "push" });
-                }
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="rm-tabular border border-(--border-hairline) bg-(--bg-elevated) px-2 py-1 text-(length:--text-xs) text-(--fg-secondary) rounded-xs"
-            title="Node topology & query latency"
-          >
-            {telemetryLabel}
-          </span>
-          <Select<ThemePreference>
-            ariaLabel="Theme"
-            value={prefs.theme}
-            onValueChange={(theme) => onChangePrefs({ ...prefs, theme })}
-            options={[
-              { value: "system", label: "System" },
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-          />
-          <Select<DensityPreference>
-            ariaLabel="Density"
-            value={prefs.density}
-            onValueChange={(density) => onChangePrefs({ ...prefs, density })}
-            options={[
-              { value: "compact", label: "Compact" },
-              { value: "standard", label: "Standard" },
-              { value: "comfortable", label: "Comfortable" },
-            ]}
-          />
-          <Button variant="ghost" onClick={onLogout}>
-            Sign out ({auth.subject})
-          </Button>
-        </div>
-      </header>
+      <HeaderBar
+        sites={sites}
+        prefs={prefs}
+        filterInput={filterInput}
+        onFilterInputChange={setFilterInput}
+        onSelectSite={onSelectSite}
+        onChangePrefs={onChangePrefs}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onLogout={onLogout}
+      />
 
       <div className="flex flex-1 min-h-0">
-        {!prefs.sidebarCollapsed ? (
-          <nav
-            aria-label="Dashboard sections"
-            className="w-48 shrink-0 border-r border-(--border-hairline) bg-(--bg-surface) p-(--density-grid-gap) flex flex-col gap-1"
-          >
-            {navItems.map((item) => {
-              const active = activeRouteId === item.id;
-              const icon = NAV_ICON_BY_ID[item.id] ?? "rm-range";
-              return (
-                <Button
-                  key={item.id}
-                  variant={active ? "primary" : "ghost"}
-                  className="justify-start w-full"
-                  onClick={() => onNavigatePlugin(item.path)}
-                >
-                  <BrandIcon name={icon} />
-                  <span>{item.label}</span>
-                </Button>
-              );
-            })}
-          </nav>
-        ) : null}
+        <SidebarNav
+          collapsed={prefs.sidebarCollapsed}
+          navItems={navItems}
+          savedDashboards={savedDashboards}
+          activeRouteId={activeRouteId}
+          activePathname={activePathname}
+          onNavigatePlugin={onNavigatePlugin}
+        />
         <main className="flex-1 p-(--density-grid-gap) overflow-auto">{children}</main>
       </div>
+
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
     </div>
   );
 }

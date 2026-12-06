@@ -141,8 +141,10 @@ const manifest: PluginManifest = {
   version: "0.3.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
-  nav_items: [{ id: "realtime", label: "Realtime", path: "realtime", order: 30 }],
-  routes: [{ id: "realtime", path: "realtime", component: RealtimePluginView }],
+  nav_items: [
+    { id: "live/realtime", label: "Realtime", path: "live/realtime", group: "live", order: 30 },
+  ],
+  routes: [{ id: "live/realtime", path: "live/realtime", component: RealtimePluginView }],
 };
 
 export default manifest;

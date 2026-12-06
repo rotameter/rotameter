@@ -7,6 +7,8 @@ import type {
 
 export interface DashboardSearchParams {
   range: RangePreset;
+  from?: string;
+  to?: string;
   interval: Granularity;
   compare: boolean;
   f: string;
@@ -14,6 +16,7 @@ export interface DashboardSearchParams {
 
 const VALID_RANGES = new Set<RangePreset>(["24h", "7d", "30d", "12m", "all"]);
 const VALID_INTERVALS = new Set<Granularity>(["hour", "day", "month"]);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/;
 
 export function defaultIntervalForRange(range: RangePreset): Granularity {
   if (range === "24h") return "hour";
@@ -74,6 +77,9 @@ export function validateDashboardSearch(raw: Record<string, unknown>): Dashboard
   const range: RangePreset = VALID_RANGES.has(rawRange as RangePreset)
     ? (rawRange as RangePreset)
     : "7d";
+  const rawFrom = typeof raw.from === "string" && ISO_DATE_RE.test(raw.from) ? raw.from : undefined;
+  const rawTo = typeof raw.to === "string" && ISO_DATE_RE.test(raw.to) ? raw.to : undefined;
+  const hasCustom = Boolean(rawFrom && rawTo && rawFrom <= rawTo);
   const rawInterval = typeof raw.interval === "string" ? raw.interval : "";
   const interval: Granularity = VALID_INTERVALS.has(rawInterval as Granularity)
     ? (rawInterval as Granularity)
@@ -81,7 +87,13 @@ export function validateDashboardSearch(raw: Record<string, unknown>): Dashboard
   const compare =
     raw.compare === true || raw.compare === "prev" || raw.compare === "true" || raw.compare === "1";
   const f = typeof raw.f === "string" ? raw.f : "";
-  return { range, interval, compare, f };
+  return {
+    range,
+    ...(hasCustom ? { from: rawFrom, to: rawTo } : {}),
+    interval,
+    compare,
+    f,
+  };
 }
 
 export function searchToQueryState(
@@ -91,6 +103,7 @@ export function searchToQueryState(
   return {
     siteId,
     range: search.range,
+    ...(search.from && search.to ? { from: search.from, to: search.to } : {}),
     interval: search.interval,
     compare: search.compare,
     filters: parseFiltersParam(search.f),

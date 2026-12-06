@@ -23,6 +23,6 @@ describe("@rotameter/plugin-realtime pulse helpers & manifest", () => {
     expect(realtimeManifest.id).toBe("realtime");
     expect(realtimeManifest.required_scopes).toEqual(["read:aggregates"]);
     expect(realtimeManifest.requires_query).toBe(true);
-    expect(realtimeManifest.routes?.map((r) => r.path)).toEqual(["realtime"]);
+    expect(realtimeManifest.routes?.map((r) => r.path)).toEqual(["live/realtime"]);
   });
 });

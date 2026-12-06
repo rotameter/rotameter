@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { isPluginEnabled, RotameterApiClient, type CapabilitiesResponse } from "../index";
+import {
+  isPluginEnabled,
+  RotameterApiClient,
+  toQueryRange,
+  type CapabilitiesResponse,
+} from "../index";
 
 describe("RotameterApiClient", () => {
   it("injects X-CSRF-Token on mutating calls and forwards AbortSignal", async () => {
@@ -77,6 +82,44 @@ describe("RotameterApiClient", () => {
       csrf: "csrf_adm",
       body: JSON.stringify({ scope: "read", site: "blog.dev", label: "ui" }),
     });
+  });
+
+  it("supports saved-funnels CRUD endpoints and toQueryRange helper", async () => {
+    const calls: Array<{ url: string; method: string; csrf: string | null }> = [];
+    const client = new RotameterApiClient({
+      query_base_url: "https://analytics.example.com",
+      getCsrfToken: () => "csrf_fun",
+      fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const headers = new Headers(init?.headers);
+        calls.push({
+          url: String(input),
+          method: init?.method ?? "GET",
+          csrf: headers.get("X-CSRF-Token"),
+        });
+        return new Response(JSON.stringify({ funnels: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }) as typeof fetch,
+    });
+
+    await client.listSavedFunnels("demo.local");
+    await client.createSavedFunnel("demo.local", { name: "Signup", spec_json: { steps: [] } });
+    await client.updateSavedFunnel("demo.local", "fun_123", { name: "Signup v2" });
+    await client.deleteSavedFunnel("demo.local", "fun_123");
+
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      "GET https://analytics.example.com/v1/sites/demo.local/saved-funnels",
+      "POST https://analytics.example.com/v1/sites/demo.local/saved-funnels",
+      "PUT https://analytics.example.com/v1/sites/demo.local/saved-funnels/fun_123",
+      "DELETE https://analytics.example.com/v1/sites/demo.local/saved-funnels/fun_123",
+    ]);
+    expect(calls[1]?.csrf).toBe("csrf_fun");
+
+    expect(toQueryRange({ range: "7d" })).toEqual({ preset: "7d" });
+    expect(
+      toQueryRange({ range: "7d", from: "2026-11-01T00:00:00Z", to: "2026-11-10T23:59:59Z" }),
+    ).toEqual({ from: "2026-11-01T00:00:00Z", to: "2026-11-10T23:59:59Z" });
   });
 });
 

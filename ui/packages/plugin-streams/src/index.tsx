@@ -140,8 +140,10 @@ const manifest: PluginManifest = {
   version: "0.4.0",
   required_scopes: ["read:aggregates"],
   requires_query: true,
-  nav_items: [{ id: "streams", label: "Streams", path: "streams", order: 35 }],
-  routes: [{ id: "streams", path: "streams", component: StreamsPluginView }],
+  nav_items: [
+    { id: "live/stream", label: "Event Stream", path: "live/stream", group: "live", order: 35 },
+  ],
+  routes: [{ id: "live/stream", path: "live/stream", component: StreamsPluginView }],
 };
 
 export default manifest;

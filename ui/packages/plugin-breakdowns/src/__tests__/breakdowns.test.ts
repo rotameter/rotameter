@@ -30,6 +30,10 @@ describe("@rotameter/plugin-breakdowns helpers & manifest", () => {
     expect(breakdownsManifest.id).toBe("breakdowns");
     expect(breakdownsManifest.required_scopes).toEqual(["read:aggregates"]);
     expect(breakdownsManifest.requires_query).toBe(true);
-    expect(breakdownsManifest.routes?.map((r) => r.path)).toEqual(["breakdowns"]);
+    expect(breakdownsManifest.routes?.map((r) => r.path)).toEqual([
+      "reports/acquisition",
+      "reports/engagement",
+      "reports/audience",
+    ]);
   });
 });

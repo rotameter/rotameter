@@ -28,6 +28,7 @@ import {
   savePreferences,
   type UiPreferences,
 } from "./preferences";
+import { resolveActiveRouteId, resolveLegacyRedirect } from "./routes";
 import {
   searchToQueryState,
   serializeFiltersParam,
@@ -45,17 +46,6 @@ import {
 } from "./siteSelection";
 
 const api = new RotameterApiClient();
-
-function resolveActiveRouteId(pathname: string): string {
-  if (pathname === "/admin") return "admin";
-  if (pathname === "/cluster") return "cluster";
-  if (pathname.endsWith("/breakdowns")) return "breakdowns";
-  if (pathname.endsWith("/funnels")) return "funnels";
-  if (pathname.endsWith("/realtime")) return "realtime";
-  if (pathname.endsWith("/streams")) return "streams";
-  if (pathname.endsWith("/builder")) return "builder";
-  return "overview";
-}
 
 function RootShell() {
   const qc = useQueryClient();
@@ -130,6 +120,20 @@ function RootShell() {
     defaultSiteSlug,
   });
 
+  const dashboardsQuery = useQuery({
+    queryKey: ["saved-dashboards", siteId],
+    queryFn: ({ signal }) => api.listDashboards(siteId, signal),
+    enabled: Boolean(caps && auth && caps.node_role !== "ingest" && siteId),
+    staleTime: 30_000,
+  });
+
+  const savedFunnelsQuery = useQuery({
+    queryKey: ["saved-funnels", siteId],
+    queryFn: ({ signal }) => api.listSavedFunnels(siteId, signal),
+    enabled: Boolean(caps && auth && caps.node_role !== "ingest" && siteId),
+    staleTime: 30_000,
+  });
+
   useEffect(() => {
     if (
       urlSiteId &&
@@ -140,6 +144,7 @@ function RootShell() {
       saveLastSiteId(urlSiteId);
     }
   }, [urlSiteId, awaitingSites, sitesQuery.isSuccess, siteSlugs]);
+
   const search = useMemo(
     () => validateDashboardSearch((location.search as Record<string, unknown>) ?? {}),
     [location.search],
@@ -159,8 +164,13 @@ function RootShell() {
   const updateQuery = useCallback(
     (patch: Partial<DashboardQueryState>, opts?: UpdateQueryOptions) => {
       const nextSite = patch.siteId ?? siteId;
+      const hasFrom = "from" in patch;
+      const hasTo = "to" in patch;
+      const nextFrom = hasFrom ? patch.from : search.from;
+      const nextTo = hasTo ? patch.to : search.to;
       const nextSearch: DashboardSearchParams = {
         range: patch.range ?? search.range,
+        ...(nextFrom && nextTo ? { from: nextFrom, to: nextTo } : {}),
         interval: patch.interval ?? search.interval,
         compare: patch.compare ?? search.compare,
         f: patch.filters ? serializeFiltersParam(patch.filters) : search.f,
@@ -168,10 +178,12 @@ function RootShell() {
       const path =
         activeRouteId === "admin" || activeRouteId === "cluster"
           ? `/${activeRouteId}`
-          : activeRouteId;
+          : location.pathname.startsWith("/sites/")
+            ? location.pathname.replace(/^\/sites\/[^/]+\//, "")
+            : activeRouteId;
       navigatePlugin(path, nextSite, nextSearch, opts?.mode === "replace");
     },
-    [siteId, search, activeRouteId, navigatePlugin],
+    [siteId, search, activeRouteId, location.pathname, navigatePlugin],
   );
 
   useEffect(() => {
@@ -185,6 +197,14 @@ function RootShell() {
       navigatePlugin("overview", siteId, search, true);
     }
   }, [caps, auth, awaitingSites, location.pathname, siteId, search, navigatePlugin]);
+
+  useEffect(() => {
+    if (!caps || !auth || caps.node_role === "ingest") return;
+    const legacyTarget = resolveLegacyRedirect(location.pathname);
+    if (legacyTarget) {
+      navigatePlugin(legacyTarget, siteId, search, true);
+    }
+  }, [caps, auth, location.pathname, siteId, search, navigatePlugin]);
 
   useEffect(() => {
     if (
@@ -262,7 +282,10 @@ function RootShell() {
       <AppShell
         plugins={plugins}
         sites={sites}
+        savedDashboards={dashboardsQuery.data?.dashboards ?? []}
+        savedFunnels={savedFunnelsQuery.data?.funnels ?? []}
         activeRouteId={activeRouteId}
+        activePathname={location.pathname}
         onNavigatePlugin={(p) => navigatePlugin(p)}
         onSelectSite={(nextSite) => {
           setRememberedSiteId(nextSite);
@@ -290,44 +313,34 @@ function RootShell() {
 const rootRoute = createRootRoute({ component: RootShell });
 const emptyOutlet = () => null;
 
+const SITE_ROUTE_PATHS = [
+  "/sites/$siteId/overview",
+  "/sites/$siteId/dashboards",
+  "/sites/$siteId/dashboards/$dashboardId",
+  "/sites/$siteId/dashboards/$dashboardId/edit",
+  "/sites/$siteId/reports/acquisition",
+  "/sites/$siteId/reports/engagement",
+  "/sites/$siteId/reports/conversions",
+  "/sites/$siteId/reports/audience",
+  "/sites/$siteId/live/realtime",
+  "/sites/$siteId/live/stream",
+  "/sites/$siteId/breakdowns",
+  "/sites/$siteId/funnels",
+  "/sites/$siteId/realtime",
+  "/sites/$siteId/streams",
+  "/sites/$siteId/builder",
+] as const;
+
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: "/", component: emptyOutlet }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/sites/$siteId/overview",
-    validateSearch: validateDashboardSearch,
-    component: emptyOutlet,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/sites/$siteId/breakdowns",
-    validateSearch: validateDashboardSearch,
-    component: emptyOutlet,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/sites/$siteId/funnels",
-    validateSearch: validateDashboardSearch,
-    component: emptyOutlet,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/sites/$siteId/realtime",
-    validateSearch: validateDashboardSearch,
-    component: emptyOutlet,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/sites/$siteId/streams",
-    validateSearch: validateDashboardSearch,
-    component: emptyOutlet,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/sites/$siteId/builder",
-    validateSearch: validateDashboardSearch,
-    component: emptyOutlet,
-  }),
+  ...SITE_ROUTE_PATHS.map((path) =>
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path,
+      validateSearch: validateDashboardSearch,
+      component: emptyOutlet,
+    }),
+  ),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/admin",

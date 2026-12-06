@@ -296,6 +296,40 @@ export interface DashboardUpdateRequest {
   spec_json?: DashboardSpec | Record<string, unknown>;
 }
 
+export interface SavedFunnelSpec {
+  version?: 1;
+  order?: FunnelOrder;
+  scope?: FunnelScope;
+  window_secs?: number;
+  steps: FunnelStep[];
+}
+
+export interface SavedFunnelResponse {
+  funnel_id: string;
+  site_id: string;
+  name: string;
+  description: string;
+  spec_json: SavedFunnelSpec | Record<string, unknown>;
+  created_at_ms: number;
+  updated_at_ms: number;
+}
+
+export interface SavedFunnelCreateRequest {
+  name: string;
+  description?: string;
+  spec_json: SavedFunnelSpec | Record<string, unknown>;
+}
+
+export interface SavedFunnelUpdateRequest {
+  name?: string;
+  description?: string;
+  spec_json?: SavedFunnelSpec | Record<string, unknown>;
+}
+
+export interface SavedFunnelListResponse {
+  funnels: SavedFunnelResponse[];
+}
+
 export type RangePreset = "24h" | "7d" | "30d" | "12m" | "all";
 export type Granularity = "hour" | "day" | "month";
 
@@ -353,10 +387,14 @@ export interface HealthResponse {
 export interface DashboardQueryState {
   siteId: string;
   range: RangePreset;
+  from?: string;
+  to?: string;
   interval: Granularity;
   compare: boolean;
   filters: QueryFilter[];
 }
+
+export type PluginNavGroup = "overview" | "dashboards" | "reports" | "live" | "system";
 
 export type ApiScope =
   | "read:aggregates"
@@ -369,6 +407,7 @@ export interface PluginNavItem {
   id: string;
   label: string;
   path: string;
+  group?: PluginNavGroup;
   order?: number;
 }
 

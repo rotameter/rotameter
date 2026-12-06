@@ -185,7 +185,7 @@ const manifest: PluginManifest = {
   name: "Cluster",
   version: "0.3.0",
   required_scopes: [],
-  nav_items: [{ id: "cluster", label: "Cluster", path: "/cluster", order: 90 }],
+  nav_items: [{ id: "cluster", label: "Cluster", path: "/cluster", group: "system", order: 90 }],
   routes: [{ id: "cluster", path: "/cluster", component: ClusterPluginView }],
 };
 

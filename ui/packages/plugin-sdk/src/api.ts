@@ -17,6 +17,10 @@ import type {
   QueryResponse,
   RealtimeResponse,
   SavedDashboardResponse,
+  SavedFunnelCreateRequest,
+  SavedFunnelListResponse,
+  SavedFunnelResponse,
+  SavedFunnelUpdateRequest,
   SiteResponse,
   SiteUpsertRequest,
 } from "./types";
@@ -308,6 +312,56 @@ export class RotameterApiClient {
   async deleteDashboard(site: string, dashboardId: string, signal?: AbortSignal): Promise<void> {
     await this.fetchChecked(
       `/v1/sites/${encodeURIComponent(site)}/dashboards/${encodeURIComponent(dashboardId)}`,
+      { method: "DELETE", signal },
+    );
+  }
+
+  listSavedFunnels(site: string, signal?: AbortSignal): Promise<SavedFunnelListResponse> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/saved-funnels`, { signal });
+  }
+
+  getSavedFunnel(
+    site: string,
+    funnelId: string,
+    signal?: AbortSignal,
+  ): Promise<SavedFunnelResponse> {
+    return this.requestJson(
+      `/v1/sites/${encodeURIComponent(site)}/saved-funnels/${encodeURIComponent(funnelId)}`,
+      { signal },
+    );
+  }
+
+  createSavedFunnel(
+    site: string,
+    req: SavedFunnelCreateRequest,
+    signal?: AbortSignal,
+  ): Promise<SavedFunnelResponse> {
+    return this.requestJson(`/v1/sites/${encodeURIComponent(site)}/saved-funnels`, {
+      method: "POST",
+      body: JSON.stringify(req),
+      signal,
+    });
+  }
+
+  updateSavedFunnel(
+    site: string,
+    funnelId: string,
+    req: SavedFunnelUpdateRequest,
+    signal?: AbortSignal,
+  ): Promise<SavedFunnelResponse> {
+    return this.requestJson(
+      `/v1/sites/${encodeURIComponent(site)}/saved-funnels/${encodeURIComponent(funnelId)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(req),
+        signal,
+      },
+    );
+  }
+
+  async deleteSavedFunnel(site: string, funnelId: string, signal?: AbortSignal): Promise<void> {
+    await this.fetchChecked(
+      `/v1/sites/${encodeURIComponent(site)}/saved-funnels/${encodeURIComponent(funnelId)}`,
       { method: "DELETE", signal },
     );
   }

@@ -248,3 +248,18 @@ See [`SPEC-UI.md`](./SPEC-UI.md) and [`ADR-0009`](./decisions/0009-web-ui-archit
 - **Saved Funnels CRUD (`/v1/sites/{site}/saved-funnels*`, `RM-65`):**
   - `GET /v1/sites/{site}/saved-funnels` & `GET /v1/sites/{site}/saved-funnels/{funnel_id}` (`rm_rd_` or `rm_adm_`) — list or fetch site-scoped saved conversion funnel definitions (`fun_...`).
   - `POST /v1/sites/{site}/saved-funnels`, `PUT /v1/sites/{site}/saved-funnels/{funnel_id}`, & `DELETE /v1/sites/{site}/saved-funnels/{funnel_id}` (`rm_adm_` + CSRF for cookie sessions) — create (`201`), update (`200`), or delete (`204`) validated funnel definitions (`name <= 120` chars, `description <= 500` chars, `spec_json` object `<= 64 KB`). Ad-hoc evaluation remains on `POST /v1/sites/{site}/funnels`.
+
+---
+
+## 11. Schema.org Enrichment & First-Class Ecommerce (`0.4.x`–`0.5.0`, `ADR-0011`)
+
+- **Opt-In Extensions (preserving `collect.js <= 1,536 B` gzip):**
+  - `GET /v1/collect-schema.js`: Extracts allowlisted JSON-LD (`@graph` + arrays) on pageview/SPA transitions, strips PII client-side, attaches canonical `entity` to `POST /v1/events`, and optionally auto-infers `product_view` / `product_list_view` (`data-auto-product-view`). SSR parity via `integrations/astro-cloudflare`.
+  - `GET /v1/collect-ecommerce.js`: Exposes typed `window.rotameter.ecommerce.*` helpers plus declarative `data-rm-action` attributes inheriting page `Product` JSON-LD for canonical lifecycle events (`product_list_view`, `product_view`, `search`, `add_to_cart`, `remove_from_cart`, `cart_view`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `coupon_applied`, `purchase`, `refund`).
+- **Schema.org Query Dimensions & Audit (`RM-71`):**
+  - `POST /v1/query` adds `entity_type`, `entity_id`, `entity_name`, `entity_category`, `entity_brand`, `entity_author`, `entity_availability`, `entity_currency`, `entity_published_month`, and `entity_price_bucket`.
+  - `GET /v1/sites/{site}/schema/audit` (`rm_rd_` / `rm_adm_`): Returns site JSON-LD coverage ratio, top uncovered paths, `SchemaHealthFlags` breakdown, and opt-in (`site.schema_audit`) readiness diagnostics.
+- **Ecommerce Endpoints & Hybrid Trust (`RM-73`, `0.4.x`):**
+  - `POST /v1/sites/{site}/ecommerce/{overview,products,funnel,orders}` (`rm_rd_` / `rm_adm_`) and `POST /v1/sites/{site}/attribution` (`source: "ecommerce"`): Report GMV, refunds, net revenue, AOV, conversion rate, cart abandonment, line-item performance, and per-currency or FX-normalized totals (`i64` minor units + `ISO-4217`).
+  - Site setting `ecommerce_purchase_trust` (`"hybrid"` default vs `"authenticated_only"`): S2S `rm_ing_` `purchase`/`refund` calls deterministically upgrade/deduplicate browser orders via `order_id_hash` while preserving browser session attribution (or computing S2S attribution via ephemeral `ip+ua` or explicit `utm`/`referrer` context).
+- **Native Payment Webhooks (`RM-75`, `0.5.0`):** Feature-gated HMAC-verified `POST /v1/webhooks/stripe` and `POST /v1/webhooks/shopify` receivers aligned with `RM-24`, ingesting authoritative paid orders, refunds, and payout settlement FX.

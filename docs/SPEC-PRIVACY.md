@@ -100,3 +100,12 @@ To prevent bot query-string bombs or hostile custom properties from bloating SQL
 - **Retention & Erasure:**
   - `raw_retention_days` (nullable): nightly background pruner deletes `events` and `sessions` older than `N` days while preserving `rollups_hourly` and `rollups_daily` indefinitely.
   - `rotameter site purge <site> --before <date>` removes raw + rollup data before a cutoff; `rotameter site delete <site>` removes all data via `ON DELETE CASCADE`.
+
+---
+
+## 8. Schema.org & Ecommerce Privacy Guardrails (`0.4.x`, `ADR-0011`)
+
+- **JSON-LD PII Stripping:** Both `collect-schema.js` and `rotameter-core::schema_org` enforce a strict field allowlist and strip person/contact/location PII (`email`, `telephone`, `address`, `streetAddress`, `postalCode`, `birthDate`, `taxID`, `vatID`, `author.email`, customer/member fields) before hashing or storage.
+- **Entity Cardinality Cap:** `schema_entities` enforces a per-site daily limit (default `10,000` new unique entities per UTC day), mapping excess novel entities deterministically to `(other)`.
+- **Order ID Hashing (`order_id_hash`):** `ecommerce_orders` hashes merchant `order_id` values deterministically via `SHA-256(site_id || 0x00 || order_id)` for reload deduplication and refund matching while keeping zero raw transaction IDs by default. Per-site `store_raw_order_id = false` may be explicitly enabled when reconciliation exports require raw IDs; customer name/email/shipping address are never accepted or stored.
+- **Zero-Phone-Home FX Sync:** Currency conversion relies on ingest-time settlement fields or operator-configured `fx_rates` by default; external ECB FX rate synchronization (`rotameter fx sync`) is strictly opt-in (`off` by default).

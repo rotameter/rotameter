@@ -262,3 +262,11 @@ CREATE TABLE rollups_daily (
 | **Total steady-state / peak RSS** | **`< 40 MB` idle / `< 128 MB` peak** | Verified by `./scripts/check-memory-budget.sh` |
 | Ingest `POST /v1/events` latency | `p99 < 2 ms` | Non-blocking enqueue (`try_send`) |
 | `POST /v1/query` (`30D` breakdown) | `p95 < 25 ms` (at 1M events) | Covering index + rollup tables |
+
+---
+
+## 6. Schema.org Entities & Ecommerce Storage (`0.4.x`, `ADR-0011`)
+
+- **Deduplicated Semantic Entities (`schema_entities`):** Per-site table keyed by normalized content hash (capped at `10,000` novel entities/site/UTC day, overflowing to `(other)`). Stores canonical `@type` family, identifier, name, taxonomy/breadcrumb, brand/author, availability, currency, published month, `SchemaHealthFlags` (`u64` bitmask), and opt-in bounded `diagnostics_json` (`<= 512 B`). `events` gains a single nullable integer `entity_row_id` FK (`0` per-pageview JSON repetition).
+- **First-Class Commerce Tables:** `ecommerce_orders` (`site_id`, `order_id_hash`, optional opt-in `raw_order_id`, `session_id`, `visitor_id`, `ts_ms`, `status`, `currency`, `subtotal_minor`, `tax_minor`, `shipping_minor`, `discount_minor`, `total_minor`, `refunded_minor`, `settlement_currency`, `settlement_total_minor`, `coupon_code`, `source_trust`), `ecommerce_order_items` (line-item SKU/category/brand/qty/unit price), `rollups_ecommerce_daily` (daily orders/GMV/refunds/net revenue per currency), and `fx_rates` (operator or opt-in synced conversion rates).
+- **Storage & Arrow Parity:** Both `schema_entities` and the ecommerce tables implement full read/write/export parity across `rotameter-store-sqlite`, `rotameter-store-duckdb`, and `rotameter-arrow` canonical Parquet exchange schemas (`RM-71`, `RM-73`).

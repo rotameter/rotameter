@@ -52,6 +52,7 @@ Standard exit codes: `0` OK, `1` runtime/HTTP error, `2` invalid CLI args, `3` a
 | `rotameter doctor` | Local or Remote | Check DB WAL integrity, pragma ceilings, salt/clock health, queue usage, or remote `/v1/health` + Access token auth |
 | `rotameter mcp` | Remote API (`stdio`) | Start Model Context Protocol server over `stdin`/`stdout` (read-only by default; opt-in `--allow-admin` in `0.3.0`) |
 | `rotameter tui` | Remote API | Launch interactive `ratatui` flight-instrument dashboard |
+| `rotameter ecommerce` / `fx` *(0.4.x)* | Local or Remote | Inspect ecommerce overview/products/orders/funnels, Schema.org audit reports, and opt-in `fx sync` rates (`ADR-0011`) |
 
 **Server self-site flags (`rotameter serve`):** First boot idempotently provisions a local preconfigured self-site (`--public-url` host or `_self`, override via `--self-site-id` / `ROTAMETER_SELF_SITE_ID` / `[server] self_site_id`), controllable with precedence `CLI > env > config` and disabled cleanly via `--no-self-site` (`--self-site=false`), `ROTAMETER_SELF_SITE=false`, or `[server] self_site = false`.
 
@@ -77,6 +78,7 @@ By default, `rotameter mcp` speaks MCP JSON-RPC 2.0 over `stdio` and exposes the
 ### `0.3.0` Streamable HTTP `/mcp` & Opt-In Admin Tools (`RM-20`)
 - Optional Streamable HTTP `/mcp` route on `rotameter serve` (`--enable-mcp-http` / `ROTAMETER_ENABLE_MCP_HTTP`) authenticated via `rm_rd_` or `rm_adm_` Bearer token (`405` on `GET`/`DELETE`, `202` on notifications).
 - Opt-in `--allow-admin` (`rotameter mcp`) / `--mcp-allow-admin` (`rotameter serve`) exposing 5 guarded admin tools (`rotameter_site_upsert`, `rotameter_site_delete` with `confirm: true`, `rotameter_key_create`, `rotameter_key_list`, `rotameter_key_revoke`) when paired with an `rm_adm_` token.
+- `0.4.x` adds read-only Schema.org & Ecommerce MCP tools (`rotameter_schema_audit`, `rotameter_ecommerce_summary`, `rotameter_ecommerce_products`) alongside entity dimensions on `rotameter_breakdown` / `rotameter_query` (`RM-72`, `RM-74`, `ADR-0011`).
 
 ---
 

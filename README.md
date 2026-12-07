@@ -183,3 +183,7 @@ SemVer progression: **`0.1.0`** *(headless engine)* → **`0.2.0`** *(OLTP/OLAP 
 ## License
 
 Dual-licensed under **MIT** ([`LICENSE-MIT`](./LICENSE-MIT)) or **Apache-2.0** ([`LICENSE-APACHE`](./LICENSE-APACHE)) (`MIT OR Apache-2.0`).
+
+## Trademark & Brand Assets
+
+The **Rotameter** name, `rotameter.io`, and the logos/icons in [`assets/brand/`](./assets/brand/) are trademarks of **Colin Wolff** and are **not** licensed under MIT or Apache-2.0. See [`docs/TRADEMARK.md`](./docs/TRADEMARK.md) for permitted nominative/self-hosting use and restrictions on commercial hosted offerings. The official managed cloud is [rotameter.io](https://rotameter.io), and anyone remains free to self-host the open-source engine and migrate data to or from it at any time.

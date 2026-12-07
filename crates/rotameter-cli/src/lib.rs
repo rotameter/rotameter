@@ -119,6 +119,7 @@ fn dispatch(mut parsed: Cli) -> Result<(), CliError> {
         Command::Restore(args) => cmd_portable::run_restore(g, &args),
         Command::Migrate(args) => cmd_portable::run_migrate(&args),
         Command::Doctor(args) => cmd_ops::run_doctor(g, &args),
+        Command::Prune(_) => cmd_ops::run_prune(g),
         Command::Mcp(args) => run_mcp(g, args),
         Command::Tui => run_tui(g),
     }
@@ -135,6 +136,7 @@ const fn subcommand_output_format(cmd: &Command) -> Option<format::OutputFormat>
         Command::Restore(a) => a.output.format,
         Command::Migrate(a) => a.output.format,
         Command::Doctor(a) => a.output.format,
+        Command::Prune(a) => a.output.format,
         Command::Serve(_) | Command::Backup(_) | Command::Mcp(_) | Command::Tui => None,
     }
 }

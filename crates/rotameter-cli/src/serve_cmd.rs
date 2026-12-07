@@ -46,6 +46,10 @@ pub struct McpHttpSettings {
 pub struct ServeSettings {
     /// Socket address to bind (`127.0.0.1:8000` default).
     pub bind_addr: SocketAddr,
+    /// Optional Unix domain socket path when `--bind unix:///path.sock` is used.
+    pub bind_unix: Option<PathBuf>,
+    /// Optional cap on non-`self_site` sites (`--max-sites`).
+    pub max_sites: Option<usize>,
     /// Server endpoint role (`all`, `ingest`, or `query`).
     pub role: ServeRoleSetting,
     /// Rotating salt store mode (`db` or `memory`).
@@ -105,6 +109,8 @@ pub(crate) fn run_serve(global: &GlobalOpts, args: &ServeArgs) -> Result<(), Cli
     let (operator_auth, ui) = into_server_auth_and_ui(settings.operator_auth, settings.ui);
     let config = ServerConfig {
         bind_addr: settings.bind_addr,
+        bind_unix: settings.bind_unix,
+        max_sites: settings.max_sites,
         role: match settings.role {
             ServeRoleSetting::All => ServerRole::All,
             ServeRoleSetting::Ingest => ServerRole::Ingest,

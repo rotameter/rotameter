@@ -4,7 +4,7 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
-use rotameter_core::id::{SiteRef, validate_slug};
+use rotameter_core::id::{OrgId, SiteRef, validate_slug};
 use rotameter_core::types::Site;
 
 use crate::auth::require_admin;
@@ -37,6 +37,7 @@ pub(crate) async fn create_site(
             "site slug already exists",
         ));
     }
+    enforce_site_limit(&state, auth.org_id).await?;
     let tz = validate_timezone(req.timezone.as_deref().unwrap_or("UTC"))?;
     let now = now_ms();
     let site = Site {
@@ -77,6 +78,9 @@ pub(crate) async fn put_site(
         .resolve_site(auth.org_id, &site_ref)
         .await
         .map_err(ApiError::from)?;
+    if existing.is_none() {
+        enforce_site_limit(&state, auth.org_id).await?;
+    }
     let (site, status) =
         merge_site_for_put(auth.org_id, &site_ref, existing.as_ref(), req, now_ms())?;
     let saved = state
@@ -151,4 +155,23 @@ pub(crate) async fn delete_site(
     Ok(Json(
         serde_json::json!({ "deleted": deleted, "site_id": site.site_id }),
     ))
+}
+
+async fn enforce_site_limit(state: &AppState, org_id: OrgId) -> Result<(), ApiError> {
+    let Some(limit) = state.max_sites else {
+        return Ok(());
+    };
+    let sites = state
+        .control_plane
+        .list_sites(org_id)
+        .await
+        .map_err(ApiError::from)?;
+    let count = sites.iter().filter(|s| !s.is_self_site).count();
+    if count >= limit {
+        return Err(ApiError::forbidden(
+            "site_limit_reached",
+            format!("maximum site limit ({limit}) reached"),
+        ));
+    }
+    Ok(())
 }

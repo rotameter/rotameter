@@ -41,6 +41,9 @@ pub(crate) struct ServerTomlSection {
     pub(crate) cf_access_trusted: Option<bool>,
     pub(crate) cf_access_team_domain: Option<String>,
     pub(crate) cf_access_aud: Option<String>,
+    pub(crate) auth_trusted_header: Option<String>,
+    pub(crate) auth_trusted_secret: Option<String>,
+    pub(crate) max_sites: Option<usize>,
     pub(crate) oidc: Option<OidcTomlSection>,
 }
 
@@ -141,6 +144,19 @@ where
     if parsed == 0 {
         return Err(CliError::usage(format!("{key} must be >= 1")));
     }
+    Ok(Some(parsed))
+}
+
+pub(crate) fn env_usize<F>(env_fn: &F, key: &str) -> Result<Option<usize>, CliError>
+where
+    F: Fn(&str) -> Option<String>,
+{
+    let Some(raw) = env_non_empty(env_fn, key) else {
+        return Ok(None);
+    };
+    let parsed: usize = raw
+        .parse()
+        .map_err(|_| CliError::usage(format!("invalid integer value `{raw}` for {key}")))?;
     Ok(Some(parsed))
 }
 

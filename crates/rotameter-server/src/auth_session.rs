@@ -47,6 +47,8 @@ pub(crate) struct OperatorAuthState {
     pub(crate) cf_access_trusted: bool,
     pub(crate) cf_access_team_domain: Option<String>,
     pub(crate) cf_access_aud: Option<String>,
+    pub(crate) trusted_auth_header: Option<String>,
+    pub(crate) trusted_auth_secret: Option<String>,
     revoked_sids: Mutex<HashMap<String, i64>>,
     pub(crate) oidc: Option<OidcManager>,
 }
@@ -74,6 +76,18 @@ impl OperatorAuthState {
             .as_deref()
             .and_then(|u| Url::parse(u).ok())
             .and_then(|u| u.host_str().map(str::to_ascii_lowercase));
+        let trusted_auth_header = auth
+            .trusted_auth_header
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_ascii_lowercase);
+        let trusted_auth_secret = auth
+            .trusted_auth_secret
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToString::to_string);
         let oidc = auth.oidc.clone().map(OidcManager::new);
         Ok(Self {
             session_key,
@@ -85,6 +99,8 @@ impl OperatorAuthState {
             cf_access_trusted: auth.cf_access_trusted,
             cf_access_team_domain: auth.cf_access_team_domain.clone(),
             cf_access_aud: auth.cf_access_aud.clone(),
+            trusted_auth_header,
+            trusted_auth_secret,
             revoked_sids: Mutex::new(HashMap::new()),
             oidc,
         })

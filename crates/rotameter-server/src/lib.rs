@@ -6,6 +6,7 @@ mod auth_codec;
 pub mod auth_config;
 mod auth_oidc;
 mod auth_oidc_http;
+mod auth_proxy;
 mod auth_session;
 pub mod config;
 mod error;

@@ -98,6 +98,10 @@ pub struct McpHttpConfig {
 pub struct ServerConfig {
     /// Socket address to bind the HTTP listener (`127.0.0.1:8000` by default).
     pub bind_addr: SocketAddr,
+    /// Optional Unix domain socket path (`--bind unix:///path.sock`); takes precedence over `bind_addr`.
+    pub bind_unix: Option<PathBuf>,
+    /// Optional cap on non-`self_site` tracked sites (`--max-sites <N>`).
+    pub max_sites: Option<usize>,
     /// Server endpoint role (`all`, `ingest`, or `query`; `all` by default).
     pub role: ServerRole,
     /// Rotating salt storage backend (`db` by default, or `memory`).
@@ -138,6 +142,8 @@ impl Default for ServerConfig {
     fn default() -> Self {
         Self {
             bind_addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8000),
+            bind_unix: None,
+            max_sites: None,
             role: ServerRole::All,
             salt_store: SaltStoreMode::Db,
             bootstrap_admin_key: None,

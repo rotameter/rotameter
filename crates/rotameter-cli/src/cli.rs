@@ -68,7 +68,7 @@ pub struct GlobalOpts {
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Start the HTTP ingest, query, and admin server.
-    Serve(ServeArgs),
+    Serve(Box<ServeArgs>),
     /// Manage tracked sites (`upsert`, `list`, `show`, `purge`, `delete`).
     Site(SiteArgs),
     /// Manage scoped API keys (`create`, `list`, `revoke`).
@@ -89,6 +89,8 @@ pub enum Command {
     Migrate(MigrateArgs),
     /// Verify local `SQLite` WAL health or remote `/v1/health` readiness.
     Doctor(DoctorArgs),
+    /// Prune expired raw events across sites with `raw_retention_days` configured.
+    Prune(PruneArgs),
     /// Start the `stdio` Model Context Protocol server.
     Mcp(McpArgs),
     /// Launch the interactive `ratatui` flight-instrument dashboard.
@@ -166,6 +168,23 @@ pub struct ServeArgs {
     /// Pre-hashed local Web UI admin password (`sha256$<salt>$<hex>`; `ROTAMETER_ADMIN_PASSWORD_HASH`).
     #[arg(long)]
     pub admin_password_hash: Option<String>,
+    /// Trusted reverse-proxy operator auth header (e.g., `X-Remote-User`; `ROTAMETER_AUTH_TRUSTED_HEADER`).
+    #[arg(long)]
+    pub auth_trusted_header: Option<String>,
+    /// Shared secret required in `X-Rotameter-Proxy-Secret` when `--auth-trusted-header` is active (`ROTAMETER_AUTH_TRUSTED_SECRET`).
+    #[arg(long)]
+    pub auth_trusted_secret: Option<String>,
+    /// Maximum number of non-`self_site` sites allowed via admin endpoints (`ROTAMETER_MAX_SITES`).
+    #[arg(long)]
+    pub max_sites: Option<usize>,
+}
+
+/// Options for `rotameter prune`.
+#[derive(Debug, Default, Clone, Args)]
+pub struct PruneArgs {
+    /// Output format override (`table`, `json`, or `csv`).
+    #[command(flatten)]
+    pub output: OutputFmtArg,
 }
 
 /// Options for `rotameter doctor`.

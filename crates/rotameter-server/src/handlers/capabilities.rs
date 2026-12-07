@@ -49,6 +49,9 @@ pub(crate) async fn get_capabilities(State(state): State<AppState>) -> Json<Capa
     if state.operator_auth.cf_access_trusted {
         auth_methods.push("cf_access");
     }
+    if state.operator_auth.trusted_auth_header.is_some() {
+        auth_methods.push("trusted_proxy");
+    }
 
     Json(CapabilitiesResponse {
         topology: "single",

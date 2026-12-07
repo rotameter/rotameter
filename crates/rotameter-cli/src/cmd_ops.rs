@@ -142,3 +142,29 @@ fn run_remote_doctor(global: &GlobalOpts) -> Result<(), CliError> {
     }
     Ok(())
 }
+
+pub(crate) fn run_prune(global: &GlobalOpts) -> Result<(), CliError> {
+    #[cfg(feature = "sqlite")]
+    {
+        let (store, _, _) = crate::context::open_local_store(global)?;
+        let pruned = store.prune_expired_sites(crate::format::now_ms())?;
+        let payload = serde_json::json!({
+            "pruned_rows": pruned,
+            "status": "ok",
+        });
+        print_formatted(
+            global.format,
+            &["PRUNED_ROWS", "STATUS"],
+            &[vec![pruned.to_string(), "ok".to_string()]],
+            &payload,
+            global.quiet,
+        )
+    }
+    #[cfg(not(feature = "sqlite"))]
+    {
+        let _ = global;
+        Err(CliError::usage(
+            "`rotameter prune` requires the `sqlite` feature",
+        ))
+    }
+}

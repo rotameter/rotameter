@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added `unix://` domain socket binding to `rotameter serve --bind` (`bind_unix`, `RM-76`), generic trusted reverse-proxy operator auth (`--auth-trusted-header` / `--auth-trusted-secret`, `RM-77`), and `--max-sites` cap + `rotameter prune` retention CLI command (`RM-78`).
 - Added [`docs/TRADEMARK.md`](./docs/TRADEMARK.md) and a `Trademark & Brand Assets` notice in [`README.md`](./README.md) clarifying that the Rotameter name, `rotameter.io`, and `assets/brand/` logos are trademarks of Colin Wolff separate from the `MIT OR Apache-2.0` source license.
 - Upgraded `@rotameter/plugin-funnels` into the `Conversions` report with a persisted Saved Multi-Funnel library (`/v1/sites/{site}/saved-funnels*`), starter templates, rich step criteria (`event`, `path_eq`, `path_prefix`, `path_regex`, `ordered`/`unordered`, `session`/`visitor`), side-by-side comparison of two saved funnels, and dimension segment breakdown (`RM-70`).
 - Upgraded `@rotameter/plugin-builder` into a first-class Saved Dashboards Gallery (`/sites/:siteId/dashboards`), clean read-only Viewer (`/sites/:siteId/dashboards/:id`), and split-pane Dashboard Studio (`/new`, `/:id/edit`) with live canvas, half/full width spans, right-hand Widget Inspector, and expanded widgets (`kpi_strip`, `attribution`, `realtime_pulse`, and `saved_funnel_id`-bound funnels) (`RM-69`).

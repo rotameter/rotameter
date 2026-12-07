@@ -76,6 +76,12 @@ where
         .or_else(|| clean_opt(srv.cf_access_team_domain.as_deref()));
     let cf_access_aud = env_non_empty(env_fn, "ROTAMETER_CF_ACCESS_AUD")
         .or_else(|| clean_opt(srv.cf_access_aud.as_deref()));
+    let trusted_auth_header = clean_opt(args.auth_trusted_header.as_deref())
+        .or_else(|| env_non_empty(env_fn, "ROTAMETER_AUTH_TRUSTED_HEADER"))
+        .or_else(|| clean_opt(srv.auth_trusted_header.as_deref()));
+    let trusted_auth_secret = clean_opt(args.auth_trusted_secret.as_deref())
+        .or_else(|| env_non_empty(env_fn, "ROTAMETER_AUTH_TRUSTED_SECRET"))
+        .or_else(|| clean_opt(srv.auth_trusted_secret.as_deref()));
     let oidc = resolve_oidc(env_fn, srv.oidc.as_ref())?;
 
     Ok(OperatorAuthSettings {
@@ -87,6 +93,8 @@ where
         cf_access_trusted,
         cf_access_team_domain,
         cf_access_aud,
+        trusted_auth_header,
+        trusted_auth_secret,
         oidc,
     })
 }

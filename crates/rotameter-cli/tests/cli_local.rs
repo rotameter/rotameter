@@ -165,5 +165,9 @@ fn assert_import_backup_doctor_purge_delete(db_str: &str, dir: &Path) -> std::io
         ]),
         ExitCode::from(EXIT_OK)
     );
+    assert_eq!(
+        run(["rotameter", "--format", "json", "prune", "--db", db_str]),
+        ExitCode::from(EXIT_OK)
+    );
     Ok(())
 }

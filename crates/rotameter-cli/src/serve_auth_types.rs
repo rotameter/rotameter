@@ -60,6 +60,10 @@ pub struct OperatorAuthSettings {
     pub cf_access_team_domain: Option<String>,
     /// Optional Cloudflare Access audience tag.
     pub cf_access_aud: Option<String>,
+    /// Optional trusted reverse-proxy header carrying the authenticated operator subject.
+    pub trusted_auth_header: Option<String>,
+    /// Optional shared secret required in `X-Rotameter-Proxy-Secret`.
+    pub trusted_auth_secret: Option<String>,
     /// Optional OIDC configuration.
     pub oidc: Option<OidcSettings>,
 }
@@ -75,6 +79,8 @@ impl Default for OperatorAuthSettings {
             cf_access_trusted: false,
             cf_access_team_domain: None,
             cf_access_aud: None,
+            trusted_auth_header: None,
+            trusted_auth_secret: None,
             oidc: None,
         }
     }
@@ -99,6 +105,8 @@ pub(crate) fn into_server_auth_and_ui(
         cf_access_trusted: auth.cf_access_trusted,
         cf_access_team_domain: auth.cf_access_team_domain,
         cf_access_aud: auth.cf_access_aud,
+        trusted_auth_header: auth.trusted_auth_header,
+        trusted_auth_secret: auth.trusted_auth_secret,
         oidc: auth.oidc.map(|o| OidcConfig {
             issuer_url: o.issuer_url,
             client_id: o.client_id,

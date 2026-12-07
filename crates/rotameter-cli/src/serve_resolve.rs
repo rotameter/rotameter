@@ -12,7 +12,8 @@ use crate::exit::CliError;
 use crate::serve_auth_resolve::{resolve_operator_auth, resolve_ui_settings};
 use crate::serve_cmd::{McpHttpSettings, ServeSettings};
 use crate::serve_parse::{
-    clean_opt, env_bool, env_non_empty, env_u32, parse_role, parse_salt_store, read_toml_config,
+    clean_opt, env_bool, env_non_empty, env_u32, env_usize, parse_role, parse_salt_store,
+    read_toml_config,
 };
 
 /// Resolves `rotameter serve` settings with strict precedence (`CLI > env > config`).
@@ -47,12 +48,7 @@ where
     let bind_raw = clean_opt(args.bind.as_deref())
         .or_else(|| env_non_empty(&env_fn, "ROTAMETER_BIND"))
         .or_else(|| clean_opt(srv.bind.as_deref()));
-    let bind_addr = match bind_raw {
-        Some(raw) => raw
-            .parse()
-            .map_err(|err| CliError::usage(format!("invalid bind address `{raw}`: {err}")))?,
-        None => SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8000),
-    };
+    let (bind_addr, bind_unix) = resolve_bind_target(bind_raw.as_deref())?;
 
     let cfg_control_db = sto
         .control_db
@@ -116,9 +112,15 @@ where
     )?;
     let (duckdb_memory_limit, duckdb_threads) = resolve_duckdb_limits(args, &env_fn, &sto)?;
     let mcp_http = resolve_mcp_http(args, &env_fn, srv.enable_mcp_http, srv.mcp_allow_admin)?;
+    let max_sites = args
+        .max_sites
+        .or(env_usize(&env_fn, "ROTAMETER_MAX_SITES")?)
+        .or(srv.max_sites);
 
     Ok(ServeSettings {
         bind_addr,
+        bind_unix,
+        max_sites,
         role,
         salt_store,
         db_path,
@@ -207,6 +209,26 @@ where
         ));
     }
     Ok((memory_limit, threads))
+}
+
+fn resolve_bind_target(raw: Option<&str>) -> Result<(SocketAddr, Option<PathBuf>), CliError> {
+    let default_addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8000);
+    let Some(raw) = raw else {
+        return Ok((default_addr, None));
+    };
+    if let Some(sock) = raw.strip_prefix("unix://") {
+        let trimmed = sock.trim();
+        if trimmed.is_empty() {
+            return Err(CliError::usage(
+                "`unix://` bind target requires a socket path",
+            ));
+        }
+        return Ok((default_addr, Some(PathBuf::from(trimmed))));
+    }
+    let addr = raw
+        .parse()
+        .map_err(|err| CliError::usage(format!("invalid bind address `{raw}`: {err}")))?;
+    Ok((addr, None))
 }
 
 fn resolve_control_db_path<F>(global: &GlobalOpts, env_fn: &F, config_db: Option<&str>) -> String

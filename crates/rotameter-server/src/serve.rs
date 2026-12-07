@@ -19,8 +19,8 @@ pub fn init_tracing() {
         .try_init();
 }
 
-/// Starts the HTTP server on `config.bind_addr` and blocks until `SIGINT` or `SIGTERM`,
-/// draining queued batches and checkpointing WAL storage before returning.
+/// Starts the HTTP server on `config.bind_unix` (if set) or `config.bind_addr` and blocks until
+/// `SIGINT` or `SIGTERM`, draining queued batches and checkpointing WAL storage before returning.
 ///
 /// # Errors
 ///
@@ -29,15 +29,19 @@ pub async fn serve(config: ServerConfig, stores: ServerStores) -> Result<(), Ser
     let state = AppState::new(stores.clone(), &config).await?;
     let router = build_router(state.clone());
 
-    let listener = TcpListener::bind(config.bind_addr)
-        .await
-        .map_err(|err| ServerError::new(format!("cannot bind {}: {err}", config.bind_addr)))?;
-    tracing::info!(bind = %config.bind_addr, "rotameter HTTP server listening");
+    if let Some(ref sock_path) = config.bind_unix {
+        serve_unix(sock_path, router).await?;
+    } else {
+        let listener = TcpListener::bind(config.bind_addr)
+            .await
+            .map_err(|err| ServerError::new(format!("cannot bind {}: {err}", config.bind_addr)))?;
+        tracing::info!(bind = %config.bind_addr, "rotameter HTTP server listening");
 
-    axum::serve(listener, router)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .map_err(|err| ServerError::new(format!("HTTP server error: {err}")))?;
+        axum::serve(listener, router)
+            .with_graceful_shutdown(shutdown_signal())
+            .await
+            .map_err(|err| ServerError::new(format!("HTTP server error: {err}")))?;
+    }
 
     let drain_timeout = Duration::from_secs(config.shutdown_timeout_secs.max(1));
     state.ingest.shutdown(drain_timeout).await;
@@ -77,4 +81,44 @@ async fn shutdown_signal() {
         () = ctrl_c => {},
         () = terminate => {},
     }
+}
+
+#[cfg(unix)]
+async fn serve_unix(sock_path: &std::path::Path, router: axum::Router) -> Result<(), ServerError> {
+    if let Some(parent) = sock_path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent).map_err(|err| {
+            ServerError::new(format!(
+                "cannot create socket directory {}: {err}",
+                parent.display()
+            ))
+        })?;
+    }
+    if sock_path.exists() {
+        std::fs::remove_file(sock_path).map_err(|err| {
+            ServerError::new(format!(
+                "cannot remove stale socket {}: {err}",
+                sock_path.display()
+            ))
+        })?;
+    }
+    let listener = tokio::net::UnixListener::bind(sock_path).map_err(|err| {
+        ServerError::new(format!("cannot bind unix://{}: {err}", sock_path.display()))
+    })?;
+    tracing::info!(unix_socket = %sock_path.display(), "rotameter HTTP server listening");
+    let res = axum::serve(listener, router)
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .map_err(|err| ServerError::new(format!("HTTP server error: {err}")));
+    let _ = std::fs::remove_file(sock_path);
+    res
+}
+
+#[cfg(not(unix))]
+async fn serve_unix(
+    _sock_path: &std::path::Path,
+    _router: axum::Router,
+) -> Result<(), ServerError> {
+    Err(ServerError::new(
+        "unix:// bind sockets are only supported on Unix platforms",
+    ))
 }
